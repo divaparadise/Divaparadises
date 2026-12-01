@@ -1,0 +1,168 @@
+// Prisma schema — Divaparadises
+// ---------------------------------------------------------------------------
+// Prisma 7 (7.10.1) · PostgreSQL 18.4 (local, E:\Divaparadises\database\PostgreSQL)
+//
+// - generator "prisma-client" (รุ่นใหม่ของ Prisma 7) จะ generate ไปที่ src/generated/prisma
+//   (path นี้อยู่ใน .gitignore และถูก ignore ใน ESLint แล้ว — ไม่ต้อง commit)
+// - datasource ไม่ต้องใส่ `url` ที่นี่ เพราะ Prisma 7 อ่านจาก `prisma7.config.ts`
+//   (datasource.url = process.env.DATABASE_URL ซึ่งโหลดผ่าน dotenv)
+// - **ยังไม่มีการสร้าง model ตามสเปก** — ไฟล์นี้มีแค่ generator + datasource
+//
+// docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+/// สถานะของสมาชิก (enum ระดับฐานข้อมูล — ไม่สร้างตารางเพิ่ม)
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+/// Role — บทบาทของผู้ใช้ในระบบ
+/// - `name` เป็น natural key (unique) ใช้ upsert ใน seed
+/// - คอลัมน์ใน DB ใช้ snake_case ผ่าน @map
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members Member[]
+
+  @@map("roles")
+}
+
+/// Member — สมาชิกในระบบ (relation → Role)
+/// - `memberCode` และ `email` เป็น unique
+/// - เก็บเฉพาะ password hash (ไม่เก็บรหัสจริง)
+/// - ลบ role ไม่ได้ถ้ายังมี member อ้างอยู่ (onDelete: Restrict)
+model Member {
+  id           String       @id @default(uuid()) @db.Uuid
+  memberCode   String       @unique @map("member_code")
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  roleId       String       @map("role_id") @db.Uuid
+  status       MemberStatus @default(ACTIVE)
+  emailVerified   Boolean   @default(false) @map("email_verified")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  profile Profile?
+  wallet Wallet?
+
+  @@index([roleId])
+  @@map("members")
+}
+
+/// Wallet — กระเป๋าเงินของสมาชิก (1:1 กับ Member)
+/// - `balance` ใช้ Decimal(12,2) ไม่ใช้ Float เพื่อความแม่นยำทางการเงิน
+/// - `currency` เป็น ISO-4217 (3 ตัวอักษร) default 'USD'
+/// - `balance` default 0
+model Wallet {
+  id       String  @id @default(uuid()) @db.Uuid
+  memberId String  @unique @map("member_id") @db.Uuid
+  balance  Decimal @default(0) @db.Decimal(12, 2)
+  currency String  @default("USD") @db.VarChar(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  transactions Transaction[]
+
+  @@map("wallets")
+}
+
+/// ประเภทของธุรกรรม
+enum TransactionType {
+  DEPOSIT
+  WITHDRAW
+  TRANSFER
+}
+
+/// Transaction — รายการเดินบัญชีของกระเป๋าเงิน (1 wallet : N transactions)
+/// - `amount` ใช้ Decimal(12,2) (ไม่ใช้ Float)
+/// - ไม่มี updatedAt เพราะ ledger ควร immutable
+/// - `onDelete: Restrict` เพื่อไม่ให้ลบกระเป๋าที่มีประวัติการเงิน
+model Transaction {
+  id          String          @id @default(uuid()) @db.Uuid
+  walletId    String          @map("wallet_id") @db.Uuid
+  amount      Decimal         @db.Decimal(12, 2)
+  type        TransactionType
+  description String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([walletId, createdAt])
+  @@map("transactions")
+}
+
+/// Profile — ข้อมูลโปรไฟล์ของสมาชิก (1:1 กับ Member)
+/// - `memberId` เป็น unique → บังคับ 1 member : 1 profile
+/// - ลบ member → ลบ profile ตาม (onDelete: Cascade)
+model Profile {
+  id          String   @id @default(uuid()) @db.Uuid
+  memberId    String   @unique @map("member_id") @db.Uuid
+  displayName String   @map("display_name")
+  /// handle เฉพาะตัว (a-z 0-9 _) — ใช้แสดง/อ้างอิงผู้ใช้
+  username    String?  @unique
+  avatarUrl   String?  @map("avatar_url")
+  bio         String?
+  country     String?
+  phoneNumber String?  @map("phone_number")
+  /// MALE | FEMALE | OTHER | UNDISCLOSED
+  gender      String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("profiles")
+}
+
+
+
+
+/// VerificationToken — token สำหรับยืนยันอีเมล (เก็บเฉพาะ SHA-256 hash)
+/// - `email` unique → มี token ที่ยัง active ได้ครั้งละ 1 ต่ออีเมล
+/// - ลบทิ้งทันทีเมื่อยืนยันสำเร็จ
+model VerificationToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("verification_tokens")
+}
+
+/// RateLimit — ตัวนับการเรียก API ต่อ (identifier, action)
+/// - identifier = IP address (หรือ "unknown")
+/// - เก็บเวลาเป็น UTC (Prisma จัดการ)
+model RateLimit {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  action     String
+  attempts   Int      @default(0)
+  resetAt    DateTime @map("reset_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([identifier, action])
+  @@index([resetAt])
+  @@map("rate_limits")
+}

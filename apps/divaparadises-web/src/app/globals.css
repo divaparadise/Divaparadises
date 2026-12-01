@@ -1,0 +1,27 @@
+/*
+ * Global styles — Divaparadises.com
+ * ---------------------------------------------------------------------------
+ * Tailwind entry (import + @config + @theme + keyframes) แยกไปอยู่ที่
+ * `src/app/tailwind.css` แล้ว — ไฟล์นี้เก็บเฉพาะ base style ของเอกสาร
+ */
+
+@import "./tailwind.css";
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--color-brand) 45%, transparent);
+  color: var(--color-paper);
+}
+
+

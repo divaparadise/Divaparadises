@@ -1,0 +1,1164 @@
+# Divaparadises.com — Project Root
+
+โครงสร้างเริ่มต้นแบบ monorepo-style (workspace) สำหรับ Divaparadises.com
+**สถานะ: initial structure เท่านั้น — ยังไม่ติดตั้ง Prisma, ยังไม่ติดตั้ง PostgreSQL, ยังไม่มี database schema**
+
+---
+
+## 1) Folder structure
+
+```text
+E:\Divaparadises\
+├── apps\
+│   └── divaparadises-web\          # Next.js app (App Router + TypeScript + Tailwind)
+│       ├── src\
+│       │   ├── app\                # routes / layouts (App Router)
+│       │   ├── components\         # UI components ที่ใช้ร่วมกัน
+│       │   ├── features\           # โมดูลตามฟีเจอร์ (novel, reader, studio, ...)
+│       │   ├── lib\                # helpers / config / utils
+│       │   ├── services\           # data access / API clients
+│       │   ├── types\              # shared TypeScript types
+│       │   └── hooks\              # custom React hooks
+│       ├── public\
+│       ├── eslint.config.mjs
+│       ├── next.config.ts
+│       ├── package.json
+│       ├── tailwind.config.mts     # JS config เสริม (theme.extend/plugins) โหลดผ่าน @config
+│       ├── tsconfig.json
+│       └── AGENTS.md
+├── database\                       # (ว่าง) เตรียมไว้สำหรับ schema / migrations
+├── backups\                        # (ว่าง) เก็บไฟล์สำรอง
+└── docs\                           # เอกสารโปรเจกต์
+```
+
+> โฟลเดอร์ที่ว่างจะถูกเก็บไว้ด้วยไฟล์ `.gitkeep`
+
+## 2) Stack ที่ติดตั้ง
+
+| ส่วน | เวอร์ชัน |
+|---|---|
+| Next.js | **16.4.6** (App Router, Turbopack) — ใหม่กว่า Next 15 ใน checklist |
+| React | **19.3.0** |
+| TypeScript | **6.0.3** (`strict`, pin exact — ต้อง `< 6.1` เพราะ `typescript-eslint` ยังไม่รองรับ TS 7) |
+| Tailwind CSS | **4.3.5** (`@tailwindcss/turbopack` loader, ไม่ใช้ PostCSS) |
+| Framer Motion | **14.14.0** (`framer-motion`, รองรับ React 19) |
+| Three.js | **0.187.0** (+ `@types/three` 0.187.0) |
+| React Three Fiber | **9.8.2** (peer: `react >=19 <19.4`, `three >=0.156`) |
+| Drei | **10.7.9** (peer: `@react-three/fiber ^9`, `three >=0.159`) |
+| GSAP | **3.15.1** (+ `@gsap/react` 2.1.2 สำหรับ `useGSAP`) |
+| ESLint | **^9** (`eslint-config-next`) |
+
+### 2.1) เครื่องมือ → ฟีเจอร์ Home Page
+
+| ฟีเจอร์ (DIVAPARADISES) | เครื่องมือที่ใช้ |
+|---|---|
+| Cinematic Hero | Framer Motion (fade/stagger, `useScroll`) + GSAP timeline |
+| Animated Cards | Framer Motion (`whileHover`, `layout`, `AnimatePresence`) |
+| Parallax Effects | GSAP `ScrollTrigger` หรือ Framer `useScroll` + `useTransform` |
+| 3D Cosmic Background | Three.js + React Three Fiber (`<Canvas>`) + Drei (`Stars`, `OrbitControls`, `Float`) |
+| Premium Gaming Portal Style | Tailwind v4 `@theme` tokens + Framer Motion micro-interactions |
+
+> สถานะ: **Animated Cards + Parallax ✅ · Cinematic Hero ระยะที่ 1 (timeline) ✅ · Cinematic Hero ระยะที่ 2 (ScrollTrigger scrub) ✅ · 3D Cosmic Background ✅** — ครบทั้ง 5 ฟีเจอร์ตาม brief
+
+### 2.2) Assets ใน `public/` และการใช้งานจริง
+
+| โฟลเดอร์ / ไฟล์ | จำนวน | ใช้ที่ |
+|---|---|---|
+| `novel-covers/*.jpg` | 12 ปก | `NovelShelf` (แสดง 8 ปก) + `FeaturedNovel` (`dragon-01.jpg`) |
+| `gifts/{crown,dragon,fairy,flower,heart,star}-3d.jpg` | 6 ไอคอน | `GiftShowcase` (แถวของขวัญ) |
+| `gifts/scene-01.jpg` (มังกร + กล่องของขวัญ) | 1 | ภาพหลักของ `GiftShowcase` |
+| `gifts/scene-02.jpg` (มังกรพ่นไฟ + เมืองวัด) | 1 | พื้นหลัง `CinematicBanner` (มี parallax) |
+| `gifts/scene-03.jpg` | 1 | สำรอง (ยังไม่ใช้) |
+| `video/gif/Star.mp4` | 1 (3 MB) | สำรอง — ยังไม่ใช้ (รอตัดสินใจเรื่อง performance) |
+| `fonts/Kanit-SemiBold.ttf`, `Prompt-SemiBold.ttf` | 2 | สำรอง — ยังไม่ผูกกับ `next/font/local` |
+| `fonts/helvetiker_{regular,bold}.typeface.json` | 2 | สำรอง — สำหรับ three.js `Text3D` |
+
+> หมายเหตุ: ไฟล์ทั้งหมดถูก**เปลี่ยนชื่อให้ URL สะอาด** (ตัด `.jpg.jpg` / `.png.jpg` และแทนชื่อยาว ๆ ด้วย `scene-0x.jpg`) — ดูรายละเอียดใน Changelog
+
+## 3) Installation commands (ที่ใช้สร้างโปรเจกต์นี้)
+
+```powershell
+# 1) สร้างโฟลเดอร์ราก
+New-Item -ItemType Directory -Force -Path E:\Divaparadises,
+  E:\Divaparadises\apps, E:\Divaparadises\database,
+  E:\Divaparadises\backups, E:\Divaparadises\docs
+
+# 2) สร้าง Next.js app (TypeScript + Tailwind + App Router + src/)
+Set-Location E:\Divaparadises\apps
+npx create-next-app@latest divaparadises-web `
+  --ts --tailwind --eslint --app --src-dir `
+  --import-alias "@/*" --use-npm --disable-git --yes
+
+# 3) ติดตั้ง dependencies (ถ้าโคลนใหม่)
+Set-Location E:\Divaparadises\apps\divaparadises-web
+npm ci
+```
+
+## 4) Development
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+npm run dev      # http://localhost:3000
+```
+
+| คำสั่ง | หน้าที่ |
+|---|---|
+| `npm run dev` | dev server (Turbopack) |
+| `npm run build` | production build |
+| `npm run start` | รัน build ที่สร้างแล้ว |
+| `npm run lint` | ESLint |
+
+## 5) Verification steps
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+
+# 1) lint ผ่าน
+npm run lint
+
+# 2) type check ผ่าน (TypeScript strict)
+npx tsc --noEmit
+
+# 3) production build ผ่าน
+npm run build
+
+# 4) dev server เปิดได้
+npm run dev   # เปิด http://localhost:3000 ต้องเห็นหน้า landing page ของ Divaparadises (มีสไตล์ Tailwind ครบ)
+```
+
+ตรวจว่า **ยังไม่มี Prisma** (ตามสเปก):
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+Select-String -Path .\package.json -Pattern 'prisma','@prisma/client'   # ต้องไม่พบ
+Test-Path .\prisma                                                     # ต้องได้ False
+```
+
+ตรวจว่า **PostgreSQL พร้อมใช้งาน** → คำสั่งทั้งหมดอยู่ในหัวข้อ 7
+
+ตรวจว่า **Tailwind CSS ทำงานได้จริง** (ไฟล์ที่เกี่ยวข้อง):
+
+```text
+apps\divaparadises-web\
+├── package.json                              # tailwindcss 4.3.5 + @tailwindcss/turbopack 4.3.5 (devDependencies)
+├── next.config.ts                            # turbopack.rules: "*.css" -> loader "@tailwindcss/turbopack" (ห้ามใส่ as: "*.css")
+├── tailwind.config.mts                        # JS config เสริม: theme.extend + plugins (typed ด้วย Config ของ tailwindcss)
+└── src\app\
+    ├── tailwind.css                          # Tailwind entry: @import "tailwindcss" + @config + @theme + @keyframes (สี/อนิเมชันแบรนด์)
+    ├── globals.css                           # @import "./tailwind.css"; + base ของเอกสาร (html / body / ::selection)
+    └── layout.tsx                            # import "./globals.css"
+```
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+
+# 1) แพ็กเกจ Tailwind ต้องถูกติดตั้ง
+npm ls tailwindcss @tailwindcss/turbopack            # ต้องเห็น 4.3.5 ทั้งคู่
+
+# 2) build แล้วต้องมีไฟล์ CSS ที่คอมไพล์ Tailwind ออกมา
+npm run build
+Get-ChildItem .\.next\static\chunks -Filter *.css | Select-Object Name, Length
+
+# 3) ตรวจว่ามี utility/theme ของโปรเจกต์อยู่ใน CSS ที่ build แล้ว
+$css = Get-Content (Get-ChildItem .\.next\static\chunks -Filter *.css)[0].FullName -Raw
+'--color-brand   : ' + $css.Contains('--color-brand')
+'.bg-ink         : ' + $css.Contains('.bg-ink')
+'.text-paper     : ' + $css.Contains('.text-paper')
+'animate-orbit   : ' + $css.Contains('animate-orbit')
+# ต้องได้ True ทุกบรรทัด
+```
+
+ตรวจว่า **frontend stack ของ Home Page** ติดตั้งครบ:
+
+```powershell
+npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react @types/three
+# ต้องเห็น: framer-motion 14.14.0 | three 0.187.0 | @react-three/fiber 9.8.2
+#           @react-three/drei 10.7.9 | gsap 3.15.1 | @gsap/react 2.1.2 | @types/three 0.187.0
+```
+
+## 6) สิ่งที่ยังไม่ทำ (ตามสเปก)
+
+- ✅ **ติดตั้ง Prisma แล้ว** (7.10.1 + `@prisma/client` + adapter) — ดูรายละเอียดที่หัวข้อ 8
+- ✅ **มี model `Role` + migration + seed แล้ว** (Roles: `ADMIN`, `MODERATOR`, `MEMBER`) — 1 ตารางเท่านั้น
+- ✅ **ติดตั้ง PostgreSQL แล้ว** — PostgreSQL 18.4 (portable) ดูรายละเอียดที่หัวข้อ 7
+- ❌ ไม่ได้ตั้งค่า deploy (Vercel) และไม่ได้ตั้ง git remote
+- ⚠️ **Supabase**: มี hosted project + credential อยู่ใน `.env.local` แต่ **ยังไม่ integrate** (ไม่มี SDK/CLI/โค้ด/schema) → ดูผลตรวจที่ [`docs/supabase-audit.md`](docs/supabase-audit.md)
+
+---
+
+## 7) Local PostgreSQL (ติดตั้งแล้ว 2026-12-01)
+
+> คู่มือเต็ม + คำสั่งทั้งหมด: [`docs/postgresql-setup.md`](docs/postgresql-setup.md)
+
+| รายการ | ค่า |
+|---|---|
+| เวอร์ชัน | **PostgreSQL 18.4** (x86_64-windows, 64-bit) |
+| โหมดติดตั้ง | **portable binaries** (ไม่ต้องสิทธิ์ Administrator, ไม่ได้ลงเป็น Windows service) |
+| Binaries | `E:\Divaparadises\database\PostgreSQL\pgsql` |
+| Data directory | `E:\Divaparadises\database\PostgreSQL\data` |
+| Logs | `E:\Divaparadises\database\PostgreSQL\logs` |
+| Host / Port | `localhost` / `5432` |
+| Database | `divaparadises_db` (owner `divaparadises_admin`, UTF8, template0) |
+| App user | `divaparadises_admin` — LOGIN + CREATEDB, **ไม่ใช่ superuser** |
+| Superuser | `postgres` (ใช้เฉพาะงาน admin) |
+| Auth | `scram-sha-256` (md5 ปิด) |
+| Credentials | `database/postgres-credentials.txt` — **อยู่ใน `.gitignore` แล้ว ห้าม commit** |
+
+**สคริปต์ช่วยใช้งาน** (อยู่ที่ `E:\Divaparadises\database\PostgreSQL\`)
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `start-postgres.cmd` | เริ่ม server (`pg_ctl start`) |
+| `stop-postgres.cmd` | หยุด server (`pg_ctl stop -m fast`) |
+| `status-postgres.cmd` | ดูสถานะ + PID |
+| `psql.cmd` | เปิด psql เป็น `divaparadises_admin` บน `divaparadises_db` |
+
+**คำสั่งตรวจสอบ**
+
+```powershell
+$B = 'E:\Divaparadises\database\PostgreSQL'
+& "$B\pgsql\bin\psql.exe" --version
+cmd /c "$B\status-postgres.cmd"
+Test-NetConnection localhost -Port 5432
+& "$B\pgsql\bin\psql.exe" -h localhost -U postgres -d postgres -c "SELECT datname FROM pg_database WHERE datistemplate = false;"
+& "$B\pgsql\bin\psql.exe" -h localhost -U postgres -d postgres -c "\du"
+```
+
+**คำสั่งเชื่อมต่อ**
+
+```powershell
+# 1) เข้าใช้งานในชื่อ app user (จะถามรหัสผ่าน)
+cmd /c "E:\Divaparadises\database\PostgreSQL\psql.cmd"
+
+# 2) ระบุรหัสผ่านผ่าน env (แทน <APP_PASSWORD> ด้วยค่าจาก database/postgres-credentials.txt)
+$env:PGPASSWORD = '<APP_PASSWORD>'
+& "E:\Divaparadises\database\PostgreSQL\pgsql\bin\psql.exe" -h localhost -p 5432 -U divaparadises_admin -d divaparadises_db
+```
+
+Connection URL (เก็บไว้ใช้ตอนติดตั้ง Prisma ในอนาคต — รอบนี้ยังไม่ติดตั้ง):
+
+```text
+postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?schema=public
+```
+
+> ⚠️ ไม่ได้ลงเป็น Windows service (ต้องใช้สิทธิ์ Administrator) → **หลังรีบูตเครื่องต้องรัน `start-postgres.cmd` เอง**
+> ถ้าต้องการให้เริ่มอัตโนมัติ: เปิด PowerShell แบบ *Run as administrator* แล้วรัน
+> `& "E:\Divaparadises\database\PostgreSQL\pgsql\bin\pg_ctl.exe" register -N postgresql-divaparadises -D "E:\Divaparadises\database\PostgreSQL\data"`
+
+---
+
+## 8) Prisma ORM (ติดตั้งแล้ว 2026-12-01)
+
+> คู่มือเต็ม: [`docs/prisma-setup.md`](docs/prisma-setup.md)
+
+| รายการ | ค่า |
+|---|---|
+| Prisma CLI | **7.10.1** (dev) — *ไม่ใช้ `latest` เพราะตอนนี้ชี้ไป `8.0.0-rc.36` (RC)* |
+| Prisma Client | **7.10.1** |
+| Driver adapter | `@prisma/adapter-pg` **7.10.1** + `pg` **8.23.1** (Prisma 7 = Rust-free ต้องใช้ adapter) |
+| dotenv | **18.0.10** (Prisma 7 ไม่ auto-load `.env`) |
+| Schema | `apps/divaparadises-web/prisma/schema.prisma` |
+| Config | `apps/divaparadises-web/prisma7.config.ts` |
+| Env | `apps/divaparadises-web/.env` → `DATABASE_URL` (gitignored + ACL จำกัด) |
+| Client output | `apps/divaparadises-web/src/generated/prisma` (gitignored + eslint-ignored) |
+| Models | **`Role`** (ตาราง `roles`) — migration `20261201152827_add_role_model` |
+| Seed | `prisma/seed.ts` (`tsx`) → `ADMIN`, `MODERATOR`, `MEMBER` |
+
+**คำสั่งที่ใช้บ่อย**
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run db:validate` | ตรวจ schema |
+| `npm run db:generate` | generate Prisma Client |
+| `npm run db:status` | ตรวจการเชื่อมต่อ + สถานะ migration |
+| `npm run db:migrate -- --name <name>` | สร้าง + apply migration (เมื่อมี model) |
+| `npm run db:push` | sync schema → DB โดยไม่สร้าง migration |
+| `npm run db:seed` | รัน seed (`ADMIN` / `MODERATOR` / `MEMBER` — upsert, idempotent) |
+| `npm run db:studio` | เปิด Prisma Studio |
+
+**ผลตรวจการเชื่อมต่อ (รันจริง)**
+
+- `db:validate` → `The schema at prisma\schema.prisma is valid 🚀` (exit 0)
+- `db:generate` → `✔ Generated Prisma Client (7.10.1) to .\src\generated\prisma in 23ms`
+- `db:status` → `Datasource "db": PostgreSQL database "divaparadises_db", schema "public" at "localhost:5432"`
+- `db execute --stdin` → `Script executed successfully.`
+- **Prisma Client + adapter ใน Next runtime** (route ชั่วคราว `GET /api/db-check`) → HTTP 200
+  ```json
+  { "version": "PostgreSQL 18.4 … 64-bit", "db": "divaparadises_db", "user": "divaparadises_admin", "port": 5432 }
+  ```
+  (ลบ route ชั่วคราวแล้วหลังตรวจเสร็จ)
+
+> ⚠️ `npm audit` รายงาน 3 high (ReDoS ใน `effect ≤ 3.22.0`) เป็น **dev-only** ผ่าน `prisma` CLI → ไม่กระทบ production; **อย่า** `npm audit fix --force` เพราะจะดาวน์เกรด Prisma เป็น 6.12.0 (breaking)
+
+---
+
+## 9) Version history (Changelog)
+
+### 2026-12-02 — ตั้งค่า Supabase MCP (`.vscode/mcp.json`) · ✅ ตั้งค่าเสร็จ
+
+> คู่มือ: `docs/mcp-setup.md`
+
+| รายการ | ค่า |
+|---|---|
+| ไฟล์ | `.vscode/mcp.json` (workspace-level) |
+| server | `supabase` · type `http` |
+| url | `https://mcp.supabase.com/mcp?project_ref=otexdelnzlfzaqvjnbkt&features=docs,account,database,debugging,development,functions,branching,feedback,notebooks,storage` |
+| ทดสอบ endpoint | `401 + www-authenticate: Bearer resource_metadata=…` → ต้อง OAuth (ปกติ) |
+| วิธีเปิด | VS Code → `MCP: List Servers` → supabase → Start → Authenticate |
+| Agent Skills (`npx skills add supabase/agent-skills`) | ✅ ติดตั้งแล้ว — `.agents/skills/{supabase, supabase-postgres-best-practices}` + `skills-lock.json` |
+
+---
+
+### 2026-12-02 — ดีไซน์ใหม่ Login/Register แบบ Split-Screen (แนว Leonardo.AI) · ✅ ทดสอบ 12/12 + 30/30
+
+> คู่มือ: `docs/auth-testing.md` หัวข้อ 11 · ภาพหน้าจอ: `docs/screenshots/`
+
+**ดีไซน์**
+- Desktop: แผง auth ~420px (ซ้าย) + **hero panel** (ขวา) ใช้วิดีโอ `Star.mp4` + gradient + headline "ประตูสู่จักรวาลของนักสร้างสรรค์" + chips (Fantasy/Music/Novel/Creator/AI Universe)
+- Mobile: hero ย่อเป็นแบนเนอร์ภาพด้านบน แล้วตามด้วยแผง auth เต็มความกว้าง (ไม่มี horizontal scroll)
+- Login: OAuth 3 ปุ่ม (Google/Facebook/X — **disabled + "เร็ว ๆ นี้"**) → divider → **Continue with Email** ค่อยเผยฟอร์มอีเมล
+- Register: 8 ฟิลด์ (Account Name · Username · Email · Phone · Gender · Country · Password · Confirm) + หน้า success แสดงลิงก์ยืนยันอีเมล
+
+**ไฟล์ใหม่** `components/auth/{auth-shell,oauth-buttons,auth-field,login-panel}.tsx` · `components/auth/{login-form,register-form}.tsx` (เปลี่ยนชื่อเป็น kebab-case) · `components/layout/legal-page.tsx` · `app/{terms,privacy,support}/page.tsx`
+**Schema** migration #9 `20261202044005_add_profile_identity_fields` → `profiles.username` (UNIQUE) · `phone_number` · `gender`
+**API** `POST /api/auth/register` รับ/ตรวจ `username` `phoneNumber` `gender` `country` (username ซ้ำ → 409)
+
+**ผลทดสอบ**
+
+```text
+ปู๊ปเปอร์ (Edge headless กดฟอร์มจริง) : PASS 12/12 (desktop + mobile, console errors 0)
+auth-smoke.ps1 (HTTP)                : PASS 30/30
+npm run lint / tsc --noEmit / build  : 0 / 0 / Compiled successfully
+```
+
+> ⚠️ OAuth ยังไม่ทำงานจริง (ต้องการ client id/secret ของแต่ละ provider) — Terms/Privacy/Support เป็นฉบับร่าง
+
+---
+
+
+
+> คู่มือ: `docs/mcp-setup.md` หัวข้อ 6
+
+| ขั้น | ผล |
+|---|---|
+| Package | `@supabase/server@1.10.0` + `@supabase/supabase-js@2.120.0` (pin exact) · deps: `jose@6.2.19`, `@supabase/middleware@1.0.0` |
+| Peer ที่ติดตั้งเพิ่ม | **ไม่มี** (hono/elysia/h3/@nestjs/pg เป็น optional ทั้งหมด) |
+| Env | `SUPABASE_URL` · `SUPABASE_PUBLISHABLE_KEY` · `SUPABASE_SECRET_KEY` · `SUPABASE_JWKS_URL` — มีครบใน `apps/divaparadises-web/.env` (ตรงกับ `.env.local`) |
+| Helper | `src/lib/supabase/server.ts` → `getSupabaseAdmin()` (secret key) · `getSupabaseServerClient()` (publishable key) · `isSupabaseConfigured()` |
+| สคริปต์ | `npm run supabase:check` → **storage.listBuckets: OK** · `auth/v1/health: 200` |
+| Diagnostics | `/api/auth/diagnostics` เพิ่มส่วน `supabase { configured, adminClientReady, url, hasJwksUrl }` |
+| Skill | `npx skills add supabase/server` → `.agents/skills/supabase-server` (รวม **3 skills**) |
+| ตรวจ build | `lint 0` · `tsc 0` · `build Compiled successfully` |
+
+> ⚠️ ยัง **ไม่เปลี่ยน auth flow** ของเว็บ (ยังใช้ HMAC cookie + Prisma/local PostgreSQL) — helper นี้เป็นทางเชื่อมไว้ใช้ Supabase Storage/Auth ในอนาคต
+
+---
+
+
+
+| รายการ | ค่า |
+|---|---|
+| คำสั่ง | `npx skills add supabase/agent-skills --skill '*' --agent cline --copy -y` |
+| Skills | `supabase` (v0.1.2) · `supabase-postgres-best-practices` (v1.1.1) |
+| ตำแหน่ง | `.agents/skills/…` (root) + `skills-lock.json` (pin commit `c9be0e9`) |
+| ผลต่อแอป | ไม่กระทบ — `lint 0` · `build Compiled successfully` |
+| คำสั่งดูแล | `npx skills list` · `npx skills update` · `npx skills remove supabase` |
+
+
+---
+
+
+
+> บันทึกไว้ใน `docs/auth-testing.md` หัวข้อ 10
+
+**อาการที่ผู้ใช้เจอ:** "Login และ Register ไม่ทำงาน"
+
+**สาเหตุจริง (พบจากการใช้ Edge headless กดฟอร์มจริง ไม่ใช่ curl):**
+
+```text
+console.error: Failed to load resource: 429 (Too Many Requests)
+FAIL: สมัครสมาชิกสำเร็จ
+```
+
+1. 🔴 **REGISTER rate limit นับทุกความพยายาม** — `incrementRateLimit()` ถูกเรียกก่อน validation/ตรวจอีเมลซ้ำ
+   ⇒ สมัครซ้ำ 3 ครั้ง (ได้ 409) หรือกรอกผิด 3 ครั้ง → **ถูกบล็อก 15 นาที** ทั้งที่ยังไม่เคยสร้างบัญชี
+   ⇒ ในเบราว์เซอร์จริง identifier มาจาก fingerprint (ไม่มี header IP) → bucket รวมกันต่อเบราว์เซอร์
+   **แก้:** ย้าย `incrementRateLimit("REGISTER")` ไปหลังสร้างบัญชีสำเร็จ (นับเฉพาะ 3 บัญชีจริง / 15 นาที)
+   และ `RESEND_VERIFICATION` นับเฉพาะเมื่อออก token ใหม่
+
+2. 🟠 **`unstable value Date.now()` error ในคอนโซล** (หน้า dashboard/profile/login)
+   มาจาก `new Date()` ใน server component ภายใต้ `cacheComponents`
+   **แก้:** `src/components/ui/client-date.tsx` (client, `useSyncExternalStore`) + `DashboardHeader` ไม่รับ `date` แล้ว
+
+3. 🟡 UI แจ้ง rate limit ของ **register** ไม่มี → เพิ่มกล่องแนะนำ `npm run db:reset-rate-limits` (เหมือน login)
+
+**ผลทดสอบ (Edge headless + puppeteer-core, กดฟอร์มจริง)**
+
+```text
+dev  (:3000)  PASS 12/12
+prod (:3139)  PASS 12/12  (console errors = 0)
+auth-smoke.ps1 (HTTP 30 เคส)  PASS 30/30 ทั้ง dev และ prod
+npm run lint / tsc --noEmit / npm run build → 0 / 0 / Compiled successfully
+```
+
+---
+
+
+
+> คู่มือทดสอบ: `docs/auth-testing.md` · สคริปต์: `apps/divaparadises-web/scripts/auth-smoke.ps1`
+
+**สาเหตุที่ "login สำเร็จแต่เด้งกลับ /login" / "สมัครแล้วต่อไม่ติด"**
+
+| # | ปัญหา | หลักฐาน | วิธีแก้ |
+|---|---|---|---|
+| 1 | cookie ตั้ง `Secure` ทุกครั้งที่ `NODE_ENV=production` → browser ทิ้ง cookie เมื่อเปิดผ่าน http (LAN IP / Safari) | `sessionCookieOptions`, `logout`, `proxy.ts` ใช้เงื่อนไขเดียวกัน | `src/lib/auth/cookie.ts` **(ใหม่)** ตัดสินจาก `x-forwarded-proto` → protocol ของคำขอ → override `COOKIE_SECURE` |
+| 2 | rate limit ใช้ identifier `"unknown"` เมื่อไม่มี header IP → **ทุกคนใช้ bucket เดียว** (พิมพ์ผิด 5 ครั้ง = บล็อกทั้งระบบ 15 นาที) | `getClientIdentifier()` | เพิ่ม `cf-connecting-ip` + fallback fingerprint (`user-agent+accept-language`) · เพิ่ม `retryAfterSeconds` / header `Retry-After` / ข้อความไทย |
+| 3 | หลังสมัครไม่มีทางไปต่อชัดเจน + `?registered=1` เป็น dead code | `RegisterForm`, `login/page.tsx` | หน้า success มีปุ่ม **เปิดลิงก์ยืนยันอีเมล** + ปุ่ม **ไปหน้า login** (`?registered=1&email=…` → เติมอีเมลอัตโนมัติ) |
+| 4 | UI ตัดสิน "ยังไม่ยืนยันอีเมล" ด้วย regex `/verify/i` (เปราะ) | `LoginForm` | API คืน `code: "EMAIL_NOT_VERIFIED"` / `"RATE_LIMITED"` → UI ใช้ `code` + ลิงก์ขอยืนยันที่พาอีเมลไปด้วย |
+
+**เพิ่มเครื่องมือ**
+- `src/app/api/auth/diagnostics/route.ts` — JSON สุขภาพระบบ (env/cookie/db/rate-limit) · dev เปิดเสมอ · prod ต้องมี `AUTH_DIAGNOSTICS_TOKEN`
+- `scripts/auth-smoke.ps1` — E2E **30 เคส** (login/register/cookie/rate limit/logout/verify)
+- `scripts/reset-rate-limits.ts` + `npm run db:reset-rate-limits`
+- `docs/auth-testing.md` — วิธีทดสอบ + ตาราง cookie ต่อสภาพแวดล้อม + SQL เก็บกวาด
+
+**ผลทดสอบ**
+
+```text
+auth-smoke (prod build :3137)  → PASS 30/30
+auth-smoke (dev        :3000)  → PASS 30/30
+cookie: http              → ไม่มี Secure (ใช้ได้ทุก browser)
+cookie: x-forwarded-proto → มี Secure
+npm run lint / tsc --noEmit / npm run build → 0 / 0 / Compiled successfully
+```
+
+---
+
+
+
+> รายละเอียดเต็ม: `docs/supabase-audit.md` หัวข้อ 11
+
+**ปัญหา:** schema ที่ restore จากโปรเจกต์เก่า **ชนกับ Prisma ของแอป**
+- ตาราง `profiles` มีทั้ง 2 ที่ แต่คนละคอลัมน์ (เก่า: 15 คอลัมน์ มี `username/role/coins` · แอป: 8 คอลัมน์ มี `member_id/country`) → `prisma migrate deploy` จะ fail
+- role model 11 ระดับ (`role_definitions`) vs 3 (`roles`) ของแอป
+- RLS 76 policies อ้าง `auth.uid()` (Supabase Auth) แต่แอปใช้ session cookie HMAC เอง → policy ไม่มีผล
+- อีก 22 ตาราง (novels/writer/coins) แอปไม่ได้ใช้
+
+**แก้:** `DROP SCHEMA public CASCADE` → `CREATE SCHEMA public` + คืน grants/default privileges
+
+| ตรวจหลังล้าง | ผล |
+|---|---|
+| tables / views / policies / functions / triggers | **0 / 0 / 0 / 0 / 0** |
+| REST relations | **0** |
+| default privileges (anon/authenticated/service_role) | ✅ ครบ (ทดสอบสร้างตารางใหม่ → `anon` อ่านได้) |
+| auth / storage | 200 / 200 (buckets ว่าง, users 0) |
+
+**ย้าย dump ของโปรเจกต์เก่าไป** `docs/archive/supabase-old-project-20261202/` พร้อม `README.md` เตือน ⛔ ห้าม restore ลงโปรเจกต์ใหม่
+
+---
+
+
+
+> รายละเอียดเต็ม: `docs/supabase-audit.md` หัวข้อ 10
+
+| ขั้น | ผล |
+|---|---|
+| Backup ก่อนลบ | `docs/archive/supabase-old-project-20261202/supabase-schema-*.sql` (80.2 KB) · `docs/archive/supabase-old-project-20261202/supabase-data-*.sql` (7.7 KB) · `docs/archive/supabase-old-project-20261202/supabase-backup-*.json` · `docs/archive/supabase-old-project-20261202/supabase-openapi-*.json` |
+| ลบโปรเจกต์เก่า | `vrkewciytitnqvthzbkg` (divaparadise's Project · **ap-northeast-2**) → ลบถาวรแล้ว |
+| สร้างใหม่ | **`otexdelnzlfzaqvjnbkt`** · name `divaparadises` · region **`ap-southeast-1`** · PG 17.12 · `ACTIVE_HEALTHY` |
+| Restore | schema dump → **0 error** · ได้ **23 ตาราง · 76 RLS policies · 24 functions · 11 triggers · 56 indexes · RLS 23/23** · `role_definitions` 11 แถว |
+| ทดสอบ | `psql` direct **OK** · auth/rest/storage = **200/200/200** · REST เห็น 24 relations + 21 RPC |
+| ไฟล์ที่แก้ | `.env.local` (12 คีย์ → โปรเจกต์ใหม่, สำรอง `.env.local.bak-20261202-030043`) · `apps/divaparadises-web/.env` (+`SUPABASE_PROJECT_REF`) · `database/supabase-credentials.txt` (ใหม่, ACL user-only) |
+
+**หมายเหตุ**
+- โปรเจกต์ `hermes-core` (`egutwnqfxtydnlbzmtal`, INACTIVE) ใน org เดียวกัน **ไม่ได้แตะ**
+- แอปเว็บยังใช้ **local PostgreSQL + Prisma** (ไม่ได้สลับ `DATABASE_URL`) — พร้อมสลับเมื่อต้องการ
+- Storage buckets เดิม 2 ตัว (`novel-covers`, `novel-assets`) ยังไม่ recreate
+
+---
+
+### 2026-12-01 — ตรวจ Supabase ครั้งที่ 2 (ยืนยันด้วย API จริง) · ✅ ตรวจเสร็จ
+
+> รายละเอียดเต็ม: `docs/supabase-audit.md` หัวข้อ 9
+
+**ผลสรุป**
+
+| หัวข้อ | ผล |
+|---|---|
+| Auth / REST / JWKS / Storage API | ✅ 200 ทั้งหมด (GoTrue · PostgREST 14.5 · ES256) |
+| Schema จริงบน Supabase | ✅ **24 ตาราง + 21 RPC** (`novels`, `chapters`, `writer_*`, `coin_transactions`, `purchases`, `role_definitions` …) — รอบแรกสรุปผิดว่า "ไม่มีตาราง" เพราะค้นด้วยชื่อ `roles` (ของจริงคือ `role_definitions`) |
+| ข้อมูล | `profiles`=1 (`divaparadise`, role=owner, coins=100, DIVA-000001) · `role_definitions`=11 (owner 100 → guest 0) · ตารางอื่น 0 |
+| Auth users | 1 (`div***@gmail.com`, email, confirmed) |
+| Storage buckets | `novel-covers` (public) · `novel-assets` (private) — **ว่างทั้งคู่** |
+| Edge Functions | ไม่มี |
+| DB จากเครื่องนี้ | ❌ direct = IPv6 only · pooler = `tenant/user postgres.<ref> not found` |
+| การเชื่อมกับเว็บ | ❌ ยังไม่เชื่อม — `src/` = 0 refs, ไม่มี `@supabase/*`, `.env` ของแอปมีแค่ `DATABASE_URL`/`AUTH_SECRET`/`AUTH_EXPOSE_VERIFICATION_URL` |
+
+**ความเสี่ยงสำคัญ**
+
+1. 🔴 มี 2 backend ขนานกัน — local Prisma (7 ตาราง, role 3 ระดับ) vs Supabase (24 ตาราง, role 11 ระดับ) → ต้องเลือก single source of truth ก่อน Phase ถัดไป
+2. 🟠 anon key อ่าน `public.profiles` ได้ทุกคอลัมน์ (รวม `coins`, `socials`) → ควรจำกัด RLS ถ้าไม่ใช่ข้อมูลสาธารณะ
+3. 🔴 `service_role`/`SUPABASE_SECRET_KEY`/DB password/Vercel token อยู่ใน `.env.local` ไฟล์เดียว → เก็บฝั่ง server เท่านั้น
+
+---
+
+
+
+**1) แก้ login/register ที่ใช้งานไม่ได้บน production build**
+
+| อาการ | สาเหตุ | วิธีแก้ |
+|---|---|---|
+| สมัครสมาชิกสำเร็จ แต่ **login ไม่ได้** (403 `Please verify your email first.`) | `register`/`resend-verification` คืน `verificationUrl` เฉพาะ `NODE_ENV !== production` แต่ Phase 3.3 ยังไม่มี email provider → รัน `npm run start` แล้วไม่มีทางยืนยันอีเมล | เพิ่ม env `AUTH_EXPOSE_VERIFICATION_URL` + helper `shouldExposeVerificationUrl()` — คืนลิงก์เมื่อ dev หรือ flag=true และ `console.info` ลิงก์ฝั่ง server เสมอ |
+| หน้า login ไม่มีทางไปขอยืนยันอีเมลใหม่ | ไม่มี UI | `LoginForm` ตรวจข้อความ error ที่มีคำว่า `verify` → แสดงลิงก์ไป `/verify-email` |
+
+ไฟล์: `src/lib/auth/verification.ts` · `src/app/api/auth/register/route.ts` · `src/app/api/auth/resend-verification/route.ts` · `src/components/auth/LoginForm.tsx` · `src/app/verify-email/page.tsx` · `.env` / `.env.example`
+
+```powershell
+# local/dev (ห้ามเปิดบน production จริงเมื่อต่อ email provider แล้ว)
+AUTH_EXPOSE_VERIFICATION_URL=true
+```
+
+**2) Security fix — `/profile` ไม่ได้ถูกป้องกันโดย proxy**
+
+`src/proxy.ts` matcher มีแค่ `/dashboard/:path*` → `/profile` ตอบ 200 (รอ redirect ฝั่ง client)
+→ เพิ่ม `"/profile/:path*"` (ตอนนี้ตอบ **307 → `/login?from=%2Fprofile`**)
+
+**3) เติมส่วนที่ขาด**
+
+| รายการ | รายละเอียด |
+|---|---|
+| `Profile.createdAt/updatedAt` | เพิ่มใน `schema.prisma` + migration `20261201185554_add_profile_timestamps` (backfill ด้วย `CURRENT_TIMESTAMP` แล้ว `DROP DEFAULT` ของ `updated_at` ให้ตรง schema) · แสดงแถว **Profile Updated** ใน ProfileCard · `GET/PATCH /api/profile` คืน `createdAt`/`updatedAt` |
+| หน้า `/dashboard/wallet` · `/dashboard/novels` · `/dashboard/music` · `/dashboard/settings` | เดิม 404 → สร้าง `SectionPlaceholder` (server component) + 4 หน้า static ("Coming soon" + roadmap + CTA) |
+| `/dashboard/profile` | proxy redirect → `/profile` (307) |
+
+**4) ผลทดสอบ (production build)**
+
+```text
+register (prod)      → 200 + verificationUrl
+login ก่อนยืนยัน     → 403 "Please verify your email first."
+ยืนยัน → login       → 200 + Set-Cookie
+/dashboard           → 200 (แสดงชื่อผู้ใช้)
+/dashboard/{wallet,novels,music,settings} → 200 "Coming soon"
+/dashboard/profile   → 307 → /profile
+/dashboard/nope      → 404
+/profile (ไม่มี session) → 307 → /login?from=%2Fprofile
+PATCH /api/profile   → 200 (ชื่อใหม่ขึ้นบน dashboard ทันที)
+npm run lint / npx tsc --noEmit / npm run build → 0 / OK / Compiled successfully
+```
+
+> หมายเหตุ: migrations ทั้งหมด **8 ตัว** (เพิ่ม `20261201185554_add_profile_timestamps` เป็นตัวที่ 8)
+> `created_at` ของแถวเดิม backfill ด้วย `CURRENT_TIMESTAMP` ซึ่งขึ้นกับ timezone ของ session
+> → ปรับค่าให้ตรงกับ `members.created_at` (ค่า UTC ที่ Prisma เขียน) ด้วย
+> ```sql
+> UPDATE profiles p SET created_at = m.created_at FROM members m WHERE m.id = p.member_id;
+> ```
+
+---
+
+> บันทึกทุกครั้งที่เปลี่ยนเวอร์ชัน **หลังทดสอบผ่าน** (lint + `tsc --noEmit` + build + runtime)
+
+### 2026-12-01 — สร้าง model `Role` + migration + seed (ADMIN/MODERATOR/MEMBER) · ✅ ทดสอบผ่าน
+
+**Model (ตารางเดียวตามสเปก)**
+
+```prisma
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+```
+
+**Migration:** `prisma/migrations/20261201152827_add_role_model/migration.sql`
+
+```sql
+CREATE TABLE "roles" (
+    "id" UUID NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "roles_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "roles_name_key" ON "roles"("name");
+```
+
+**Seed:** `prisma/seed.ts` (รันด้วย `tsx` ผ่าน `migrations.seed` ใน `prisma7.config.ts`) — upsert ตาม `name` (idempotent)
+
+| name | description |
+|---|---|
+| `ADMIN` | ผู้ดูแลระบบ — สิทธิ์เต็มทุกส่วน |
+| `MODERATOR` | ผู้ดูแลเนื้อหา — ตรวจสอบ/จัดการคอนเทนต์ |
+| `MEMBER` | สมาชิกทั่วไป — อ่าน/ฟัง/คอมเมนต์ |
+
+**ผลทดสอบ (รันจริง)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npx prisma validate` | ✅ schema valid |
+| 2 | `npx prisma migrate dev --name add_role_model` | ✅ applied `20261201152827_add_role_model` |
+| 3 | `npx prisma db seed` (ครั้งแรก) | ⚠️ ล้มเหลว `prisma.role` undefined — client ยังไม่ generate ใหม่ |
+| 4 | `npx prisma generate` → `db seed` อีกครั้ง | ✅ สร้าง 3 roles สำเร็จ |
+| 5 | รัน seed ซ้ำ (idempotency) | ✅ UUID เดิมทั้ง 3 แถว, total = 3 (ไม่มีข้อมูลซ้ำ) |
+| 6 | ตรวจตารางใน `public` | ✅ `_prisma_migrations`, `roles` → **มีตาราง domain เดียว** |
+| 7 | `\d roles` | ✅ uuid PK + `roles_name_key` UNIQUE + `created_at` default `CURRENT_TIMESTAMP` |
+| 8 | `npm run lint` / `npx tsc --noEmit` / `npm run build` | ✅ 0 / OK / Compiled successfully |
+
+**บทเรียน:** หลังแก้ `schema.prisma` ต้องรัน `prisma generate` ให้ client มี model ใหม่ก่อนใช้ `prisma db seed` (ครั้งแรกที่ seed ล้มเหลวเพราะ generated client ยังไม่มี model — โฟลเดอร์ `models/` ว่าง)
+
+### 2026-12-01 — ติดตั้ง Prisma 7.10.1 + เชื่อมต่อ `divaparadises_db` · ✅ ทดสอบผ่าน
+
+**Dependencies (pin exact)**
+
+| Package | Version | Type |
+|---|---|---|
+| `prisma` | 7.10.1 | dev (CLI) |
+| `@prisma/client` | 7.10.1 | prod |
+| `@prisma/adapter-pg` | 7.10.1 | prod (driver adapter — จำเป็นใน Prisma 7) |
+| `pg` | 8.23.1 | prod |
+| `dotenv` | 18.0.10 | dev (ให้ `prisma7.config.ts` โหลด `.env`) |
+
+> เลือก **7.10.1** เพราะ `prisma@latest` ตอนนี้ชี้ไป `8.0.0-rc.36` (RC)
+
+**ไฟล์ที่สร้าง/แก้**
+
+| ไฟล์ | รายละเอียด |
+|---|---|
+| `prisma/schema.prisma` | generator `prisma-client` (output `../src/generated/prisma`) + datasource `postgresql` — **ไม่มี model** |
+| `prisma7.config.ts` | `import "dotenv/config"` + `schema`/`migrations`/`datasource.url` (Prisma 7 ไม่ auto-load `.env`) |
+| `.env` (app) | `DATABASE_URL` ชี้ `divaparadises_db` (ACL จำกัด + gitignored) |
+| `src/lib/prisma.ts` | Prisma Client singleton + `PrismaPg` adapter (server-only) |
+| `package.json` | เพิ่ม scripts `db:validate/generate/status/migrate/push/studio` + pin versions |
+| `.gitignore` (app) | เพิ่ม `/src/generated` |
+| `eslint.config.mjs` | ignore `src/generated/**` |
+
+**การตรวจสอบ (รันจริง)**
+
+| # | คำสั่ง | ผล |
+|---|---|---|
+| 1 | `npm run db:validate` | ✅ `The schema at prisma\schema.prisma is valid 🚀` |
+| 2 | `npm run db:generate` | ✅ `Generated Prisma Client (7.10.1) to .\src\generated\prisma in 23ms` |
+| 3 | `npm run db:status` | ✅ `Datasource "db": PostgreSQL database "divaparadises_db", schema "public" at "localhost:5432"` (exit 1 = ยังไม่มี migration) |
+| 4 | `prisma db execute --stdin` | ✅ `Script executed successfully.` |
+| 5 | Prisma Client + adapter ผ่าน Next runtime (route ชั่วคราว) | ✅ 200 → `{ db: "divaparadises_db", user: "divaparadises_admin", port: 5432, version: "PostgreSQL 18.4 …" }` |
+| 6 | `npm run lint` / `npx tsc --noEmit` / `npm run build` | ✅ 0 / OK / Compiled successfully |
+
+**หมายเหตุ**
+
+- `prisma init` สร้าง agent-skills (`.agents/`, `.claude/`, `.windsurf/`, `skills-lock.json`, ~322 KB) — **ลบทิ้งแล้ว**
+- `export const dynamic` ใช้ไม่ได้กับ `cacheComponents: true` ของ Next 16 (route ทดสอบจึงไม่ใส่)
+- โฟลเดอร์ route ที่ขึ้นต้นด้วย `_` เป็น private folder ของ App Router → ใช้ `db-check` แทน `_db-check`
+- ไม่ได้สร้าง model / migration / `prisma/migrations/` ตามสเปก
+
+### 2026-12-01 — ตรวจสอบ (audit) Supabase · ✅ ตรวจเสร็จ
+
+รายงานฉบับเต็ม: [`docs/supabase-audit.md`](docs/supabase-audit.md)
+
+- **พบ hosted project** ใน `.env.local` (region `ap-southeast-1`) — API ใช้งานได้จริง: `auth/v1/health` = 200 (`GoTrue v2.199.0`), `auth/v1/settings` = 200, REST probe = 404 (auth ผ่าน/ไม่มีตาราง), JWKS = 200 (ES256)
+- **ยังไม่ integrate**: ไม่มี `@supabase/supabase-js` / `@supabase/ssr`, ไม่มีโค้ดอ้างถึง supabase (0 ไฟล์ใน `src/`), ไม่มี `supabase/` (config/migrations), ไม่มี CLI
+- **DB ต่อไม่ได้จากเครื่องนี้**: direct (`db.<ref>.supabase.co:5432`) resolve ได้แค่ IPv6; pooler `aws-0/aws-1-ap-southeast-1` → `tenant not found` (ต้องคัดลอกจาก Dashboard)
+- **ความเสี่ยง**: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `pw`, Vercel `Token` อยู่ใน `.env.local` ไฟล์เดียว + มี key ซ้ำ (Supabase ปน Vercel)
+- ไม่ได้แก้ `.env.local`, ไม่ได้ติดตั้ง SDK/CLI, ไม่ได้สร้าง schema (ตามที่ขอแค่ตรวจ+รายงาน)
+
+### 2026-12-01 — ติดตั้ง PostgreSQL 18.4 (portable) + `divaparadises_db` / `divaparadises_admin` · ✅ ทดสอบผ่าน
+
+**สภาพเครื่องก่อนติดตั้ง:** ไม่มี PostgreSQL, ไม่มี service, port 5432 ว่าง, **ไม่มีสิทธิ์ Administrator**, `winget` ใช้งานไม่ได้ (`0.0.0.0`)
+→ เลือกติดตั้งแบบ **portable binaries (zip)** ซึ่งไม่ต้อง admin และกำหนด data path ได้ตรงตามสเปก
+
+**ขั้นตอนที่ทำ**
+
+1. ดาวน์โหลด `postgresql-18.4-1-windows-x64-binaries.zip` (321.8 MB) → แตกไฟล์ → `E:\Divaparadises\database\PostgreSQL\pgsql`
+2. `initdb` สร้าง cluster ที่ `…\PostgreSQL\data` (superuser `postgres`, UTF8, locale C, `--auth-host=scram-sha-256`, TZ Asia/Bangkok)
+3. ปรับ `postgresql.conf`: `listen_addresses='localhost'`, `port=5432`, `logging_collector=on`, `log_directory` = absolute path ของ `…\logs`
+4. `pg_ctl start` → server รันที่ `localhost:5432`
+5. สร้าง role `divaparadises_admin` (LOGIN + CREATEDB, **ไม่ใช่ superuser**) และ database `divaparadises_db` (owner, UTF8, template0)
+6. สร้างสคริปต์ `start/stop/status/psql.cmd` + `database/postgres-credentials.txt` (ACL จำกัดเฉพาะ user ปัจจุบัน; `.gitignore` เดิม ignore `database/*` อยู่แล้ว)
+
+**รหัสผ่าน:** สุ่มด้วย `RandomNumberGenerator` 32 ตัวอักษร (charset 64 ตัว ≈ 192 บิต) แยกชุดระหว่าง `postgres` และ `divaparadises_admin` — ไม่พิมพ์ลง log ใด ๆ
+
+**ปัญหาที่เจอและแก้**
+
+- `log_directory = '..\logs'` → PostgreSQL ตีความ `\l` เป็น escape ทำให้เกิดโฟลเดอร์ชื่อ `..logs` ใน data dir → เปลี่ยนเป็น absolute path แบบ forward slash แล้ว `reload` + ลบโฟลเดอร์ขยะ
+- สร้างไฟล์ `.cmd` ด้วย PowerShell here-string ล้มเหลว (เครื่องหมาย `"` ในสคริปต์ตัดสตริง) → เขียนไฟล์ด้วย editor แทน
+
+**ผลทดสอบ (รันจริง)**
+
+| # | คำสั่ง / การทดสอบ | ผล |
+|---|---|---|
+| 1 | `psql --version` | ✅ PostgreSQL 18.4 |
+| 2 | `pg_ctl status` | ✅ server is running (PID) |
+| 3 | `Test-NetConnection localhost -Port 5432` | ✅ listening |
+| 4 | `SELECT version();` | ✅ PostgreSQL 18.4 on x86_64-windows, 64-bit |
+| 5 | รายชื่อ database | ✅ `divaparadises_db`, `postgres` |
+| 6 | `pg_roles` ของ `divaparadises_admin` | ✅ rolsuper=`f`, rolcreatedb=`t`, rolcanlogin=`t` |
+| 7 | `SHOW password_encryption;` | ✅ `scram-sha-256` |
+| 8 | login เป็น `divaparadises_admin` @ `divaparadises_db` | ✅ `current_user` / `current_database` ถูกต้อง |
+| 9 | write test (CREATE / INSERT / SELECT / DROP) | ✅ ผ่านทั้งหมด |
+| 10 | `stop-postgres.cmd` → `start-postgres.cmd` | ✅ ผ่านสคริปต์ + ข้อมูล persist |
+| 11 | จำนวนตารางใน schema `public` | ✅ 0 (ยังไม่มี schema ตามสเปก) |
+
+**ไม่ทำตามสเปก:** ❌ ไม่ติดตั้ง Prisma (ตรวจแล้วไม่มี `prisma` / `@prisma/client` ใน `package.json` และไม่มีโฟลเดอร์ `prisma/`)
+
+### 2026-12-01 — ลบเมนู "Gifts" ออกจาก Navbar · ✅ ทดสอบผ่าน
+
+- `src/lib/site-content.ts` — `navLinks` เหลือ 5 รายการ: **Home · Novels** (`#novel-shelf`) **· Music · Community · About**
+- `src/components/layout/navbar.tsx` — คืน padding ลิงก์เป็น `px-4` (จาก `px-3` ที่ลดไว้ตอนมี 6 เมนู)
+- section `#gifts` (`GiftShowcase`) **ยังอยู่ครบในหน้า** — แค่ไม่มีลิงก์ในเมนูแล้ว (เข้าถึงผ่าน CTA/การเลื่อนหน้าได้ตามปกติ)
+
+**ผลทดสอบ:** `npm run lint` = 0 · `npx tsc --noEmit` = OK · `npm run build` = Compiled successfully · runtime `/` = 200 โดย nav แสดง `Home, Novels, Music, Community, About` (ไม่มี Gifts) และ `id="gifts"` ยังอยู่ใน HTML
+
+### 2026-12-01 — ใช้ภาพจาก `public/` ตกแต่งหน้า Home (Novel Shelf · Cinematic Banner · Gift Showcase) · ✅ ทดสอบผ่าน
+
+**ปรับชื่อไฟล์ใน `public/` ให้ URL สะอาด** (ตรวจ magic bytes แล้วว่าทุกไฟล์เป็น JPEG จริง)
+
+| เดิม | ใหม่ |
+|---|---|
+| `novel-covers/ai-girl-01.jpg.jpg` … (12 ไฟล์) | `novel-covers/ai-girl-01.jpg` … |
+| `gifts/crown-3d.png.jpg` … (6 ไฟล์) | `gifts/crown-3d.jpg` … |
+| `gifts/Add golden coins and sparkles around the fire-breathing dragon gift.jpg` | `gifts/scene-01.jpg` |
+| `gifts/Done — the dragon is now huge and breathing fire across the sky, with the whole temple burning behind him. Want to refine it further.jpg` | `gifts/scene-02.jpg` |
+| `gifts/Make the drago.jpg` | `gifts/scene-03.jpg` |
+
+**ไฟล์ใหม่**
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `src/components/ui/novel-cover-card.tsx` | การ์ดปกนิยาย — `next/image` (`fill` + `sizes`), hover zoom/glow, stagger reveal |
+| `src/components/ui/gift-chip.tsx` | ปุ่มของขวัญภาพ 3D + hover lift/glow ตามสีของของขวัญ |
+| `src/components/sections/novel-shelf.tsx` | ชั้นนิยาย 8 ปก (2 / 3 / 4 คอลัมน์) + heading reveal |
+| `src/components/sections/cinematic-banner.tsx` | แบนเนอร์เต็มจอด้วย `scene-02.jpg` + `<Parallax distance={80}>` + gradient overlay + 2 CTA |
+| `src/components/sections/gift-showcase.tsx` | 6 ของขวัญ + ภาพ `scene-01.jpg` (parallax) + ป้าย "Live gift stream" |
+
+**ไฟล์ที่แก้**
+
+- `src/types/site.ts` — เพิ่ม `NovelCard`, `GiftItem`, และ `FeaturedNovelData.cover`
+- `src/lib/site-content.ts` — `novelShelf` (8 เล่ม), `giftItems` (6 แบบ), `cinematicBanner`, `giftFeatureImage`, `sectionCopy.novelShelf/gifts`, `navLinks` (เพิ่ม Gifts · เปลี่ยน Novel → Novels `#novel-shelf`)
+- `src/components/sections/featured-novel.tsx` — ใช้ `next/image` แสดงปก `dragon-01.jpg` แทน gradient จำลอง (คง 3D tilt + parallax เดิม)
+- `src/app/page.tsx` — ลำดับใหม่: Hero → Quick Access → **Novel Shelf** → Featured Novel → **Cinematic Banner** → Featured Music → **Gift Showcase** → Statistics
+- `src/components/layout/navbar.tsx` — ลด padding ลิงก์เป็น `px-3` เพื่อรองรับ 6 เมนู
+- `next.config.ts` — **เพิ่ม `images: { qualities: [72, 75, 90] }`**
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ TSC OK |
+| 3 | `npm run build` | ✅ `Compiled successfully` ไม่มี warning |
+| 4 | Runtime prod (`npm run start -p 3119`) | ✅ `/` = 200 (123,687 bytes) · **17 `<img>`** · มี `id="novel-shelf"`, `id="cinematic"`, `id="gifts"` |
+| 5 | Dev Turbopack (`npm run dev -p 3120`) | ✅ `/` = 200 (137,158 bytes) · 17 `<img>` · ครบ 3 section ใหม่ |
+| 6 | Image optimizer (`/_next/image`) | ✅ cover 384w = 41.8 KB · gift icon 128w = 3.3 KB · gift feature 640w = 81.3 KB · banner 1200w q72 = 266 KB · banner 1920w q72 = 322.7 KB (ทุก request = `200 image/jpeg`) |
+
+**ปัญหาที่เจอและแก้**
+
+- `/_next/image?...&q=72` ตอบ **400 Bad Request** → Next 16 บังคับให้ประกาศ `images.qualities` ก่อนใช้ quality ที่ไม่ใช่ 75 → เพิ่ม `qualities: [72, 75, 90]` ใน `next.config.ts` แล้วตอบ 200
+- Next 16: prop `priority` ถูก **deprecate** ให้ใช้ `preload` — รอบนี้ไม่ใช้ทั้งคู่ เพราะภาพทั้งหมดอยู่ใต้ fold (ปล่อย lazy ตามค่า default)
+
+**ยังไม่ได้ใช้ (พร้อมต่อยอด)**
+
+- `video/gif/Star.mp4` (3 MB) — ควรใช้กับ `<video autoPlay muted loop playsInline preload="metadata">` + IntersectionObserver เพื่อเล่นเฉพาะตอนอยู่ในจอ
+- `fonts/Kanit-SemiBold.ttf` / `Prompt-SemiBold.ttf` — ผูกด้วย `next/font/local` แล้วเพิ่ม `--font-display` ใน `@theme` ของ `tailwind.css`
+- `fonts/helvetiker_*.typeface.json` — ใช้กับ Drei `<Text3D>` ใน Cosmic Background
+- `gifts/scene-03.jpg` — ภาพสำรองสำหรับ CTA/OG image
+
+### 2026-12-01 — Cinematic Hero ระยะที่ 2: GSAP ScrollTrigger scrub · ✅ ทดสอบผ่าน
+
+**ไฟล์ที่แก้: `src/components/sections/hero-banner.tsx`**
+
+**สิ่งที่เพิ่ม**
+
+- `import ScrollTrigger from "gsap/ScrollTrigger"` + `gsap.registerPlugin(useGSAP, ScrollTrigger)`
+- สร้างเฉพาะ desktop และผู้ใช้ไม่ได้ตั้ง reduced motion:
+  ```js
+  gsap.matchMedia().add(
+    { isDesktop: "(min-width: 768px)", reduceMotion: "(prefers-reduced-motion: reduce)" },
+    (context) => {
+      if (!context.conditions?.isDesktop || context.conditions.reduceMotion) return;
+
+      const scrub = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "+=140%",
+          scrub: 0.8,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+      // … timelines ด้านล่าง
+    },
+  );
+  ```
+
+**ลำดับการ scrub (`ease: "none"` → ผูกกับ scroll โดยตรง)**
+
+| target | ค่า | position |
+|---|---|---|
+| `[data-hero-badge]` | `yPercent: -140, opacity: 0` (`power1.in`) | 0 |
+| `[data-hero-sub]` | `yPercent: -70, opacity: 0` | 0.05 |
+| `[data-hero-highlights]` | `yPercent: -50, opacity: 0` | 0.1 |
+| `[data-hero-cta]` | `yPercent: -40, opacity: 0` | 0.15 |
+| `[data-hero-title]` | `scale: 1.14, yPercent: -16, opacity: 0.12` | 0 |
+| `[data-hero-rings]` | `scale: 1.6, rotate: 35, opacity: 0.22` | 0 |
+| `[data-hero-stars]` | `yPercent: 24, opacity: 0.28` | 0 |
+| `[data-hero-aurora]` | `scale: 1.3, yPercent: -10` | 0 |
+| `[data-hero-sheen]` | `opacity: 0.95` | 0 |
+| `[data-hero-content]` | `yPercent: -6` | 0 |
+
+- หลังฟอนต์โหลดเสร็จเรียก `ScrollTrigger.refresh()` ผ่าน `document.fonts.ready` เพื่อให้ตำแหน่ง pin ตรง
+
+**เปลี่ยนสถาปัตยกรรม scroll ภายใน hero (สำคัญ)**
+
+- **ลบ Framer `useScroll` + `contentOpacity / contentY / contentScale`** → ให้ GSAP scrub เป็นเจ้าของ scroll ทั้งหมด (กัน 2 ระบบแย่ง transform)
+- เปลี่ยน `<Parallax mode="page">` 2 ตัวใน hero (star field / rings) → `<div data-hero-stars>` / `<div data-hero-rings>` ให้ GSAP scrub คุมแทน (**`Parallax` ยังใช้ใน section อื่นตามเดิม**)
+- mouse parallax ยังเป็น Framer แต่แยกชั้น DOM: `[data-hero-rings]` (GSAP: scale/rotate) → `<motion.div>` (Framer: x/y) → วงโคจร ✅ ไม่เขียน transform ทับกัน
+- content wrapper เปลี่ยนจาก `motion.div` → `<div data-hero-content>`
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ TSC OK |
+| 3 | `npm run build` | ✅ `Compiled successfully` ไม่มี warning (ScrollTrigger import ปลอดภัยกับ SSR) |
+| 4 | Runtime prod (`npm run start -p 3115`) | ✅ `/` = 200 (67,097 bytes) · พบ `data-hero-content/stars/rings/badge/sub/highlights/cta/title/sheen` ครบ 9 ตัว · `h1` ยังไม่มี `opacity:0` |
+| 5 | Dev Turbopack (`npm run dev -p 3116`) | ✅ `/` = 200 (77,496 bytes) · rings + content ครบ |
+
+**ข้อควรรู้ / ปุ่มปรับแต่ง**
+
+- pin ทำงานเฉพาะ `min-width: 768px` — มือถือเลื่อนปกติ (เลี่ยง address bar jump + ภาระ GPU)
+- `prefers-reduced-motion: reduce` → **ไม่สร้าง ScrollTrigger เลย** (ไม่มี pin ไม่มี scrub)
+- ช่วง pin ยาวขึ้น: `end: "+=140%"` → `"+=200%"` · ความหนืด: `scrub: 0.8` (มาก = ตามช้าลง), `scrub: true` = ผูกตรง
+- `scroll-behavior: smooth` ใน `globals.css` ไม่กระทบการ scrub (มีผลเฉพาะตอนกด anchor jump)
+- ถ้าเพิ่ม section ใหม่ด้านบน hero ต้องเปลี่ยน `start: "top top"` ให้ตรง และเรียก `ScrollTrigger.refresh()` หลังเลย์เอาต์เปลี่ยน
+
+### 2026-12-01 — 3D Cosmic Background (Three.js + R3F + Drei · lazy-load) · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่**
+
+- `src/components/three/cosmic-background.tsx` — ฉาก 3D
+  - `<Canvas dpr={[1, 1.5]} gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }} fallback={null}>`
+  - `<Stars radius={60} depth={40} count={1400} factor={3} fade speed={0.6} />`
+  - `<Sparkles count={40} scale={[10, 6, 4]} size={2} speed={0.25} opacity={0.6} color="#c9a4ff" />`
+  - `<CosmicRelics>` — icosahedron (wireframe brand), torus (gold emissive), octahedron (pink) หมุนด้วย `useFrame` + ลอยด้วย `<Float>`
+  - `frameloop={paused || reduceMotion ? "demand" : "always"}`
+- `src/components/three/cosmic-background-lazy.tsx` — ตัวห่อ
+  - `dynamic(() => import("@/components/three/cosmic-background"), { ssr: false, loading: () => null })` + `<Suspense>`
+  - เลื่อน mount ด้วย `requestIdleCallback` (timeout 2500ms, fallback `setTimeout` 900ms) → ไม่แย่ง bandwidth กับ LCP
+  - `IntersectionObserver` (rootMargin 200px) → `paused` เมื่อเลื่อนออกนอก viewport
+
+**ไฟล์ที่แก้**
+
+- `src/components/sections/hero-banner.tsx` — เพิ่ม layer ระหว่าง CSS star field กับวงโคจร:
+  ```tsx
+  <CosmicBackgroundLayer className="pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_32%,transparent_78%)]" />
+  ```
+
+**ผลด้าน performance (วัดจาก build output จริง)**
+
+- chunk ของ three + drei = `1dm8ncody0ni8.js` **910 KB** และ **ไม่อยู่ใน initial HTML** (หน้าโหลด JS เริ่มต้น 9 ไฟล์ ไม่มี chunk นี้) → LCP ไม่ได้รับผลกระทบ
+- SSR **ไม่มี** `<canvas>` (เพราะ `ssr: false`) แต่ wrapper + mask อยู่ใน HTML และ Tailwind generate `mask-image` (+ `-webkit-mask-image`) ให้แล้ว
+- CSS รวม 57,802 bytes
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ TSC OK |
+| 3 | `npm run build` | ✅ `Compiled successfully` ไม่มี warning |
+| 4 | Runtime prod (`npm run start -p 3113`) | ✅ `/` = 200 (67,012 bytes) · initial JS 9 ไฟล์ · **ไม่มี** chunk 910 KB · SSR ไม่มี `<canvas>` · มี `mask-image` wrapper |
+| 5 | Dev Turbopack (`npm run dev -p 3114`) | ✅ `/` = 200 (77,411 bytes) · H1 + wrapper 3D ครบ |
+| 6 | ตรวจ chunk 3D | ✅ มี `WebGLRenderer` (three) อยู่ใน lazy chunk |
+
+**Fallback / ข้อควรรู้**
+
+- เครื่อง/เบราว์เซอร์ไม่รองรับ WebGL → `Canvas fallback={null}` → หน้าเว็บไม่พัง เหลือ CSS star field เดิม
+- ผู้ใช้ตั้ง `prefers-reduced-motion` → `frameloop="demand"` (ฉากนิ่ง ไม่ animate)
+- อย่าลบ `ssr: false` — `three` ไม่ควรถูก render ฝั่ง server และจะทำให้ bundle แรกใหญ่ขึ้นมาก
+- ถ้าอยากให้ 3D ขึ้นทันทีโดยไม่รอ idle: เปลี่ยน `requestIdleCallback(...)` เป็น `setMounted(true)` ตรง ๆ (แลกกับ LCP ที่อาจช้าลง)
+
+### 2026-12-01 — Cinematic Hero (Framer Motion timeline + GSAP) · ✅ ทดสอบผ่าน
+
+**ไฟล์ที่แก้: `src/components/sections/hero-banner.tsx` → client component (`"use client"`)**
+
+| ชั้น | เทคโนโลยี | รายละเอียด |
+|---|---|---|
+| Entrance timeline | **GSAP** `useGSAP` | halo `from { scale: 0.86, opacity: 0 }` (1.8s) + title `from { yPercent: 18, scale: 0.985 }` (1.4s) |
+| Ambient | **GSAP** | aurora 3 ก้อน `xPercent/yPercent/scale/rotate` · `repeat: -1, yoyo: true`, 10s, stagger 0.9s |
+| Lens sweep | **GSAP** | `fromTo("[data-hero-sheen]", { xPercent: -160, opacity: 0 } → { xPercent: 420, opacity: 1 })` 2.2s, `repeatDelay: 5.5s` |
+| Content stagger | **Framer Motion** | `contentVariants` + `itemVariants` → `staggerChildren: 0.11`, `delayChildren: 0.45` (badge / subtitle / highlights / CTA) |
+| Scroll-linked exit | **Framer Motion** | `useScroll({ target: heroRef, offset: ["start start","end start"] })` → opacity `1→0`, y `0→90`, scale `1→0.96` |
+| Mouse parallax | **Framer Motion** | วงโคจรขยับตาม pointer ด้วย `useMotionValue` + `useSpring` (±22px / ±16px) |
+| ของตกแต่งใหม่ | CSS + GSAP | aurora blobs 3 ก้อน (`data-hero-aurora`), lens sweep (`data-hero-sheen`) — `aria-hidden` + `pointer-events-none` |
+
+**การตัดสินใจสำคัญ**
+
+- **LCP-safe**: `h1` **ไม่** ถูกตั้ง `opacity: 0` หรือ `clip-path` — GSAP ขยับเฉพาะ transform จึงถูก paint ตั้งแต่เฟรมแรก (ยืนยันจาก SSR HTML: `<h1>DIVAPARADISES</h1>` ไม่มี `opacity:0`)
+- ใช้ `gsap.utils.selector(heroRef)` scope selector ภายใน hero (ไม่พึ่ง selector string ลอย ๆ)
+- เคารพ `prefers-reduced-motion` ทั้งสองฝั่ง: `gsap.matchMedia("(prefers-reduced-motion: no-preference)")` + `MotionConfig reducedMotion="user"` (Framer)
+- ผูก GSAP กับ `data-hero-*` attribute แทน class ของ Tailwind (กันพังเมื่อ refactor สไตล์)
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ exit 0 |
+| 3 | `npm run build` | ✅ `Compiled successfully` ไม่มี warning |
+| 4 | Runtime prod (`npm run start -p 3111`) | ✅ `/` = 200 (66,549 bytes) · `<h1>DIVAPARADISES</h1>` มีอยู่และ **ไม่มี** `opacity:0` · พบ `data-hero-halo` 1, `data-hero-aurora` 3, `data-hero-sheen`, `data-hero-title` |
+| 5 | Dev Turbopack (`npm run dev -p 3112`) | ✅ `/` = 200 (76,792 bytes) · H1 + aurora 3 ก้อนครบ (GSAP/`@gsap/react` resolve ผ่าน Turbopack) |
+
+**ปุ่มปรับแต่ง**
+
+- ความเร็ว entrance: `duration` ใน `tl.from(q("[data-hero-title]"), …)`
+- ความแรงตอน scroll ออก: `contentY` `[0, 90]` / `contentScale` `[1, 0.96]` / `contentOpacity` `[0, 0.8]`
+- ระยะ mouse parallax: `useTransform(pointerX, [-1, 1], [-22, 22])`
+- จังหวะ ambient: `duration: 10` (aurora) · `repeatDelay: 5.5` (lens sweep)
+
+### 2026-12-01 — Animated Cards + Parallax (Home Page) · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่ (components/motion)**
+
+- `src/components/motion/reveal.tsx` — `<Reveal index delay offset>` fade + slide-up เมื่อเข้า viewport (`whileInView`, `once`) + export ค่า `EASE_OUT` ใช้ร่วมกัน
+- `src/components/motion/parallax.tsx` — `<Parallax distance mode="self"|"page" range>` ใช้ `useScroll` + `useTransform` + `useSpring` (mode `page` สำหรับ hero/พื้นหลัง, `self` สำหรับการ์ด/ภาพใน section)
+- `src/components/motion/motion-provider.tsx` — `<MotionConfig reducedMotion="user">` ครอบทั้งแอป
+
+**ไฟล์ที่แก้**
+
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `src/components/ui/quick-access-card.tsx` | เป็น **client component**: 3D tilt ตาม pointer (`useMotionValue` + `useSpring`, ±8°) · spotlight ตาม cursor (`useMotionTemplate`) · hover lift · stagger reveal ตาม `index` · ย้าย `ICONS` map เข้ามาในไฟล์ |
+| `src/components/sections/quick-access-grid.tsx` | ลบ `ICONS` map ที่ฝั่ง server, ส่ง `index`, ครอบ heading ด้วย `<Reveal>` |
+| `src/components/ui/stat-card.tsx` | client: reveal (stagger 0.07s) + hover lift |
+| `src/components/sections/statistics.tsx` | heading `<Reveal>` + พื้นหลัง radial-gradient เป็น `<Parallax distance={70}>` |
+| `src/components/sections/hero-banner.tsx` | star field `<Parallax mode="page" distance={90}>` + วงโคจร `<Parallax mode="page" distance={-70}>` (สวนทาง = ดูมีมิติ) |
+| `src/components/sections/featured-novel.tsx` | ปกนิยาย `<Parallax distance={44}>` + heading `<Reveal>` |
+| `src/components/sections/featured-music.tsx` | ปกอัลบั้ม `<Parallax distance={38}>` + heading `<Reveal>` |
+| `src/app/layout.tsx` | ครอบ `children` ด้วย `<MotionProvider>` |
+
+**เทคนิคสำคัญ (กันบั๊กที่พบบ่อย)**
+
+- **ไม่ branch markup ตาม `useReducedMotion()`** (จะทำให้ hydration mismatch เพราะ SSR ได้ `null`) → ใช้ `MotionConfig reducedMotion="user"` ปิด transform animation ให้ผู้ใช้ที่ตั้ง `prefers-reduced-motion` แทน
+- MotionValue ที่อยู่ใน `style` **ไม่ถูก serialize ตอน SSR** จึงไม่เกิด attribute mismatch
+- **ห้ามส่ง function/component เป็น prop จาก Server → Client Component** — เดิม `QuickAccessCard` รับ `icon` เป็น component จึงต้องย้าย `ICONS` map เข้าไปใน client component
+- Hero `h1` / CTA ไม่ใส่ reveal (เป็น LCP element) — ทำ parallax เฉพาะ layer ตกแต่ง เพื่อไม่กระทบ LCP
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ exit 0 |
+| 3 | `npm run build` | ✅ `Compiled successfully` ไม่มี warning |
+| 4 | Runtime prod (`npm run start -p 3109`) | ✅ `/` = 200 (71,180 bytes) พบข้อความ "Enter the universe", "Stream original tracks", "Members", "The Last Diva", "Neon Dynasty" |
+| 5 | Dev Turbopack (`npm run dev -p 3110`) | ✅ `/` = 200 (80,986 bytes) การ์ดแสดงครบ |
+| 6 | CSS output | ✅ 55,207 bytes (utility ของ grid/card ครบ) |
+| 7 | JS bundle รวม | ⚠️ ~739 KB (รวม framer-motion) — ยังไม่มี three/drei ในหน้านี้ (3D จะ lazy-load เมื่อทำ Cosmic Background) |
+
+### 2026-12-01 — ติดตั้ง frontend stack สำหรับ Home Page (Framer Motion · Three.js · R3F · Drei · GSAP) · ✅ ทดสอบผ่าน
+
+**ตรวจสอบก่อนติดตั้ง (มีอยู่แล้ว / ยังไม่มี)**
+
+| Checklist | สถานะ |
+|---|---|
+| Next.js | ✅ มีแล้ว **16.4.6** (ใหม่กว่า 15 ใน checklist — ไม่ดาวน์เกรด) |
+| React | ✅ มีแล้ว **19.3.0** |
+| TypeScript | ✅ มีแล้ว (แก้เวอร์ชันให้ถูก — ดูข้อ "แก้ปัญหา" ด้านล่าง) |
+| Tailwind CSS v4 | ✅ มีแล้ว **4.3.5** |
+| ESLint | ✅ มีแล้ว `eslint-config-next` 16.4.6 |
+| Framer Motion | ➕ ติดตั้งใหม่ **14.14.0** |
+| Three.js | ➕ ติดตั้งใหม่ **0.187.0** (+ `@types/three` 0.187.0) |
+| React Three Fiber | ➕ ติดตั้งใหม่ **9.8.2** |
+| Drei | ➕ ติดตั้งใหม่ **10.7.9** |
+| GSAP | ➕ ติดตั้งใหม่ **3.15.1** (+ `@gsap/react` 2.1.2) |
+
+**คำสั่งที่ใช้**
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+npm install framer-motion@14.14.0 three@0.187.0 @react-three/fiber@9.8.2 `
+            @react-three/drei@10.7.9 gsap@3.15.1 @gsap/react@2.1.2
+npm install -D @types/three@0.187.0
+npm install -D typescript@6.0.3   # ดูเหตุผลด้านล่าง
+```
+
+**ตรวจ peer dependency ก่อนติดตั้ง (กัน React 19 ไม่ compatible)**
+
+- `framer-motion@14` → `react ^18 || ^19` ✅
+- `@react-three/fiber@9` → `react >=19 <19.4`, `three >=0.156` ✅ (React 19.3.0 อยู่ในช่วง)
+- `@react-three/drei@10` → `react ^19`, `@react-three/fiber ^9`, `three >=0.159` ✅
+- `@gsap/react@2.1.2` → `gsap ^3.12.5`, `react >=17` ✅
+
+**แก้ปัญหา 4 จุดที่เจอระหว่างทาง**
+
+1. **TypeScript ถูกดันเป็น 7.0.2 → ESLint พัง** (`typescript-eslint does not support TS 7.0`) → pin `typescript@6.0.3` (อยู่ในช่วง `<6.1` ที่ `typescript-eslint` รองรับ) และ pin exact กัน major jump ซ้ำ
+2. **`package.json` ถูกเขียนเป็น UTF-8 **มี BOM** → Turbopack/`@tailwindcss/turbopack` อ่าน JSON ไม่ได้ (`Unexpected token '∩╗┐'`) → เขียนใหม่เป็น UTF-8 **no BOM** (`[System.IO.File]::WriteAllText(..., UTF8Encoding($false))`) และล้าง `.next` cache
+3. **Next เตือน "inferred your workspace root"** เพราะมี `package-lock.json` ขนาด 92 ไบต์ (stub ไม่มี `package.json`) ที่ root repo → ย้ายไป `backups/package-lock.root.stub.json.bak` (ลอง `turbopack.root: __dirname` แล้วทำให้ build output ไปสร้างซ้อนที่ `apps/divaparadises-web/apps/divaparadises-web/.next` จึง revert)
+4. **`tailwind.config.ts` ทำให้เกิด warning `MODULE_TYPELESS_PACKAGE_JSON`** (package ไม่ได้ตั้ง `"type": "module"`) → เปลี่ยนเป็น **`tailwind.config.mts`** (ESM ชัดเจน คง TS types) และแก้ `@config` ใน `src/app/tailwind.css`
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react @types/three` | ✅ ครบ 7 แพ็กเกจ เวอร์ชันตามตาราง |
+| 2 | `npm run lint` | ✅ exit 0 |
+| 3 | `npx tsc --noEmit` | ✅ exit 0 |
+| 4 | `npm run build` | ✅ `Compiled successfully` **ไม่มี warning** (หลังแก้ข้อ 3–4), route `/` + `/_not-found` |
+| 5 | **Smoke test ใช้งานจริงทุกไลบรารี** (หน้า `/probe` ชั่วคราว) | ✅ build ผ่าน + SSR HTML มี `<canvas` และข้อความ `framer-motion ok` / `gsap ok` (R3F `<Canvas>` + Drei `<Stars>`/`<OrbitControls>` + `useGSAP` ทำงาน) แล้วลบหน้า probe ทิ้ง |
+| 6 | ตรวจ `@config` ยังทำงานหลังเปลี่ยนเป็น `.mts` | ✅ เปิด `theme.extend.colors.spotlight` + ใช้ `bg-spotlight` → CSS มี `.bg-spotlight` แล้ว revert |
+| 7 | Runtime `npm run start -p 3107` | ✅ `/` = 200, CSS = 200 (54,923 bytes), `.bg-ink` ครบ |
+| 8 | ขนาด bundle ตอนมี 3D (หน้า probe) | ⚠️ chunk ใหญ่สุด ~1,123 KB (three + drei) — ต้อง `dynamic(() => import(...), { ssr: false })` + `Suspense` เมื่อทำ 3D background จริง |
+
+> ยังไม่ได้เขียน UI จริงของ Home Page (Cinematic Hero / Animated Cards / Parallax / 3D Cosmic Background) — รอบนี้ติดตั้ง + พิสูจน์ว่าเครื่องมือทั้งหมดทำงานร่วมกับ Next 16 + React 19 + Turbopack ได้
+
+### 2026-12-01 — แยก Tailwind entry เป็น `src/app/tailwind.css` · ✅ ทดสอบผ่าน
+
+**ไฟล์ที่เพิ่ม/แก้**
+
+- ➕ `apps/divaparadises-web/src/app/tailwind.css` — Tailwind entry รวมทุกอย่างไว้ไฟล์เดียว:
+  - `@import "tailwindcss";`
+  - `@config "../../tailwind.config.ts";`
+  - `@theme { --color-* ... --animate-* ... }` (สีแบรนด์ + animation)
+  - `@theme inline { --font-sans / --font-mono }` (map ฟอนต์จาก `next/font`)
+  - `@keyframes float | orbit | glow | equalize`
+- ✏️ `apps/divaparadises-web/src/app/globals.css` — เหลือ `@import "./tailwind.css";` + base ของเอกสาร (`html`, `body`, `::selection`) รวม 21 บรรทัด
+- `src/app/layout.tsx` — **ไม่ต้องแก้** (ยัง `import "./globals.css"`)
+
+```css
+/* src/app/globals.css */
+@import "./tailwind.css";
+
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { background-color: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); }
+::selection { background-color: color-mix(in oklab, var(--color-brand) 45%, transparent); }
+```
+
+> ตั้งแต่เวอร์ชันนี้: แก้สี/อนิเมชันของแบรนด์ → `src/app/tailwind.css` (`@theme`) | แก้ plugin/theme.extend → `tailwind.config.ts` | แก้ base ของเอกสาร → `globals.css`
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ exit 0 |
+| 3 | `npm run build` | ✅ Compiled successfully, route `/` + `/_not-found` |
+| 4 | ตรวจว่า CSS **ไม่ถูก generate ซ้ำ** | ✅ CSS chunk เดียว `04zpb9fh8kemc.css` = 54,923 bytes (เท่ากับก่อนแยกไฟล์), `--color-brand:` 1 ครั้ง, `.bg-ink{` 1 ครั้ง, `@keyframes orbit` 1 ครั้ง |
+| 5 | Runtime prod (`npm run start -p 3104`) | ✅ `/` = 200, CSS = 200 (54,923 bytes), มี `.bg-ink`, `animate-orbit`, `color-scheme:dark` |
+| 6 | Dev Turbopack (`npm run dev -p 3105`) | ✅ `/` = 200, CSS = 200 (67,533 bytes), มี `.bg-ink`, `animate-orbit` |
+
+### 2026-12-01 — เพิ่มไฟล์ `tailwind.config.ts` (Tailwind JS config เสริม) · ✅ ทดสอบผ่าน
+
+**ไฟล์ที่เพิ่ม/แก้**
+
+- ➕ `apps/divaparadises-web/tailwind.config.ts` — config แบบ TypeScript (`import type { Config } from "tailwindcss"`)
+  - มีช่อง `theme.extend` (ตัวอย่าง: `colors`, `fontFamily`, `animation`, `container`) และ `plugins: []` (ตัวอย่าง: `@tailwindcss/typography`, `@tailwindcss/forms`)
+  - ยังไม่เปิดใช้ค่าใด ๆ (ทุกอย่างคอมเมนต์ไว้) เพื่อไม่ให้ซ้ำกับ `@theme` ใน `globals.css`
+- ✏️ `apps/divaparadises-web/src/app/globals.css` — เพิ่ม `@config "../../tailwind.config.ts";` (บรรทัดที่ 4) เพื่อโหลดไฟล์ config
+
+```css
+@import "tailwindcss";
+
+/* JS config เสริม (Legacy config ของ Tailwind v4) */
+@config "../../tailwind.config.ts";
+
+@theme { /* สี/อนิเมชันของแบรนด์ — single source of truth */ }
+```
+
+**หลักการ (สำคัญสำหรับ Tailwind v4)**
+
+- v4 เป็น **CSS-first**: token หลัก (สี `ink`/`surface`/`brand`/`accent`/`gold`, `--animate-*`, ฟอนต์) อยู่ใน `@theme` (ตอนนั้นอยู่ใน `globals.css` — ปัจจุบันย้ายไป `src/app/tailwind.css` แล้ว ดู entry ด้านบน) → ได้ทั้ง utility และ `--color-*` variable
+- `tailwind.config.ts` เป็น **ชั้นเสริม** สำหรับ `theme.extend` + `plugins` เท่านั้น (โหลดด้วย `@config`, รองรับ `.ts` ผ่าน jiti)
+- type `Config` ของ v4 มีแค่ `presets` / `theme` / `plugins` → **ห้ามใส่** `content`, `safelist`, `darkMode`, `prefix`, `corePlugins`, `separator` (v4 ตัดออก)
+  - source scanning = auto-detect จาก cwd + `@source` / `@source not` / `@source inline()` ใน CSS
+- สีที่ประกาศใน `theme.extend.colors` จะถูก **inline เป็นค่าสี** (ไม่สร้าง `--color-*`) จึงแนะนำประกาศสีใน `@theme` ถ้าต้องใช้ opacity modifier เต็มรูปแบบ
+
+**ผลทดสอบ (รันจริง 2026-12-01)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 |
+| 2 | `npx tsc --noEmit` | ✅ exit 0 (ไฟล์ config ถูก type-check จาก `**/*.ts` ใน tsconfig) |
+| 3 | `npm run build` | ✅ Compiled successfully, route `/` + `/_not-found` |
+| 4 | ตรวจ CSS output | ✅ 54,923 bytes, ยังพบ `--color-brand`, `.bg-ink`, `.text-paper`, `animate-orbit`, `text-brand-soft`, `bg-surface` |
+| 5 | ทดสอบว่า `@config` ถูกโหลดจริง | ✅ ใส่ `colors.spotlight` + หน้า `/probe` ที่ใช้ `bg-spotlight` → ได้ `.bg-spotlight{background-color:#e995e2}` (ยืนยันว่า `theme.extend` มีผล) แล้ว revert + ลบหน้า probe |
+| 6 | Runtime `npm run start -p 3102` | ✅ `/` = 200, CSS = 200 (54,923 bytes), มี `.bg-ink` และ `animate-orbit` |
+| 7 | Dev mode (Turbopack) `npm run dev -p 3103` | ✅ `/` = 200, CSS = 200 (67,533 bytes dev), มี `--color-brand`, `.bg-ink`, `animate-orbit` (ยืนยันว่า `@config` ทำงานทั้ง dev และ prod) |
+
+### 2026-12-01 — Tailwind CSS `4.3.3` → `4.3.5` (patch upgrade) · ✅ ทดสอบผ่าน
+
+อัปเกรดเฉพาะ patch line ของ Tailwind v4 (ไม่มีการเปลี่ยน API / ไม่ต้องแก้โค้ด component ใด ๆ)
+
+| แพ็กเกจ | ก่อน | หลัง |
+|---|---|---|
+| `tailwindcss` | 4.3.3 | **4.3.5** (pin exact) |
+| `@tailwindcss/turbopack` | 4.3.3 | **4.3.5** (pin exact) |
+| `@tailwindcss/node`, `@tailwindcss/oxide` (transitive) | 4.3.3 | 4.3.5 (ตาม loader) |
+
+**คำสั่งที่ใช้**
+
+```powershell
+Set-Location E:\Divaparadises\apps\divaparadises-web
+npm install -D tailwindcss@4.3.5 @tailwindcss/turbopack@4.3.5
+npm install   # sync package-lock.json
+```
+
+**ไฟล์ที่แก้**
+
+- `apps/divaparadises-web/package.json` — pin `tailwindcss@4.3.5` + `@tailwindcss/turbopack@4.3.5` (devDependencies)
+- `apps/divaparadises-web/package-lock.json` — อัปเดตจาก `npm install`
+- `apps/divaparadises-web/next.config.ts` — **ลบ `as: "*.css"`** ออกจาก Turbopack rule (ดูเหตุผลด้านล่าง)
+
+```ts
+// apps/divaparadises-web/next.config.ts (หลังอัปเกรด)
+turbopack: {
+  rules: {
+    "*.css": {
+      loaders: ["@tailwindcss/turbopack"], // ไม่ต้องมี as: "*.css" แล้ว
+    },
+  },
+},
+```
+
+**เหตุผลที่อัปเกรด (อ้างอิง release notes ทางการของ tailwindlabs/tailwindcss)**
+
+- `4.3.4` (2026-11-02) — แก้ `@tailwindcss/turbopack` / `@tailwindcss/webpack` **ไม่ rebuild เมื่อ input CSS เปลี่ยน** (เดิม `next dev` + Turbopack เสิร์ฟ CSS ของ edit ก่อนหน้า) — [#20582](https://github.com/tailwindlabs/tailwindcss/pull/20582)
+- `4.3.5` (2026-11-06) — **ลบ `as: '*.css'` ออกจากตัวอย่าง config ของ `@tailwindcss/turbopack` เพราะทำให้ CSS Modules พัง** — [#20660](https://github.com/tailwindlabs/tailwindcss/pull/20660)
+- `4.3.5` — แก้ `color-mix(…)` ที่ไม่มี color interpolation method แล้ว crash/สร้าง fallback ผิดสี, canonicalization performance เมื่อมี functional variant จำนวนมาก, `@tailwindcss/oxide-wasm32-wasi` ค้าง/ไม่ detect ไฟล์ใหม่, type error เมื่อ `skipLibCheck: false`, และ parser CSS อีกหลายจุด
+
+**ผลทดสอบ (รันจริงบนเครื่องนี้ 2026-12-01)**
+
+| # | ขั้นตอน | คำสั่ง | ผล |
+|---|---|---|---|
+| 1 | แพ็กเกจตรงเวอร์ชัน | `npm ls tailwindcss @tailwindcss/turbopack` | ✅ 4.3.5 ทั้งคู่ |
+| 2 | ESLint | `npm run lint` | ✅ exit 0 |
+| 3 | TypeScript strict | `npx tsc --noEmit` | ✅ exit 0 |
+| 4 | Production build | `npm run build` | ✅ `Compiled successfully`, route `/` + `/_not-found` |
+| 5 | CSS ที่คอมไพล์ได้ | ตรวจ `.next/static/chunks/*.css` | ✅ 54,433 bytes, พบ `--color-brand`, `.bg-ink`, `.text-paper`, `animate-orbit`, `text-brand-soft`, `bg-surface` |
+| 6 | Runtime (`npm run start`) | GET `/` และไฟล์ CSS | ✅ 200 / 200 (54,433 bytes) และ `.bg-ink` อยู่ใน CSS |
+| 7 | CSS Modules (เทสต์ชั่วคราว) | สร้าง `src/app/probe/{page.tsx,probe.module.css}` → build → ลบ | ✅ ได้ `.FnoBcW_probeCard{color:#010203;padding:4px}` (hash ถูกต้อง) และ build ใหม่ไม่มี route ค้าง |
+
+> หมายเหตุ: หลังอัปเกรดควร **restart `npm run dev`** (ปิด dev server เดิมที่พอร์ต 3000 แล้วเปิดใหม่) เพื่อให้ Turbopack โหลด loader เวอร์ชันใหม่
+
+### Baseline — Tailwind CSS `4.3.3` (โครงสร้างเริ่มต้น)
+
+- มาจาก `npx create-next-app@latest ... --tailwind` → `tailwindcss@4.3.3` + `@tailwindcss/turbopack@4.3.3`
+- `next.config.ts` ตอนนั้นมี `as: "*.css"` ใน Turbopack rule
+- ผ่านการทดสอบ lint / `tsc` / build / runtime เช่นกัน แต่มีข้อจำกัดเรื่อง rebuild และ CSS Modules ตาม changelog ข้างต้น
+
+### Template สำหรับเพิ่มประวัติครั้งถัดไป
+
+```markdown
+### YYYY-MM-DD — <package> `x.y.z` → `a.b.c` · ✅ ทดสอบผ่าน
+- เหตุผล:
+- ไฟล์ที่แก้:
+- ผลทดสอบ: lint / tsc / build / runtime / CSS output
+```
+

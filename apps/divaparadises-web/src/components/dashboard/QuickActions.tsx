@@ -1,0 +1,92 @@
+import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
+
+import {
+  BookIcon,
+  MusicIcon,
+  PencilIcon,
+  SettingsIcon,
+  WalletIcon,
+} from "@/components/ui/icons";
+
+type QuickAction = {
+  label: string;
+  description: string;
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
+
+/** placeholder routes — ยังไม่ implement หน้าเหล่านี้ */
+const QUICK_ACTIONS: QuickAction[] = [
+  {
+    label: "Edit Profile",
+    description: "Display name, avatar, bio",
+    href: "/profile",
+    icon: PencilIcon,
+  },
+  {
+    label: "Wallet",
+    description: "Balance & transactions",
+    href: "/dashboard/wallet",
+    icon: WalletIcon,
+  },
+  {
+    label: "Novel Dashboard",
+    description: "Your stories & drafts",
+    href: "/dashboard/novels",
+    icon: BookIcon,
+  },
+  {
+    label: "Music Dashboard",
+    description: "Tracks & albums",
+    href: "/dashboard/music",
+    icon: MusicIcon,
+  },
+  {
+    label: "Settings",
+    description: "Account preferences",
+    href: "/dashboard/settings",
+    icon: SettingsIcon,
+  },
+];
+
+export function QuickActions() {
+  return (
+    <section aria-labelledby="actions-heading">
+      <h2 id="actions-heading" className="text-sm font-semibold text-paper">
+        Quick actions
+      </h2>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {QUICK_ACTIONS.map((action) => {
+          const Icon = action.icon;
+
+          return (
+            <Link
+              key={action.label}
+              href={action.href}
+              className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-surface/40 p-4 transition hover:-translate-y-0.5 hover:border-brand/45 hover:bg-surface/70"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-soft transition group-hover:text-gold">
+                <Icon className="size-5" />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-paper">
+                  {action.label}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] text-muted">
+                  {action.description}
+                </span>
+              </span>
+
+              <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-muted">
+                Soon
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

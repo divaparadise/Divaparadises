@@ -1,0 +1,4 @@
+---
+name: divaparadises-backend
+description: Use when planning, creating, modifying, reviewing, or refactoring any backend code in DIVAPARADISES.COM. Trigger before working on API routes, Server Actions, authentication, authorization, database access, Prisma ORM, PostgreSQL, Supabase integration, file uploads, storage, email services, notifications, role systems, permissions, security logic, environment variables, webhooks, background processes, or any file under app/api/, lib/, server/, prisma/, database/, services/, or integrations/. Also trigger when changing schema.prisma, authentication flow, user management, dashboards, writer systems, community systems, or monetization systems. Always read README.md, PROJECT_CANON.md, and AI_RULES.md before creating or modifying backend code.
+---

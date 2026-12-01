@@ -1,0 +1,80 @@
+/*
+ * Tailwind CSS entry — Divaparadises.com
+ * ---------------------------------------------------------------------------
+ * ไฟล์นี้เป็น "ประตูเข้า" ของ Tailwind v4 (CSS-first) ของโปรเจกต์
+ *   1) @import "tailwindcss"  → preflight + default theme + utilities
+ *   2) @config                → โหลด JS config เสริม (theme.extend / plugins)
+ *   3) @theme                 → design token ของแบรนด์ (สร้าง --color-*, --animate-* + utility)
+ *   4) @theme inline          → map ฟอนต์ที่มาจาก next/font (CSS variable)
+ *   5) @keyframes             → animation ที่ถูกอ้างในตัวแปร --animate-*
+ *
+ * ถูก import ต่อจาก `src/app/globals.css` (ซึ่ง layout.tsx import อีกที)
+ * เพิ่ม/แก้สีหรือ animation ของแบรนด์ ให้แก้ที่ไฟล์นี้เท่านั้น (single source of truth)
+ */
+
+@import "tailwindcss";
+
+/* JS config เสริม (Legacy config ของ Tailwind v4) — ดูรายละเอียดใน tailwind.config.ts */
+@config "../../tailwind.config.mts";
+
+@theme {
+  --color-ink: #05040b;
+  --color-ink-soft: #0a0814;
+  --color-surface: #100d1e;
+  --color-line: #241d3b;
+  --color-paper: #f7f5ff;
+  --color-muted: #a8a2c2;
+  --color-brand: #a855f7;
+  --color-brand-soft: #c9a4ff;
+  --color-accent: #f472b6;
+  --color-gold: #f5c97a;
+
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-orbit: orbit 30s linear infinite;
+  --animate-glow: glow 7s ease-in-out infinite;
+  --animate-equalize: equalize 1.6s ease-in-out infinite;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes equalize {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}

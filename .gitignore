@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+build/
+
+# env
+.env
+.env.*
+.env.local
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# misc
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
+
+# backups (เก็บไฟล์สำรองไว้ในเครื่อง ไม่ commit)
+backups/*
+!backups/.gitkeep
+
+# database (ยังไม่มี schema — กันไฟล์ dump หลุด)
+database/*
+!database/.gitkeep

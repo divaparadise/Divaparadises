@@ -1,0 +1,376 @@
+﻿{
+    "capturedAt":  "2026-12-02T02:16:28.6702305+07:00",
+    "project":  "https://vrkewciytitnqvthzbkg.supabase.co",
+    "projectRef":  "vrkewciytitnqvthzbkg",
+    "note":  "REST-only snapshot: tables data + columns (no RLS policies / function bodies)",
+    "tableCounts":  {
+                        "writer_asset_folders":  0,
+                        "assets":  0,
+                        "profiles":  1,
+                        "chapters":  0,
+                        "chapter_notes":  0,
+                        "writer_projects":  0,
+                        "writer_outline_beats":  0,
+                        "writer_applications":  0,
+                        "novel_collaborators":  0,
+                        "reactions":  0,
+                        "follows":  0,
+                        "writer_chapters":  0,
+                        "role_definitions":  11,
+                        "coin_transactions":  0,
+                        "purchases":  0,
+                        "novels":  0,
+                        "writer_characters":  0,
+                        "writer_assets":  0,
+                        "writer_checklist_state":  0,
+                        "chapter_versions":  0,
+                        "writer_cover_configs":  0,
+                        "comments":  0,
+                        "chapter_catalog":  0,
+                        "share_links":  0
+                    },
+    "tables":  {
+                   "writer_asset_folders":  {
+                                                "value":  [
+
+                                                          ],
+                                                "Count":  0
+                                            },
+                   "assets":  {
+                                  "value":  [
+
+                                            ],
+                                  "Count":  0
+                              },
+                   "profiles":  {
+                                    "value":  [
+                                                  {
+                                                      "id":  "e1c6e76f-3e7f-4df3-b7fc-61098233fc44",
+                                                      "username":  "divaparadise",
+                                                      "avatar_url":  null,
+                                                      "role":  "owner",
+                                                      "coins":  100,
+                                                      "created_at":  "2026-11-30T12:44:45.034044+00:00",
+                                                      "user_code":  "DIVA-000001",
+                                                      "display_name":  "divaparadise",
+                                                      "bio":  null,
+                                                      "avatar_3d_url":  null,
+                                                      "socials":  {
+
+                                                                  },
+                                                      "is_verified":  false,
+                                                      "follower_count":  0,
+                                                      "following_count":  0,
+                                                      "updated_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                  }
+                                              ],
+                                    "Count":  1
+                                },
+                   "chapters":  {
+                                    "value":  [
+
+                                              ],
+                                    "Count":  0
+                                },
+                   "chapter_notes":  {
+                                         "value":  [
+
+                                                   ],
+                                         "Count":  0
+                                     },
+                   "writer_projects":  {
+                                           "value":  [
+
+                                                     ],
+                                           "Count":  0
+                                       },
+                   "writer_outline_beats":  {
+                                                "value":  [
+
+                                                          ],
+                                                "Count":  0
+                                            },
+                   "writer_applications":  {
+                                               "value":  [
+
+                                                         ],
+                                               "Count":  0
+                                           },
+                   "novel_collaborators":  {
+                                               "value":  [
+
+                                                         ],
+                                               "Count":  0
+                                           },
+                   "reactions":  {
+                                     "value":  [
+
+                                               ],
+                                     "Count":  0
+                                 },
+                   "follows":  {
+                                   "value":  [
+
+                                             ],
+                                   "Count":  0
+                               },
+                   "writer_chapters":  {
+                                           "value":  [
+
+                                                     ],
+                                           "Count":  0
+                                       },
+                   "role_definitions":  {
+                                            "value":  [
+                                                          {
+                                                              "role":  "owner",
+                                                              "level":  100,
+                                                              "label_th":  "à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸£à¸°à¸šà¸š",
+                                                              "label_en":  "Owner",
+                                                              "description":  "à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸£à¸°à¸šà¸šà¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” à¸”à¸¹à¹à¸¥à¸—à¸¸à¸à¸ªà¹ˆà¸§à¸™à¹à¸¥à¸°à¹à¸•à¹ˆà¸‡à¸•à¸±à¹‰à¸‡à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸£à¸°à¸”à¸±à¸šà¸ªà¸¹à¸‡",
+                                                              "is_staff":  true,
+                                                              "sort_order":  100,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "super_admin",
+                                                              "level":  90,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸£à¸°à¸šà¸šà¸ªà¸¹à¸‡à¸ªà¸¸à¸”",
+                                                              "label_en":  "Super Admin",
+                                                              "description":  "à¸”à¸¹à¹à¸¥à¸—à¸±à¹‰à¸‡à¸£à¸°à¸šà¸š MESy à¹à¸—à¸™à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸£à¸°à¸šà¸š",
+                                                              "is_staff":  true,
+                                                              "sort_order":  90,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "pro_admin",
+                                                              "level":  80,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸šà¸£à¸´à¸«à¸²à¸£à¸£à¸°à¸”à¸±à¸šà¸ªà¸¹à¸‡",
+                                                              "label_en":  "Pro Admin",
+                                                              "description":  "à¸šà¸£à¸´à¸«à¸²à¸£à¹€à¸™à¸·à¹‰à¸­à¸«à¸² à¹à¸žà¸¥à¸•à¸Ÿà¸­à¸£à¹Œà¸¡ à¹à¸¥à¸°à¸—à¸µà¸¡à¸‡à¸²à¸™",
+                                                              "is_staff":  true,
+                                                              "sort_order":  80,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "member_admin",
+                                                              "level":  70,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸ªà¸¡à¸²à¸Šà¸´à¸",
+                                                              "label_en":  "Member Admin",
+                                                              "description":  "à¸ˆà¸±à¸”à¸à¸²à¸£à¸ªà¸¡à¸²à¸Šà¸´à¸ à¸šà¸—à¸šà¸²à¸— à¹à¸¥à¸°à¸„à¸³à¸‚à¸­à¹€à¸›à¹‡à¸™à¸™à¸±à¸à¹€à¸‚à¸µà¸¢à¸™",
+                                                              "is_staff":  true,
+                                                              "sort_order":  70,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "finance_admin",
+                                                              "level":  60,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸à¸²à¸£à¹€à¸‡à¸´à¸™",
+                                                              "label_en":  "Finance Admin",
+                                                              "description":  "à¸”à¸¹à¹à¸¥ Wallet, Ledger à¹à¸¥à¸°à¸ªà¸¡à¸²à¸Šà¸´à¸à¸ à¸²à¸ž",
+                                                              "is_staff":  true,
+                                                              "sort_order":  60,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "support_admin",
+                                                              "level":  50,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸¥à¸¹à¸à¸„à¹‰à¸²",
+                                                              "label_en":  "Support Admin",
+                                                              "description":  "à¸”à¸¹à¹à¸¥ Ticket, à¸„à¸­à¸¡à¹€à¸¡à¸™à¸•à¹Œ à¹à¸¥à¸°à¸£à¸²à¸¢à¸‡à¸²à¸™à¸›à¸±à¸à¸«à¸²",
+                                                              "is_staff":  true,
+                                                              "sort_order":  50,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "auditor",
+                                                              "level":  40,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸š",
+                                                              "label_en":  "Auditor",
+                                                              "description":  "à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸”à¹‰à¹à¸•à¹ˆà¹à¸à¹‰à¹„à¸‚à¹„à¸¡à¹ˆà¹„à¸”à¹‰",
+                                                              "is_staff":  false,
+                                                              "sort_order":  40,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "partner_admin",
+                                                              "level":  30,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸žà¸±à¸™à¸˜à¸¡à¸´à¸•à¸£",
+                                                              "label_en":  "Partner Admin",
+                                                              "description":  "à¸”à¸¹à¹à¸¥à¹€à¸§à¹‡à¸šà¹„à¸‹à¸•à¹Œà¸žà¸±à¸™à¸˜à¸¡à¸´à¸•à¸£",
+                                                              "is_staff":  false,
+                                                              "sort_order":  30,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "mesy_member",
+                                                              "level":  20,
+                                                              "label_th":  "à¸ªà¸¡à¸²à¸Šà¸´à¸ MESy",
+                                                              "label_en":  "MESy Member",
+                                                              "description":  "à¸ªà¸¡à¸²à¸Šà¸´à¸à¸—à¸µà¹ˆà¸ªà¸£à¹‰à¸²à¸‡à¸„à¸­à¸™à¹€à¸—à¸™à¸•à¹Œà¹„à¸”à¹‰ (à¸™à¸´à¸¢à¸²à¸¢ à¹€à¸žà¸¥à¸‡ à¸«à¹‰à¸­à¸‡à¹€à¸‚à¸µà¸¢à¸™)",
+                                                              "is_staff":  false,
+                                                              "sort_order":  20,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "free_user",
+                                                              "level":  10,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸Ÿà¸£à¸µ",
+                                                              "label_en":  "Free User",
+                                                              "description":  "à¸­à¹ˆà¸²à¸™ à¸Ÿà¸±à¸‡ à¸„à¸­à¸¡à¹€à¸¡à¸™à¸•à¹Œ à¸•à¸´à¸”à¸•à¸²à¸¡ à¹à¸¥à¸°à¸‹à¸·à¹‰à¸­à¸”à¹‰à¸§à¸¢à¹€à¸«à¸£à¸µà¸¢à¸",
+                                                              "is_staff":  false,
+                                                              "sort_order":  10,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          },
+                                                          {
+                                                              "role":  "guest",
+                                                              "level":  0,
+                                                              "label_th":  "à¸œà¸¹à¹‰à¹€à¸¢à¸µà¹ˆà¸¢à¸¡à¸Šà¸¡",
+                                                              "label_en":  "Guest",
+                                                              "description":  "à¸œà¸¹à¹‰à¹€à¸¢à¸µà¹ˆà¸¢à¸¡à¸Šà¸¡à¸—à¸µà¹ˆà¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸š (à¹„à¸¡à¹ˆà¸šà¸±à¸™à¸—à¸¶à¸à¹ƒà¸™ profiles)",
+                                                              "is_staff":  false,
+                                                              "sort_order":  0,
+                                                              "created_at":  "2026-11-30T15:27:38.123475+00:00"
+                                                          }
+                                                      ],
+                                            "Count":  11
+                                        },
+                   "coin_transactions":  {
+                                             "value":  [
+
+                                                       ],
+                                             "Count":  0
+                                         },
+                   "purchases":  {
+                                     "value":  [
+
+                                               ],
+                                     "Count":  0
+                                 },
+                   "novels":  {
+                                  "value":  [
+
+                                            ],
+                                  "Count":  0
+                              },
+                   "writer_characters":  {
+                                             "value":  [
+
+                                                       ],
+                                             "Count":  0
+                                         },
+                   "writer_assets":  {
+                                         "value":  [
+
+                                                   ],
+                                         "Count":  0
+                                     },
+                   "writer_checklist_state":  {
+                                                  "value":  [
+
+                                                            ],
+                                                  "Count":  0
+                                              },
+                   "chapter_versions":  {
+                                            "value":  [
+
+                                                      ],
+                                            "Count":  0
+                                        },
+                   "writer_cover_configs":  {
+                                                "value":  [
+
+                                                          ],
+                                                "Count":  0
+                                            },
+                   "comments":  {
+                                    "value":  [
+
+                                              ],
+                                    "Count":  0
+                                },
+                   "chapter_catalog":  {
+                                           "value":  [
+
+                                                     ],
+                                           "Count":  0
+                                       },
+                   "share_links":  {
+                                       "value":  [
+
+                                                 ],
+                                       "Count":  0
+                                   }
+               },
+    "storageBuckets":  {
+                           "value":  [
+                                         {
+                                             "id":  "novel-assets",
+                                             "name":  "novel-assets",
+                                             "owner":  "",
+                                             "public":  false,
+                                             "type":  "STANDARD",
+                                             "versioning_status":  "DISABLED",
+                                             "file_size_limit":  52428800,
+                                             "allowed_mime_types":  [
+                                                                        "image/jpeg",
+                                                                        "image/png",
+                                                                        "image/webp",
+                                                                        "image/gif",
+                                                                        "video/mp4",
+                                                                        "audio/mpeg",
+                                                                        "audio/wav"
+                                                                    ],
+                                             "created_at":  "2026-11-26T10:56:53.762Z",
+                                             "updated_at":  "2026-11-26T10:56:53.762Z"
+                                         },
+                                         {
+                                             "id":  "novel-covers",
+                                             "name":  "novel-covers",
+                                             "owner":  "",
+                                             "public":  true,
+                                             "type":  "STANDARD",
+                                             "versioning_status":  "DISABLED",
+                                             "file_size_limit":  10485760,
+                                             "allowed_mime_types":  [
+                                                                        "image/jpeg",
+                                                                        "image/png",
+                                                                        "image/webp"
+                                                                    ],
+                                             "created_at":  "2026-11-26T10:56:53.762Z",
+                                             "updated_at":  "2026-11-26T10:56:53.762Z"
+                                         }
+                                     ],
+                           "Count":  2
+                       },
+    "authUsers":  [
+                      {
+                          "id":  "e1c6e76f-3e7f-4df3-b7fc-61098233fc44",
+                          "aud":  "authenticated",
+                          "role":  "authenticated",
+                          "email":  "divaparadises@gmail.com",
+                          "email_confirmed_at":  "2026-11-30T12:45:15.546503Z",
+                          "phone":  "",
+                          "confirmed_at":  "2026-11-30T12:45:15.546503Z",
+                          "last_sign_in_at":  "2026-12-01T07:23:44.583026Z",
+                          "app_metadata":  {
+                                               "provider":  "email",
+                                               "providers":  [
+                                                                 "email"
+                                                             ]
+                                           },
+                          "user_metadata":  {
+                                                "display_name":  "divaparadise",
+                                                "email":  "divaparadises@gmail.com",
+                                                "email_verified":  true,
+                                                "phone_verified":  false,
+                                                "sub":  "e1c6e76f-3e7f-4df3-b7fc-61098233fc44",
+                                                "username":  "divaparadise"
+                                            },
+                          "identities":  null,
+                          "created_at":  "2026-11-30T12:44:45.042829Z",
+                          "updated_at":  "2026-12-01T07:23:44.633857Z",
+                          "is_anonymous":  false
+                      }
+                  ]
+}

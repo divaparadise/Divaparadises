@@ -1,0 +1,4 @@
+---
+name: divaparadises-frontend
+description: Use when planning, creating, modifying, reviewing, or refactoring any frontend code in DIVAPARADISES.COM. Trigger before working on Next.js App Router pages, layouts, React components, UI systems, Tailwind CSS v4 styling, Framer Motion animations, responsive design, accessibility improvements, navigation, SEO metadata, image optimization, dashboard interfaces, community pages, reader pages, writer pages, profile pages, settings pages, landing pages, or any file under app/, components/, hooks/, contexts/, providers/, public/, or styles/. Also trigger during planning and UI/UX design discussions. Always read README.md, PROJECT_CANON.md, and AI_RULES.md before creating or modifying frontend code.
+---

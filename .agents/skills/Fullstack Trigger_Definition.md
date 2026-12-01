@@ -1,0 +1,4 @@
+---
+name: divaparadises-fullstack
+description: Use for any work related to DIVAPARADISES.COM. Trigger before creating plans, features, architecture, frontend code, backend code, authentication systems, database modifications, dashboards, community features, writer systems, reader systems, novel modules, music modules, creator tools, marketplaces, deployment configurations, or infrastructure changes. Always read README.md, PROJECT_CANON.md, and AI_RULES.md first. Project root is E:\Divaparadises. The project uses Next.js, React, TypeScript, Tailwind CSS v4, Prisma ORM, PostgreSQL Local Database, Supabase, GitHub, and Vercel. The project does not use Podman, Docker, Kubernetes, or any container-based development workflow. Analyze first, create a plan, identify risks, and wait for approval before making major changes.
+---
