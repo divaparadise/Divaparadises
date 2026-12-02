@@ -8,6 +8,9 @@ node_modules/
 out/
 build/
 
+# turbo (Turborepo local cache/logs)
+.turbo/
+
 # env
 .env
 .env.*
@@ -34,3 +37,13 @@ database/*
 
 # vercel (ลิงก์โปรเจกต์ในเครื่อง — ไม่ commit)
 .vercel/
+
+# ความลับ (Google OAuth client secret ฯลฯ) — ห้าม commit / ห้ามอัปโหลด
+client_secret_*.json
+*.apps.googleusercontent.com.json
+**/client_secret_*.json
+
+# lockfile ที่ root — ไม่ commit
+# lockfile เดียวของโปรเจกต์อยู่ที่ apps/divaparadises-web/package-lock.json (CI + Vercel ใช้ตัวนี้)
+/package-lock.json
+.vercel

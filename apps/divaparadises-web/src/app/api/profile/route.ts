@@ -1,43 +1,41 @@
 import { NextResponse } from "next/server";
 
-import { getSession } from "@/lib/auth/session-server";
 import { validateProfileInput } from "@/lib/profile/validation";
-import { prisma } from "@/lib/prisma";
+import { getCreatorProfile, updateCreatorProfile } from "@/lib/supabase/profile";
+import { getCurrentUser } from "@/lib/supabase/session";
 
-const PROFILE_FIELDS = {
-  id: true,
-  displayName: true,
-  avatarUrl: true,
-  bio: true,
-  country: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
+function toPayload(profile: Awaited<ReturnType<typeof getCreatorProfile>>) {
+  if (!profile) return null;
 
-/** อ่านโปรไฟล์ของสมาชิกที่ล็อกอินอยู่ (memberId จาก session เท่านั้น) */
+  return {
+    displayName: profile.accountName ?? "",
+    avatarUrl: profile.avatarUrl ?? "",
+    bio: profile.bio ?? "",
+    country: profile.countryName ?? profile.country ?? "",
+  };
+}
+
+/** อ่านโปรไฟล์ของผู้ใช้ที่ล็อกอินอยู่ (จาก Supabase session เท่านั้น) */
 export async function GET() {
-  const session = await getSession();
+  const user = await getCurrentUser();
 
-  if (!session) {
+  if (!user) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
       { status: 401 },
     );
   }
 
-  const profile = await prisma.profile.findUnique({
-    where: { memberId: session.memberId },
-    select: PROFILE_FIELDS,
-  });
+  const profile = await getCreatorProfile(user.id);
 
-  return NextResponse.json({ success: true, profile });
+  return NextResponse.json({ success: true, profile: toPayload(profile) });
 }
 
-/** อัปเดตโปรไฟล์ — ไม่รับ memberId จาก client */
+/** อัปเดตโปรไฟล์ — ไม่รับ userId จาก client */
 export async function PATCH(request: Request) {
-  const session = await getSession();
+  const user = await getCurrentUser();
 
-  if (!session) {
+  if (!user) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
       { status: 401 },
@@ -61,7 +59,7 @@ export async function PATCH(request: Request) {
     );
   }
 
-  // ใช้เฉพาะฟิลด์ที่อนุญาต — ค่า memberId ที่ client ส่งมาจะถูกเพิกเฉย
+  // ใช้เฉพาะฟิลด์ที่อนุญาต — ค่าอื่นที่ client ส่งมาจะถูกเพิกเฉย
   const result = validateProfileInput({
     displayName: body.displayName,
     avatarUrl: body.avatarUrl,
@@ -78,22 +76,19 @@ export async function PATCH(request: Request) {
 
   const { displayName, avatarUrl, bio, country } = result.value;
 
-  const profile = await prisma.profile.upsert({
-    where: { memberId: session.memberId },
-    update: { displayName, avatarUrl, bio, country },
-    create: { memberId: session.memberId, displayName, avatarUrl, bio, country },
-    select: PROFILE_FIELDS,
-  });
-
-  // audit log — เฉพาะ development (ยังไม่มีตาราง audit)
-  if (process.env.NODE_ENV !== "production") {
-    console.info("[audit] profile.update", {
-      memberId: session.memberId,
-      fields: ["displayName", "avatarUrl", "bio", "country"].filter(
-        (field) => field in body,
-      ),
+  try {
+    const updated = await updateCreatorProfile(user.id, {
+      accountName: displayName,
+      avatarUrl,
+      bio,
+      countryName: country || null,
     });
-  }
 
-  return NextResponse.json({ success: true, profile });
+    return NextResponse.json({ success: true, profile: toPayload(updated) });
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "บันทึกโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่" },
+      { status: 500 },
+    );
+  }
 }

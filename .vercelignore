@@ -1,0 +1,17 @@
+# ลดขนาด/จำนวนไฟล์ที่อัปโหลดไป Vercel
+# (โปรเจกต์เก็บ PostgreSQL แบบ portable ไว้ที่ database/ → ต้องไม่อัปโหลด)
+.git
+.gitignore
+node_modules
+.next
+.turbo
+turbo.json
+database
+backups
+.agents
+docs/archive
+*.log
+*.tsbuildinfo
+.c.txt
+client_secret_*.json
+*.apps.googleusercontent.com.json

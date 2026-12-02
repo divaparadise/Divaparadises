@@ -11,8 +11,8 @@ import {
   type ActivityItem,
 } from "@/components/dashboard/RecentActivity";
 import { WalletSummary } from "@/components/dashboard/WalletSummary";
-import { getSession } from "@/lib/auth/session-server";
-import { prisma } from "@/lib/prisma";
+import { getCreatorProfile } from "@/lib/supabase/profile";
+import { getCurrentUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Dashboard — DIVAPARADISES",
@@ -25,6 +25,14 @@ const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Bangkok",
 });
 
+function formatDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : SHORT_DATE_FORMAT.format(date);
+}
+
 export default function DashboardPage() {
   return (
     <Suspense fallback={<DashboardFallback />}>
@@ -34,97 +42,42 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const session = await getSession();
+  // Supabase เป็นตัวหลัก: ตรวจ session จาก cookie ของ request
+  const user = await getCurrentUser();
 
-  if (!session) {
+  if (!user) {
     redirect("/login");
   }
 
-  // ── Prisma: query เดียว (nested select, ไม่มี N+1) ─────────────────────
-  const member = await prisma.member.findUnique({
-    where: { id: session.memberId },
-    select: {
-      id: true,
-      memberCode: true,
-      email: true,
-      status: true,
-      emailVerified: true,
-      createdAt: true,
-      role: { select: { name: true } },
-      profile: {
-        select: {
-          displayName: true,
-          avatarUrl: true,
-          bio: true,
-          country: true,
-          updatedAt: true,
-        },
-      },
-      wallet: {
-        select: {
-          id: true,
-          balance: true,
-          currency: true,
-          transactions: {
-            orderBy: { createdAt: "desc" },
-            take: 10,
-            select: {
-              id: true,
-              type: true,
-              amount: true,
-              description: true,
-              createdAt: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const profile = await getCreatorProfile(user.id);
 
-  if (!member || member.status !== "ACTIVE") {
-    redirect("/login");
-  }
+  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
+  const memberCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
 
-  const displayName = member.profile?.displayName ?? member.memberCode;
-  const wallet = member.wallet;
-
-  const transactions: ActivityItem[] = (wallet?.transactions ?? []).map((item) => ({
-    id: item.id,
-    type: item.type,
-    amount: Number(item.amount),
-    description: item.description,
-    createdAt: SHORT_DATE_FORMAT.format(item.createdAt),
-  }));
+  // ยังไม่มี wallet/transaction ใน Supabase → โชว์ค่าเริ่มต้น
+  const transactions: ActivityItem[] = [];
 
   return (
     <DashboardLayout
-      header={
-        <DashboardHeader displayName={displayName} role={member.role.name} />
-      }
+      header={<DashboardHeader displayName={displayName} role="MEMBER" />}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
           <ProfileCard
             displayName={displayName}
-            memberCode={member.memberCode}
-            email={member.email}
-            role={member.role.name}
-            status={member.status}
-            emailVerified={member.emailVerified}
-            joinedAt={SHORT_DATE_FORMAT.format(member.createdAt)}
-            profileUpdatedAt={
-              member.profile ? SHORT_DATE_FORMAT.format(member.profile.updatedAt) : null
-            }
-            avatarUrl={member.profile?.avatarUrl ?? null}
-            country={member.profile?.country ?? null}
-            bio={member.profile?.bio ?? null}
+            memberCode={memberCode}
+            email={user.email ?? ""}
+            role="MEMBER"
+            status="ACTIVE"
+            emailVerified={user.emailVerified}
+            joinedAt={formatDate(profile?.createdAt) ?? "—"}
+            profileUpdatedAt={formatDate(profile?.updatedAt)}
+            avatarUrl={profile?.avatarUrl ?? null}
+            country={profile?.countryName ?? profile?.country ?? null}
+            bio={profile?.bio ?? null}
           />
 
-          <WalletSummary
-            walletId={wallet?.id ?? null}
-            balance={wallet ? Number(wallet.balance) : 0}
-            currency={wallet?.currency ?? "USD"}
-          />
+          <WalletSummary walletId={null} balance={0} currency="USD" />
         </div>
 
         <RecentActivity transactions={transactions} />

@@ -1,0 +1,85 @@
+import { createClient } from "@/lib/server";
+
+export type CreatorProfile = {
+  id: string;
+  username: string | null;
+  accountName: string | null;
+  avatarInitials: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  phone: string | null;
+  gender: string | null;
+  country: string | null;
+  countryName: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+const PROFILE_FIELDS =
+  "id, username, account_name, avatar_initials, avatar_url, bio, phone_number, gender, country, country_name, created_at, updated_at";
+
+type ProfileRow = Record<string, unknown>;
+
+function toProfile(row: ProfileRow): CreatorProfile {
+  return {
+    id: String(row.id),
+    username: (row.username as string | null) ?? null,
+    accountName: (row.account_name as string | null) ?? null,
+    avatarInitials: (row.avatar_initials as string | null) ?? null,
+    avatarUrl: (row.avatar_url as string | null) ?? null,
+    bio: (row.bio as string | null) ?? null,
+    phone: (row.phone_number as string | null) ?? null,
+    gender: (row.gender as string | null) ?? null,
+    country: (row.country as string | null) ?? null,
+    countryName: (row.country_name as string | null) ?? null,
+    createdAt: (row.created_at as string | null) ?? null,
+    updatedAt: (row.updated_at as string | null) ?? null,
+  };
+}
+
+/** อ่าน creator profile จาก `public.profiles` (RLS: อ่านได้สาธารณะ) */
+export async function getCreatorProfile(userId: string): Promise<CreatorProfile | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(PROFILE_FIELDS)
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error || !data) return null;
+
+  return toProfile(data as unknown as ProfileRow);
+}
+
+export type CreatorProfilePatch = {
+  accountName?: string | null;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  country?: string | null;
+  countryName?: string | null;
+};
+
+/** อัปเดต profile ของผู้ใช้ที่ล็อกอินอยู่ (RLS: แก้ได้เฉพาะแถวของตัวเอง) */
+export async function updateCreatorProfile(userId: string, patch: CreatorProfilePatch) {
+  const supabase = await createClient();
+
+  const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+
+  if (patch.accountName !== undefined) payload.account_name = patch.accountName;
+  if (patch.avatarUrl !== undefined) payload.avatar_url = patch.avatarUrl;
+  if (patch.bio !== undefined) payload.bio = patch.bio;
+  if (patch.country !== undefined) payload.country = patch.country;
+  if (patch.countryName !== undefined) payload.country_name = patch.countryName;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(payload)
+    .eq("id", userId)
+    .select(PROFILE_FIELDS)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? toProfile(data as unknown as ProfileRow) : null;
+}
