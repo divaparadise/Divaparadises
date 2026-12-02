@@ -31,3 +31,6 @@ backups/*
 # database (ยังไม่มี schema — กันไฟล์ dump หลุด)
 database/*
 !database/.gitkeep
+
+# vercel (ลิงก์โปรเจกต์ในเครื่อง — ไม่ commit)
+.vercel/

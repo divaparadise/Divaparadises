@@ -69,7 +69,19 @@ Two workflows live in `.github/workflows/`:
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | push / PR to `main` | `npm ci` → `prisma generate` → `npm run lint` → `npm run build` → `npx tsc --noEmit` (job `verify`), plus `npm run db:validate` (job `prisma`). Uses placeholder env values only — never real secrets. |
-| `vercel-deploy.yml` | manual (`workflow_dispatch`) | Pulls the Vercel environment, builds with `vercel build`, then deploys with `vercel deploy --prebuilt`. Requires secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. |
+| `vercel-deploy.yml` | manual (`workflow_dispatch`) | Pulls the Vercel environment, builds with `vercel build`, then deploys with `vercel deploy --prebuilt`. Secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` are already configured in the repo. |
+
+### Vercel project (linked)
+
+| Item | Value |
+|---|---|
+| Project | `divaparadises-main` (`prj_8O5vCqGd9jJmXj3vhif7SRRyvkLY`) |
+| Team / org | `divaparadises-3987s-projects` (`team_uMbG191k7QtAW5YnA9AA7Sgi`) |
+| Framework | Next.js |
+| Root directory | `apps/divaparadises-web` |
+| Domain | `divaparadises.vercel.app` |
+
+The token in `.env.local` (`Token=vcp_…`) is the source for the `VERCEL_TOKEN` secret; `.vercel/` is git-ignored so local links are never committed.
 
 Notes:
 - `npm run build` must run before `npx tsc --noEmit` because Next 16 writes `LayoutProps` / `PageProps` into `.next/types`, which `tsconfig.json` includes.
