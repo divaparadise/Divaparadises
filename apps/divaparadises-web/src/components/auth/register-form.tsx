@@ -9,7 +9,7 @@ import { AvatarPreview, getAvatarInitials } from "@/components/auth/avatar-previ
 import { CountrySelect, getCountryLabel } from "@/components/auth/country-select";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { useUsernameCheck } from "@/hooks/useUsernameCheck";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase/client";
 
 type FormValues = {
   accountName: string;
@@ -173,10 +173,10 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-[600px] rounded-3xl border border-[#27272A] bg-[#111827] p-6 shadow-2xl sm:p-8">
+    <div className="w-full max-w-[600px] rounded-3xl border border-iri-line bg-iri-panel p-6 shadow-2xl sm:p-8">
       <div className="mb-8 flex flex-col gap-2 text-center">
         <h1 className="text-2xl font-bold text-white sm:text-3xl">Create your account</h1>
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-iri-mist">
           Join Divaparadises — read, listen and create across the universe.
         </p>
       </div>
@@ -185,7 +185,7 @@ export function RegisterForm() {
 
       <div className="my-6 flex items-center gap-3">
         <span className="h-px flex-1 bg-[#27272A]" />
-        <span className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">or</span>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">or</span>
         <span className="h-px flex-1 bg-[#27272A]" />
       </div>
 
@@ -201,7 +201,7 @@ export function RegisterForm() {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="reg-accountName" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+            <label htmlFor="reg-accountName" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
               Account Name
             </label>
             <AvatarPreview name={values.accountName} className="size-9" />
@@ -220,7 +220,7 @@ export function RegisterForm() {
             disabled={loading}
             aria-invalid={Boolean(errors.accountName)}
             aria-describedby={errors.accountName ? "err-accountName" : undefined}
-            className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+            className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
           />
           {errors.accountName ? (
             <p id="err-accountName" className="text-[11px] text-red-300">
@@ -230,7 +230,7 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="reg-username" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+          <label htmlFor="reg-username" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
             Username
           </label>
           <input
@@ -247,14 +247,14 @@ export function RegisterForm() {
             disabled={loading}
             aria-invalid={Boolean(errors.username)}
             aria-describedby={errors.username ? "err-username" : undefined}
-            className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+            className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
           />
           {errors.username || usernameValidationError ? (
             <p id="err-username" className="text-[11px] text-red-300">
               {errors.username ?? usernameValidationError}
             </p>
           ) : usernameStatus === "checking" ? (
-            <p className="text-[11px] text-[#A1A1AA]">Checking availability...</p>
+            <p className="text-[11px] text-iri-mist">Checking availability...</p>
           ) : usernameStatus === "available" ? (
             <p className="text-[11px] text-green-300">✅ Username available</p>
           ) : usernameStatus === "taken" ? (
@@ -267,7 +267,7 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="reg-email" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+          <label htmlFor="reg-email" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
             Email
           </label>
           <input
@@ -283,7 +283,7 @@ export function RegisterForm() {
             disabled={loading}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "err-email" : undefined}
-            className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+            className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
           />
           {errors.email ? (
             <p id="err-email" className="text-[11px] text-red-300">
@@ -293,9 +293,9 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="reg-phone" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+          <label htmlFor="reg-phone" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
             Phone Number{" "}
-            <span className="normal-case tracking-normal text-[#A1A1AA]/70">(optional)</span>
+            <span className="normal-case tracking-normal text-iri-mist/70">(optional)</span>
           </label>
           <input
             id="reg-phone"
@@ -309,7 +309,7 @@ export function RegisterForm() {
             disabled={loading}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? "err-phone" : undefined}
-            className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+            className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
           />
           {errors.phone ? (
             <p id="err-phone" className="text-[11px] text-red-300">
@@ -320,7 +320,7 @@ export function RegisterForm() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label htmlFor="reg-gender" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+            <label htmlFor="reg-gender" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
               Gender
             </label>
             <select
@@ -329,7 +329,7 @@ export function RegisterForm() {
               value={values.gender}
               onChange={update("gender")}
               disabled={loading}
-              className="w-full appearance-none rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 pr-10 text-sm text-white outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+              className="w-full appearance-none rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 pr-10 text-sm text-white outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
               style={{
                 backgroundImage:
                   "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='1.7'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -339,7 +339,7 @@ export function RegisterForm() {
               }}
             >
               {GENDER_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value} className="bg-[#111827] text-white">
+                <option key={option.value} value={option.value} className="bg-iri-panel text-white">
                   {option.label}
                 </option>
               ))}
@@ -347,7 +347,7 @@ export function RegisterForm() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="reg-country" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+            <label htmlFor="reg-country" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
               Country
             </label>
             <CountrySelect
@@ -360,7 +360,7 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="reg-password" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+          <label htmlFor="reg-password" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
             Password
           </label>
           <div className="relative">
@@ -377,13 +377,13 @@ export function RegisterForm() {
               disabled={loading}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "err-password" : undefined}
-              className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 pr-12 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+              className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 pr-12 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
             />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#A1A1AA] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-iri-mist transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -396,7 +396,7 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="reg-confirmPassword" className="text-[10px] uppercase tracking-[0.3em] text-[#A1A1AA]">
+          <label htmlFor="reg-confirmPassword" className="text-[10px] uppercase tracking-[0.3em] text-iri-mist">
             Confirm Password
           </label>
           <div className="relative">
@@ -413,13 +413,13 @@ export function RegisterForm() {
               disabled={loading}
               aria-invalid={Boolean(errors.confirmPassword)}
               aria-describedby={errors.confirmPassword ? "err-confirmPassword" : undefined}
-              className="w-full rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 pr-12 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60"
+              className="w-full rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 pr-12 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword((value) => !value)}
               aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#A1A1AA] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-iri-mist transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
             >
               {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -432,7 +432,7 @@ export function RegisterForm() {
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <label className="flex items-start gap-3 text-sm text-[#A1A1AA]">
+          <label className="flex items-start gap-3 text-sm text-iri-mist">
             <input
               type="checkbox"
               checked={terms}
@@ -441,20 +441,20 @@ export function RegisterForm() {
                 setErrors((current) => ({ ...current, terms: undefined }));
               }}
               disabled={loading}
-              className="mt-0.5 size-4 shrink-0 rounded border-[#27272A] bg-[#09090B] text-[#7C3AED] focus:ring-[#7C3AED]/40"
+              className="mt-0.5 size-4 shrink-0 rounded border-iri-line bg-iri-void/70 text-[#7C3AED] focus:ring-iri-gold/40"
             />
             <span>
               I agree to the{" "}
               <Link
                 href="/terms"
-                className="text-[#8B5CF6] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+                className="text-iri-blush underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
               >
                 Terms of Service
               </Link>
             </span>
           </label>
 
-          <label className="flex items-start gap-3 text-sm text-[#A1A1AA]">
+          <label className="flex items-start gap-3 text-sm text-iri-mist">
             <input
               type="checkbox"
               checked={privacy}
@@ -463,13 +463,13 @@ export function RegisterForm() {
                 setErrors((current) => ({ ...current, terms: undefined }));
               }}
               disabled={loading}
-              className="mt-0.5 size-4 shrink-0 rounded border-[#27272A] bg-[#09090B] text-[#7C3AED] focus:ring-[#7C3AED]/40"
+              className="mt-0.5 size-4 shrink-0 rounded border-iri-line bg-iri-void/70 text-[#7C3AED] focus:ring-iri-gold/40"
             />
             <span>
               I agree to the{" "}
               <Link
                 href="/privacy"
-                className="text-[#8B5CF6] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+                className="text-iri-blush underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
               >
                 Privacy Policy
               </Link>
@@ -482,20 +482,20 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 inline-flex w-full items-center justify-center rounded-xl bg-[#7C3AED] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 inline-flex w-full items-center justify-center rounded-xl bg-iri-violet px-6 py-3 text-sm font-semibold text-white transition hover:bg-iri-orchid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-iri-panel disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Creating account..." : "Create Account"}
         </button>
 
-        <p className="text-center text-[11px] leading-relaxed text-[#A1A1AA]/70">
+        <p className="text-center text-[11px] leading-relaxed text-iri-mist/70">
           By creating an account you agree to the Terms of Service and Privacy Policy.
         </p>
 
-        <p className="text-center text-[11px] text-[#A1A1AA]/70">
+        <p className="text-center text-[11px] text-iri-mist/70">
           Already have an account?{" "}
           <Link
             href="/#login"
-            className="text-[#8B5CF6] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+            className="text-iri-blush underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
           >
             Sign In
           </Link>

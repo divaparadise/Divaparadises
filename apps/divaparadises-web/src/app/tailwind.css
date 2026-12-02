@@ -39,6 +39,31 @@
   --animate-orbit: orbit 30s linear infinite;
   --animate-glow: glow 7s ease-in-out infinite;
   --animate-equalize: equalize 1.6s ease-in-out infinite;
+
+  /* ---------- Iridescent Fantasy (ใช้เฉพาะกลุ่ม auth) ---------- */
+  --color-iri-void: #0b0712;
+  --color-iri-panel: #16102a;
+  --color-iri-line: #2a1f45;
+  --color-iri-violet: #7c3aed;
+  --color-iri-orchid: #c026d3;
+  --color-iri-rose: #f472b6;
+  --color-iri-blush: #fbcfe8;
+  --color-iri-gold: #d4af37;
+  --color-iri-gold-light: #ffd966;
+  --color-iri-champagne: #f5e6b3;
+  --color-iri-bronze: #8a6a1f;
+  --color-iri-ivory: #f7f2e8;
+  --color-iri-mist: #b9b2cc;
+}
+
+@keyframes iri-sheen {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
 }
 
 @theme inline {

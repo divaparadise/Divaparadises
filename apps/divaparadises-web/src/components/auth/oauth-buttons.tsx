@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase/client";
 
 type OAuthProvider = "google" | "facebook" | "twitter";
 
@@ -58,7 +58,7 @@ export function OAuthButtons() {
           onClick={() => handleOAuth(id)}
           disabled={loading !== ""}
           aria-busy={loading === id}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm font-medium text-white transition hover:border-[#7C3AED] hover:bg-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-iri-line bg-iri-void/50 px-4 py-3 text-sm font-medium text-iri-ivory transition hover:border-iri-gold/60 hover:bg-iri-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/70 focus-visible:ring-offset-2 focus-visible:ring-offset-iri-panel disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading === id ? connecting : `Continue with ${label}`}
         </button>

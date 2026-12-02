@@ -1,32 +1,30 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import type { Metadata } from "next";
 
-export default function Page() {
+import { AuthShell } from "@/components/auth/auth-shell";
+import { SignUpSuccessContent } from "@/components/auth/sign-up-success-content";
+
+export const metadata: Metadata = {
+  title: "Sign up successful — DIVAPARADISES",
+  description: "ยืนยันอีเมลเพื่อเริ่มใช้งาน Divaparadises",
+};
+
+// อ่าน searchParams (?email=) → blocking route (Next 16 cacheComponents)
+export const instant = false;
+
+type PageProps = {
+  searchParams: Promise<{ email?: string }>;
+};
+
+export default async function Page({ searchParams }: PageProps) {
+  const { email } = await searchParams;
+
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-medium text-lg tracking-normal">
-                Thank you for signing up!
-              </CardTitle>
-              <CardDescription>Check your email to confirm</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                You&apos;ve successfully signed up. Please check your email to confirm your account
-                before signing in.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
-  )
+    <AuthShell
+      title="ยืนยันอีเมลของคุณ"
+      subtitle="เหลืออีกขั้นเดียวก็เริ่มใช้งานได้"
+      footer="© DIVAPARADISES · Creative Universe Platform"
+    >
+      <SignUpSuccessContent email={email ?? ""} />
+    </AuthShell>
+  );
 }

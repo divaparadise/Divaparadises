@@ -30,8 +30,8 @@ export const navLinks: NavLink[] = [
 ];
 
 export const authLinks: AuthLink[] = [
-  { label: "Login", href: "/#login" },
-  { label: "Register", href: "/#register", emphasis: true },
+  { label: "Login", href: "/auth/login" },
+  { label: "Register", href: "/register", emphasis: true },
 ];
 
 export const heroContent: HeroContent = {
@@ -42,7 +42,7 @@ export const heroContent: HeroContent = {
   highlights: ["Music", "Novels", "Community", "Digital Ecosystem"],
   actions: [
     { label: "Explore Universe", href: "#quick-access", variant: "primary" },
-    { label: "Join Now", href: "/#register", variant: "secondary" },
+    { label: "Join Now", href: "/register", variant: "secondary" },
   ],
 };
 

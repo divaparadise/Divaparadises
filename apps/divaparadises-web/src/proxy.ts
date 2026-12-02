@@ -40,6 +40,17 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/protected" || pathname.startsWith("/auth/")) {
+    // หน้าตั้งรหัสผ่านใหม่ต้องมี session จากลิงก์ recovery เท่านั้น
+    if (pathname === "/auth/update-password") {
+      const { claims, response } = await refreshSupabaseSession(request);
+
+      if (!claims) {
+        return NextResponse.redirect(new URL("/auth/forgot-password", request.url), 307);
+      }
+
+      return response;
+    }
+
     return updateSession(request);
   }
 
@@ -52,9 +63,8 @@ export async function proxy(request: NextRequest) {
 
   if (claims) return response;
 
-  const loginUrl = new URL("/", request.url);
+  const loginUrl = new URL("/auth/login", request.url);
   loginUrl.searchParams.set("from", pathname);
-  loginUrl.hash = "login";
 
   const redirectResponse = NextResponse.redirect(loginUrl);
 

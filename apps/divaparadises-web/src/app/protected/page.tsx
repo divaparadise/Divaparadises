@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 
 import { LogoutButton } from '@/components/logout-button'
-import { createClient } from '@/lib/server'
+import { createClient } from '@/lib/supabase/server'
 
 // อ่าน cookie ผ่าน `createClient()` → ต้องเป็น blocking route (Next 16 cacheComponents)
 export const instant = false

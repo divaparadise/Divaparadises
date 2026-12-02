@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { SuccessContent } from "@/components/auth/success-content";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { SignUpSuccessContent } from "@/components/auth/sign-up-success-content";
 
 export const metadata: Metadata = {
   title: "Account created — DIVAPARADISES",
@@ -18,8 +19,12 @@ export default async function RegisterSuccessPage({ searchParams }: SuccessPageP
   const { email } = await searchParams;
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-[#09090B] px-4 py-10 sm:px-6">
-      <SuccessContent email={email ?? ""} />
-    </main>
+    <AuthShell
+      title="ยืนยันอีเมลของคุณ"
+      subtitle="เหลืออีกขั้นเดียวก็เริ่มใช้งานได้"
+      footer="© DIVAPARADISES · Creative Universe Platform"
+    >
+      <SignUpSuccessContent email={email ?? ""} />
+    </AuthShell>
   );
 }

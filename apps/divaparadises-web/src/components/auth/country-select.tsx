@@ -51,7 +51,7 @@ export function getCountryLabel(code: string): string {
 }
 
 const TRIGGER_CLASS =
-  "flex w-full items-center gap-3 rounded-xl border border-[#27272A] bg-[#09090B] px-4 py-3 text-sm text-white outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25 disabled:opacity-60";
+  "flex w-full items-center gap-3 rounded-xl border border-iri-line bg-iri-void/70 px-4 py-3 text-sm text-white outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25 disabled:opacity-60";
 
 type CountrySelectProps = {
   id: string;
@@ -178,15 +178,15 @@ export function CountrySelect({ id, value, onChange, disabled }: CountrySelectPr
         {SelectedFlag ? (
           <SelectedFlag className="size-5 shrink-0" />
         ) : (
-          <Globe className="size-5 shrink-0 text-[#A1A1AA]" />
+          <Globe className="size-5 shrink-0 text-iri-mist" />
         )}
         <span className="truncate">{selected.label}</span>
-        <ChevronDown className="ml-auto size-4 shrink-0 text-[#A1A1AA]" />
+        <ChevronDown className="ml-auto size-4 shrink-0 text-iri-mist" />
       </button>
 
       {open ? (
-        <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-xl border border-[#27272A] bg-[#111827] shadow-2xl">
-          <div className="border-b border-[#27272A] p-2">
+        <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-xl border border-iri-line bg-iri-panel shadow-2xl">
+          <div className="border-b border-iri-line p-2">
             <input
               ref={searchRef}
               type="text"
@@ -210,12 +210,12 @@ export function CountrySelect({ id, value, onChange, disabled }: CountrySelectPr
               }}
               placeholder="Search countries..."
               aria-label="Search countries"
-              className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-sm text-white placeholder:text-[#A1A1AA]/60 outline-none transition focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25"
+              className="w-full rounded-lg border border-iri-line bg-iri-void/70 px-3 py-2 text-sm text-white placeholder:text-iri-mist/60 outline-none transition focus:border-iri-gold focus:ring-2 focus:ring-iri-gold/25"
             />
           </div>
 
           {filtered.length === 0 ? (
-            <p className="px-3 py-3 text-sm text-[#A1A1AA]">No countries found.</p>
+            <p className="px-3 py-3 text-sm text-iri-mist">No countries found.</p>
           ) : (
             <ul
               ref={listRef}
@@ -233,15 +233,15 @@ export function CountrySelect({ id, value, onChange, disabled }: CountrySelectPr
                   data-code={code}
                   tabIndex={-1}
                   onClick={() => select(code)}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-white outline-none hover:bg-[#1F2937] focus-visible:bg-[#1F2937]"
+                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-white outline-none hover:bg-iri-panel focus-visible:bg-iri-panel"
                 >
                   {Flag ? (
                     <Flag className="size-5 shrink-0" />
                   ) : (
-                    <Globe className="size-5 shrink-0 text-[#A1A1AA]" />
+                    <Globe className="size-5 shrink-0 text-iri-mist" />
                   )}
                   <span className="truncate">{label}</span>
-                  {code === value ? <Check className="ml-auto size-4 text-[#8B5CF6]" /> : null}
+                  {code === value ? <Check className="ml-auto size-4 text-iri-blush" /> : null}
                 </li>
               ))}
             </ul>

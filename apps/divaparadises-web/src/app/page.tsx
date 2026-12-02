@@ -1,6 +1,5 @@
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import { AuthSection } from "@/components/sections/auth-section";
 import { CinematicBanner } from "@/components/sections/cinematic-banner";
 import { FeaturedMusic } from "@/components/sections/featured-music";
 import { FeaturedNovel } from "@/components/sections/featured-novel";
@@ -24,7 +23,6 @@ export default function HomePage() {
         <FeaturedMusic />
         <GiftShowcase />
         <Statistics />
-        <AuthSection />
       </main>
 
       <Footer />

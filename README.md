@@ -1,7 +1,7 @@
 # Divaparadises.com — Project Root
 
-โครงสร้างเริ่มต้นแบบ monorepo-style (workspace) สำหรับ Divaparadises.com
-**สถานะ: initial structure เท่านั้น — ยังไม่ติดตั้ง Prisma, ยังไม่ติดตั้ง PostgreSQL, ยังไม่มี database schema**
+โครงสร้างแบบ monorepo (Turborepo + npm workspaces) สำหรับ Divaparadises.com
+**สถานะ: production — Supabase เป็นฐานข้อมูล/auth หลัก · deploy บน Vercel (`divaparadises-main`) · PostgreSQL local + Prisma ใช้เป็นเครื่องมือ dev**
 
 ---
 
@@ -179,13 +179,16 @@ npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react
 #           @react-three/drei 10.7.9 | gsap 3.15.1 | @gsap/react 2.1.2 | @types/three 0.187.0
 ```
 
-## 6) สิ่งที่ยังไม่ทำ (ตามสเปก)
+## 6) สถานะปัจจุบัน (อัปเดต 2026-12-02)
 
-- ✅ **ติดตั้ง Prisma แล้ว** (7.10.1 + `@prisma/client` + adapter) — ดูรายละเอียดที่หัวข้อ 8
-- ✅ **มี model `Role` + migration + seed แล้ว** (Roles: `ADMIN`, `MODERATOR`, `MEMBER`) — 1 ตารางเท่านั้น
-- ✅ **ติดตั้ง PostgreSQL แล้ว** — PostgreSQL 18.4 (portable) ดูรายละเอียดที่หัวข้อ 7
-- ❌ ไม่ได้ตั้งค่า deploy (Vercel) และไม่ได้ตั้ง git remote
-- ⚠️ **Supabase**: มี hosted project + credential อยู่ใน `.env.local` แต่ **ยังไม่ integrate** (ไม่มี SDK/CLI/โค้ด/schema) → ดูผลตรวจที่ [`docs/supabase-audit.md`](docs/supabase-audit.md)
+- ✅ **Supabase เป็นหลัก**: Auth (`@supabase/ssr`) + Database (`profiles`, `notes`) + RPC `check_username_available` — project `otexdelnzlfzaqvjnbkt`
+- ✅ **ระบบ auth ครบชุด**: `/auth/{login, sign-up, sign-up-success, forgot-password, update-password, error, callback, confirm}` + Magic Link + OAuth (Google เปิด, Facebook/X รอเปิด)
+- ✅ **Register**: `/register` + `/register/success` (username check แบบ real-time, avatar preview, country selector พร้อมธง)
+- ✅ **Deploy**: Vercel project `divaparadises-main` (`https://divaparadises-main.vercel.app`) + GitHub Actions (`ci.yml`, `deploy-after-ci.yml`)
+- ✅ **PostgreSQL local + Prisma 7.10.1**: ใช้เป็นเครื่องมือ dev/CI (`db:validate`, `db:seed`, `db:studio`) — แอปไม่ query ผ่าน Prisma แล้ว
+- ✅ **Storage**: ยังไม่มี bucket และยังไม่มีฟีเจอร์อัปโหลด (ภาพทั้งหมดอยู่ใน `public/`)
+- ⚠️ **ตั้งค่าที่ต้องทำใน Supabase Dashboard**: Site URL / Redirect URLs (`/auth/callback`, `/auth/confirm`, `/auth/update-password`), Email Templates (token_hash), Custom SMTP, provider Facebook/X
+- ⚠️ **โดเมน `divaparadises.com`** ยังไม่ผูกกับ Vercel (DNS)
 
 ---
 
@@ -296,6 +299,43 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 ---
 
 ## 9) Version history (Changelog)
+
+### 2026-12-02 — รวมระบบ Auth เป็น Supabase ชุดเดียว + ธีม Iridescent · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่**
+
+- `lib/supabase/client.ts` / `server.ts` (`@supabase/ssr`) / `redirect.ts` (`safeNextPath` กัน `//`, `/\`)
+- `components/auth/{auth-shell,login-form,forgot-password-form,update-password-form,sign-up-success-content}.tsx`
+- `tailwind.css` — token `--color-iri-*` + `@keyframes iri-sheen`
+
+**หน้าที่ยกเครื่อง**
+
+- `/auth/login` (Email/Password · OAuth · Magic Link · Forgot), `/auth/sign-up-success` (อีเมล + Resend), `/auth/forgot-password`, `/auth/update-password` (บังคับ session), `/auth/error`, `/auth/callback` + `/auth/confirm` (ตรวจ `next` และ encode error)
+
+**ไฟล์ที่แก้**
+
+- `proxy.ts` — guard `/dashboard`, `/profile` → `/auth/login?from=…` และ `/auth/update-password` → `/auth/forgot-password`
+- `app/login/route.ts` — 307 → `/auth/login` · `app/auth/sign-up/page.tsx` — 307 → `/register`
+- `app/page.tsx` — ลบ `AuthSection` · `lib/site-content.ts` — Login → `/auth/login`, Register/Join → `/register`
+- `scripts/check-supabase.ts` — ใช้ `@supabase/supabase-js` แทน `@supabase/server`
+
+**ลบ**
+
+- `lib/{client,server,safe-next-path}.ts`, `lib/supabase/{index,server}.ts` (เดิม)
+- `components/auth/{supabase-login-form,supabase-sign-up-form,ResendVerificationForm,success-content}.tsx`, `components/{forgot-password-form,update-password-form}.tsx`, `components/sections/auth-section.tsx`
+- dependency `@supabase/server`
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify → exit 0 (db:validate · lint · build · tsc)
+/login → 307 /auth/login        /dashboard, /profile → 307 /auth/login?from=…
+/auth/{login,sign-up-success,forgot-password,error} → 200
+/auth/update-password → 307 /auth/forgot-password (ไม่มี session)
+/auth/callback (ไม่มี code) → 307 /auth/error?error=…
+/register → 200   /register/success → 200   /notes → 200
+npm run supabase:check → buckets(0) · auth health 200
+```
 
 ### 2026-12-02 — Register Phase 3 (AUTH 3.0) · ✅ ทดสอบผ่าน
 

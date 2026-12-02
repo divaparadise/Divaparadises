@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/server";
+import { createClient } from "@/lib/supabase/server";
 
 export type CreatorProfile = {
   id: string;

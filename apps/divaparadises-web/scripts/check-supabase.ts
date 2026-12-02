@@ -1,55 +1,40 @@
 // Supabase connectivity check — Divaparadises
 // ---------------------------------------------------------------------------
 // รันด้วย: `npm run supabase:check`
-// ตรวจว่า `@supabase/server` อ่าน env ได้ + ยิง API จริง (storage.listBuckets)
-// ไม่แก้ข้อมูลใด ๆ (read-only)
+// ตรวจ env + ยิง API จริง (storage.listBuckets, auth health) — read-only
 import "dotenv/config";
 
-import { createAdminClient } from "@supabase/server/core";
+import { createClient } from "@supabase/supabase-js";
 
 async function main() {
   const url = process.env.SUPABASE_URL;
-  const hasSecret = Boolean(
-    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SECRET_KEYS,
-  );
+  const secret = process.env.SUPABASE_SECRET_KEY;
 
-
-
-
-
-
-  if (!url || !hasSecret) {
-    throw new Error("env ไม่ครบ — ตรวจสอบ apps/divaparadises-web/.env");
+  if (!url || !secret) {
+    throw new Error("env ไม่ครบ (SUPABASE_URL / SUPABASE_SECRET_KEY) — ตรวจสอบ .env");
   }
 
-  const client = createAdminClient();
+  const client = createClient(url, secret, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
-  // read-only call: ยืนยันว่า key + URL ใช้งานได้จริง
   const { data, error } = await client.storage.listBuckets();
 
   if (error) {
-
+    console.error("[supabase:check] storage.listBuckets failed:", error.message);
     process.exitCode = 1;
     return;
   }
 
+  const names = data.map((bucket) => bucket.name);
 
+  console.log(`[supabase:check] buckets (${names.length}): ${names.join(", ")}`);
 
-  const bucketNames = data.map((bucket) => bucket.name);
-  console.log(
-    `[supabase:check] buckets (${bucketNames.length}): ${bucketNames.join(", ")}`,
-  );
-
-  // ตรวจว่า Auth endpoint ตอบ (health)
   const health = await fetch(`${url.replace(/\/$/, "")}/auth/v1/health`, {
-    headers: {
-      apikey:
-        process.env.SUPABASE_PUBLISHABLE_KEY ??
-        process.env.SUPABASE_SECRET_KEY ??
-        "",
-    },
+    headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY ?? secret },
   });
 
+  console.log(`[supabase:check] auth health: ${health.status}`);
 
   if (!health.ok) process.exitCode = 1;
 }

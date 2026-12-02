@@ -15,19 +15,19 @@ export const metadata: Metadata = {
  */
 export default function RegisterPage() {
   return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 bg-[#09090B] px-4 py-10 sm:px-6">
+    <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 bg-iri-void/70 px-4 py-10 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+        className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
       >
-        <span className="grid size-10 place-items-center rounded-xl border border-[#7C3AED]/40 bg-gradient-to-br from-[#7C3AED]/40 via-[#8B5CF6]/25 to-transparent font-mono text-sm font-semibold text-[#F5C97A]">
+        <span className="grid size-10 place-items-center rounded-xl border border-iri-gold/40 bg-gradient-to-br from-[#7C3AED]/40 via-[#8B5CF6]/25 to-transparent font-mono text-sm font-semibold text-iri-gold-light">
           D
         </span>
         <span className="flex flex-col leading-none">
           <span className="text-xs font-semibold uppercase tracking-[0.34em] text-white sm:text-sm">
             Divaparadises
           </span>
-          <span className="mt-1.5 text-[9px] uppercase tracking-[0.28em] text-[#A1A1AA]">
+          <span className="mt-1.5 text-[9px] uppercase tracking-[0.28em] text-iri-mist">
             Creative Universe Platform
           </span>
         </span>
@@ -35,7 +35,7 @@ export default function RegisterPage() {
 
       <RegisterForm />
 
-      <p className="text-[11px] text-[#A1A1AA]/60">© 2026 Divaparadises.com</p>
+      <p className="text-[11px] text-iri-mist/60">© 2026 Divaparadises.com</p>
     </main>
   );
 }

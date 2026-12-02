@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Notes — DIVAPARADISES",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function Notes() {
-  const supabase = getSupabaseServerClient();
+  const supabase = await createClient();
 
   const { data: notes } = await supabase.from("notes").select();
 

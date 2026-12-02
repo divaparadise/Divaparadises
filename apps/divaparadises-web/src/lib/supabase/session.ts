@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/server";
+import { createClient } from "@/lib/supabase/server";
 
 export type SupabaseUser = {
   id: string;
@@ -9,7 +9,7 @@ export type SupabaseUser = {
 /**
  * อ่านผู้ใช้ปัจจุบันจาก Supabase session (server-side)
  * ---------------------------------------------------------------------------
- * ใช้ `createClient()` จาก `@/lib/server` ซึ่งอ่าน cookie ของ request
+ * ใช้ `createClient()` จาก `@/lib/supabase/server` ซึ่งอ่าน cookie ของ request
  * แล้วตรวจ token ผ่าน `auth.getUser()` (ยืนยันกับ Supabase Auth จริง)
  */
 export async function getCurrentUser(): Promise<SupabaseUser | null> {

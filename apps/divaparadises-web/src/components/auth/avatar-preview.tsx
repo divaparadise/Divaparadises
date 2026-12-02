@@ -35,7 +35,7 @@ export function AvatarPreview({ name, className }: AvatarPreviewProps) {
     <div
       aria-hidden
       className={cn(
-        "grid size-14 shrink-0 place-items-center rounded-full border border-[#7C3AED]/40 bg-gradient-to-br from-[#7C3AED]/40 via-[#8B5CF6]/25 to-transparent font-semibold text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.8)]",
+        "grid size-14 shrink-0 place-items-center rounded-full border border-iri-gold/40 bg-gradient-to-br from-[#7C3AED]/40 via-[#8B5CF6]/25 to-transparent font-semibold text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.8)]",
         className,
       )}
     >

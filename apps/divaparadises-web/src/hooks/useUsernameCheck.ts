@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase/client";
 
 export const USERNAME_PATTERN = /^[a-zA-Z0-9._]+$/;
 
