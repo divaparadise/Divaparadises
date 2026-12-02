@@ -16,7 +16,7 @@
     "db:studio": "prisma studio",
     "db:reset-rate-limits": "tsx scripts/reset-rate-limits.ts",
     "supabase:check": "tsx scripts/check-supabase.ts",
-    "postinstall": "node scripts/postinstall.js"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
