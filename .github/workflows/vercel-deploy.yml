@@ -1,7 +1,7 @@
 name: Deploy to Vercel
 
 # รันด้วยมือเท่านั้น (Actions → Deploy to Vercel → Run workflow)
-# ต้องเพิ่ม secrets ใน GitHub repo ก่อน: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+# secrets ที่ต้องเพิ่มใน GitHub repo: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
 on:
   workflow_dispatch:
     inputs:
@@ -15,14 +15,19 @@ concurrency:
   group: vercel-deploy-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
 jobs:
   deploy:
     name: Vercel deploy (${{ inputs.environment }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: ${{ inputs.environment }}
     steps:
       - name: Checkout
@@ -33,14 +38,34 @@ jobs:
         with:
           node-version: 24
 
+      - name: Verify secrets
+        run: |
+          missing=0
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required secret: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
       - name: Pull Vercel environment
-        run: vercel pull --yes --environment=${{ inputs.environment }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=${{ inputs.environment }}
 
       - name: Build
-        run: vercel build ${{ inputs.environment == 'production' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --yes ${{ inputs.environment == 'production' && '--prod' || '' }}
 
       - name: Deploy
-        run: vercel deploy --prebuilt ${{ inputs.environment == 'production' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
+        id: deploy
+        run: |
+          url="$(vercel deploy --prebuilt --yes ${{ inputs.environment == 'production' && '--prod' || '' }})"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "$url"
+
+      - name: Summary
+        run: |
+          echo "### Vercel deployment (${{ inputs.environment }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
