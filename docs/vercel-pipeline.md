@@ -86,4 +86,4 @@ The token in `.env.local` (`Token=vcp_…`) is the source for the `VERCEL_TOKEN`
 Notes:
 - `npm run build` must run before `npx tsc --noEmit` because Next 16 writes `LayoutProps` / `PageProps` into `.next/types`, which `tsconfig.json` includes.
 - `concurrency` cancels superseded CI runs and serialises Vercel deploys per ref.
-- Add branch protection on `main` requiring the `verify` + `prisma` checks so Vercel previews are always green before merge.
+- Add branch protection on `main` requiring the `verify` + `prisma` checks so Vercel previews are always green before merge. (See [`docs/branch-protection.md`](branch-protection.md) — note: private repos need GitHub Pro for this feature.)
