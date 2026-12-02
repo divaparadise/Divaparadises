@@ -15,7 +15,6 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:reset-rate-limits": "tsx scripts/reset-rate-limits.ts",
     "supabase:check": "tsx scripts/check-supabase.ts",
     "postinstall": "prisma generate"
   },

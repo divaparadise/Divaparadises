@@ -10,8 +10,8 @@ import {
   SettingsIcon,
   WalletIcon,
 } from "@/components/ui/icons";
-import { getSession } from "@/lib/auth/session-server";
-import { prisma } from "@/lib/prisma";
+import { getCreatorProfile } from "@/lib/supabase/profile";
+import { getCurrentUser } from "@/lib/supabase/session";
 
 export type SectionKey = "wallet" | "novels" | "music" | "settings";
 
@@ -79,35 +79,23 @@ type SectionPlaceholderProps = {
  * - proxy กันผู้ที่ไม่มี session ไว้ก่อนแล้ว (defense in depth ที่ชั้นนี้อีกครั้ง)
  */
 export async function SectionPlaceholder({ section }: SectionPlaceholderProps) {
-  const session = await getSession();
+  const user = await getCurrentUser();
 
-  if (!session) {
+  if (!user) {
     redirect(`/login?from=${encodeURIComponent(`/dashboard/${section}`)}`);
   }
 
-  const member = await prisma.member.findUnique({
-    where: { id: session.memberId },
-    select: {
-      memberCode: true,
-      status: true,
-      role: { select: { name: true } },
-      profile: { select: { displayName: true } },
-    },
-  });
-
-  if (!member || member.status !== "ACTIVE") {
-    redirect("/login");
-  }
+  const profile = await getCreatorProfile(user.id);
 
   const meta = SECTION_META[section];
   const Icon = meta.icon;
-  const displayName = member.profile?.displayName ?? member.memberCode;
+  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
 
   return (
     <DashboardLayout
       activePath={`/dashboard/${section}`}
       header={
-        <DashboardHeader displayName={displayName} role={member.role.name} />
+        <DashboardHeader displayName={displayName} role="MEMBER" />
       }
     >
       <section

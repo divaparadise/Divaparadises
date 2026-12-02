@@ -6,8 +6,8 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { ProfileForm } from "@/components/profile/ProfileForm";
-import { getSession } from "@/lib/auth/session-server";
-import { prisma } from "@/lib/prisma";
+import { getCreatorProfile } from "@/lib/supabase/profile";
+import { getCurrentUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Profile — DIVAPARADISES",
@@ -19,6 +19,14 @@ const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Bangkok",
 });
 
+function formatDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : SHORT_DATE_FORMAT.format(date);
+}
+
 export default function ProfilePage() {
   return (
     <Suspense fallback={<ProfileFallback />}>
@@ -28,71 +36,44 @@ export default function ProfilePage() {
 }
 
 async function ProfileContent() {
-  const session = await getSession();
+  const user = await getCurrentUser();
 
-  if (!session) {
+  if (!user) {
     redirect("/login");
   }
 
-  // query เดียว — member + role + profile (ไม่มี N+1)
-  const member = await prisma.member.findUnique({
-    where: { id: session.memberId },
-    select: {
-      memberCode: true,
-      email: true,
-      status: true,
-      emailVerified: true,
-      createdAt: true,
-      role: { select: { name: true } },
-      profile: {
-        select: {
-          displayName: true,
-          avatarUrl: true,
-          bio: true,
-          country: true,
-          updatedAt: true,
-        },
-      },
-    },
-  });
+  const profile = await getCreatorProfile(user.id);
 
-  if (!member || member.status !== "ACTIVE") {
-    redirect("/login");
-  }
-
-  const displayName = member.profile?.displayName ?? member.memberCode;
+  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
+  const memberCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
 
   return (
     <DashboardLayout
       activePath="/profile"
-      header={
-        <DashboardHeader displayName={displayName} role={member.role.name} />
-      }
+      header={<DashboardHeader displayName={displayName} role="MEMBER" />}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <ProfileForm
           initial={{
-            displayName: member.profile?.displayName ?? "",
-            avatarUrl: member.profile?.avatarUrl ?? "",
-            bio: member.profile?.bio ?? "",
-            country: member.profile?.country ?? "",
+            displayName: profile?.accountName ?? "",
+            avatarUrl: profile?.avatarUrl ?? "",
+            bio: profile?.bio ?? "",
+            country: profile?.countryName ?? profile?.country ?? "",
           }}
         />
 
         <ProfileCard
           displayName={displayName}
-          memberCode={member.memberCode}
-          email={member.email}
-          role={member.role.name}
-          status={member.status}
-          emailVerified={member.emailVerified}
-          joinedAt={SHORT_DATE_FORMAT.format(member.createdAt)}
-          profileUpdatedAt={
-            member.profile ? SHORT_DATE_FORMAT.format(member.profile.updatedAt) : null
-          }
-          avatarUrl={member.profile?.avatarUrl ?? null}
-          country={member.profile?.country ?? null}
-          bio={member.profile?.bio ?? null}
+          memberCode={memberCode}
+          email={user.email ?? ""}
+          role="MEMBER"
+          status="ACTIVE"
+          emailVerified={user.emailVerified}
+          joinedAt={formatDate(profile?.createdAt) ?? "—"}
+          profileUpdatedAt={formatDate(profile?.updatedAt)}
+          avatarUrl={profile?.avatarUrl ?? null}
+          country={profile?.countryName ?? profile?.country ?? null}
+          bio={profile?.bio ?? null}
         />
       </div>
     </DashboardLayout>

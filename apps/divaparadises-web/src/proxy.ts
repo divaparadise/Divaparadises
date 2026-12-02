@@ -1,52 +1,67 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { buildClearedCookie } from "@/lib/auth/cookie";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { updateSession } from "@/lib/middleware";
+
+/** รีเฟรช session ของ Supabase และคืน claims (ถ้ามี) พร้อม response ที่ต้อง return */
+async function refreshSupabaseSession(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet) => {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          supabaseResponse = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options),
+          );
+        },
+      },
+    },
+  );
+
+  const { data } = await supabase.auth.getClaims();
+
+  return { claims: data?.claims, response: supabaseResponse };
+}
 
 /**
  * Proxy (Next.js 16 — เดิมชื่อ middleware)
  *
- * 1) เส้นทาง Supabase password auth (`/auth/*`, `/protected`) → ฝากให้
- *    `updateSession` (จาก `@/lib/middleware`) รีเฟรช session และกัน `/protected`
- * 2) เส้นทางเดิมของแอป (`/dashboard/*`, `/profile/*`) → ตรวจ session cookie แบบเดิม
- *    (HMAC-SHA256 + Prisma) **ไม่เปลี่ยนแปลง** เพื่อไม่ให้ระบบ auth เดิมเสียหาย
+ * 1) `/auth/*`, `/protected` → `updateSession` (Supabase) รีเฟรช session
+ * 2) `/dashboard/*`, `/profile/*` → ตรวจ **Supabase session** เป็นตัวหลัก
+ *    ถ้าไม่มี → redirect ไปหน้าแรก `/#login` พร้อม `?from=` เพื่อกลับมาต่อหลังล็อกอิน
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // --- Supabase auth (เพิ่มใหม่ แยกจาก auth เดิม) ---
   if (pathname === "/protected" || pathname.startsWith("/auth/")) {
     return updateSession(request);
   }
 
-  // --- ระบบ auth เดิมของโปรเจกต์ (คงไว้ตามเดิม) ---
   // /dashboard/profile คือหน้าโปรไฟล์จริงที่ /profile
   if (pathname === "/dashboard/profile") {
     return NextResponse.redirect(new URL("/profile", request.url));
   }
 
-  let isValid = false;
+  const { claims, response } = await refreshSupabaseSession(request);
 
-  try {
-    isValid = verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value) !== null;
-  } catch {
-    isValid = false;
-  }
+  if (claims) return response;
 
-  if (isValid) {
-    return NextResponse.next();
-  }
-
-  const loginUrl = new URL("/login", request.url);
+  const loginUrl = new URL("/", request.url);
   loginUrl.searchParams.set("from", pathname);
+  loginUrl.hash = "login";
 
-  const response = NextResponse.redirect(loginUrl);
+  const redirectResponse = NextResponse.redirect(loginUrl);
 
-  // ล้าง cookie ที่เสีย/หมดอายุออกด้วย
-  response.cookies.set(SESSION_COOKIE, "", buildClearedCookie(request));
+  // คง cookie ที่เพิ่ง refresh ไว้ (กัน session หลุด)
+  response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
 
-  return response;
+  return redirectResponse;
 }
 
 export const config = {
