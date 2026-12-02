@@ -4,14 +4,23 @@
 
 ## สถานะปัจจุบัน
 
-- workflow `ci.yml` มี job 2 ตัวคือ `verify` (lint → build → tsc) และ `prisma` (validate)
-- การตั้งค่า branch protection ผ่าน API ล้มเหลวเพราะ **ข้อจำกัดของแผน GitHub**:
-  > `Upgrade to GitHub Pro or make this repository public to enable this feature.`
-- รีโปนี้เป็น **private** และ branch protection เป็นฟีเจอร์ของ **GitHub Pro / Team / Enterprise** เท่านั้น (สำหรับรีพื้นที่ส่วนตัว)
-- ดังนั้นต้องเลือกหนึ่งใน 3 ทางเลือกนี้:
-  1. **อัปเกรดเป็น GitHub Pro** แล้วตั้งค่าตามเอกสารนี้ (แนะนำถ้าต้องการคงความเป็นส่วนตัว)
-  2. **เปลี่ยนรีโปเป็น public** แล้วตั้งค่าได้ทันทีในแผน Free
-  3. **ไม่ใช้ branch protection** — ใช้ workaround แบบ soft gate (ดูหัวข้อท้ายเอกสาร)
+- ✅ **เปิดใช้งานแล้ว** (ตั้งค่าผ่าน GitHub API เมื่อ 2026-12-02)
+- รีโปเปลี่ยนเป็น **public** แล้ว จึงใช้ branch protection ได้ทันทีในแผน Free
+- ค่าที่ตั้งไว้จริง:
+  - Required status checks: `verify`, `prisma` (ตรงกับชื่อ job ใน `ci.yml`)
+  - Require branches to be up to date before merging: เปิด (`strict: true`)
+  - Require conversation resolution before merging: เปิด
+  - Allow force pushes / deletions: ปิด
+  - Enforce admins: ปิด (เผื่อกรณีฉุกเฉิน)
+  - Required approving reviews: 0 (ยังไม่บังคับ review)
+
+ตรวจสอบสถานะได้ด้วยคำสั่ง:
+
+```bash
+gh api repos/divaparadise/Divaparadises/branches/main/protection
+```
+
+> ถ้าย้ายรีโปกลับเป็น private ในอนาคต branch protection จะหายไป (ต้องใช้ GitHub Pro) — ให้กลับไปใช้ soft gate ท้ายเอกสารแทน
 
 ## ค่าที่ต้องตั้ง (สำหรับ `main`)
 
