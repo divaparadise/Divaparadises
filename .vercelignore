@@ -2,7 +2,6 @@
 # (โปรเจกต์เก็บ PostgreSQL แบบ portable ไว้ที่ database/ → ต้องไม่อัปโหลด)
 .git
 .gitignore
-.vercel
 node_modules
 .next
 .turbo
