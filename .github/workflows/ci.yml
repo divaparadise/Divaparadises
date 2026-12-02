@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# ยกเลิก run เก่าเมื่อมี commit ใหม่ใน branch/PR เดียวกัน
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/divaparadises-web
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  # ค่า placeholder สำหรับ CI — ห้ามใช้ secret จริงใน workflow นี้
+  DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci?schema=public"
+  AUTH_SECRET: "ci-only-secret"
+  SUPABASE_URL: "https://ci.supabase.co"
+  SUPABASE_PUBLISHABLE_KEY: "ci-publishable-key"
+  SUPABASE_SECRET_KEY: "ci-secret-key"
+
+jobs:
+  verify:
+    name: Lint / Build / Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/divaparadises-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prisma generate
+        run: npx prisma generate
+
+      - name: ESLint
+        run: npm run lint
+
+      # build ต้อง chạy ก่อน tsc เพราะ Next 16 generate ไฟล์ type ใน .next/types
+      # (LayoutProps / PageProps) ที่ tsconfig อ้างถึง
+      - name: Production build
+        run: npm run build
+
+      - name: TypeScript (strict)
+        run: npx tsc --noEmit
+
+  prisma:
+    name: Prisma validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/divaparadises-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate schema
+        run: npm run db:validate

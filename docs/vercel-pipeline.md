@@ -59,3 +59,19 @@ This document captures the deployment expectations for Divaparadises.com on Verc
 4. Add monitoring/alert destinations within Vercel and record deployment metadata for traceability.
 
 Keep this file updated when the deployment workflow changes (new env vars, verification steps, or Vercel features).
+
+---
+
+## 8. GitHub Actions workflows
+
+Two workflows live in `.github/workflows/`:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | push / PR to `main` | `npm ci` → `prisma generate` → `npm run lint` → `npm run build` → `npx tsc --noEmit` (job `verify`), plus `npm run db:validate` (job `prisma`). Uses placeholder env values only — never real secrets. |
+| `vercel-deploy.yml` | manual (`workflow_dispatch`) | Pulls the Vercel environment, builds with `vercel build`, then deploys with `vercel deploy --prebuilt`. Requires secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. |
+
+Notes:
+- `npm run build` must run before `npx tsc --noEmit` because Next 16 writes `LayoutProps` / `PageProps` into `.next/types`, which `tsconfig.json` includes.
+- `concurrency` cancels superseded CI runs and serialises Vercel deploys per ref.
+- Add branch protection on `main` requiring the `verify` + `prisma` checks so Vercel previews are always green before merge.
