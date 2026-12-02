@@ -70,6 +70,7 @@ Two workflows live in `.github/workflows/`:
 |---|---|---|
 | `ci.yml` | push / PR to `main` | `npm ci` → `prisma generate` → `npm run lint` → `npm run build` → `npx tsc --noEmit` (job `verify`), plus `npm run db:validate` (job `prisma`). Uses placeholder env values only — never real secrets. |
 | `vercel-deploy.yml` | manual (`workflow_dispatch`) | Pulls the Vercel environment, builds with `vercel build`, then deploys with `vercel deploy --prebuilt`. Secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` are already configured in the repo. |
+| `deploy-after-ci.yml` | `workflow_run` on `CI` completed (branch `main`) | Auto-deploys to production **only when CI concluded `success`**, checking out the exact SHA that passed. Acts as a soft gate when branch protection is unavailable. |
 
 ### Vercel project (linked)
 

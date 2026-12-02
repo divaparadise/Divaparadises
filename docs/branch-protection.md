@@ -70,7 +70,7 @@ gh api repos/divaparadise/Divaparadises/branches/main/protection
 ถ้าไม่ต้องการอัปเกรดแผน สามารถบังคับให้ **Vercel deploy รอ CI ผ่านก่อน** ได้โดยไม่ต้องใช้ branch protection:
 
 1. ใน Vercel: **Settings → Git** → ปิด “Automatically deploy from git” (หรือตั้ง build command ให้ skip)
-2. เพิ่ม workflow นี้ใน `.github/workflows/deploy-after-ci.yml`:
+2. ใช้ workflow `.github/workflows/deploy-after-ci.yml` ที่มีอยู่แล้วใน repo (ดูตัวอย่างด้านล่าง)
 
 ```yaml
 name: Deploy after CI
