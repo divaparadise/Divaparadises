@@ -27,6 +27,16 @@
             "constant": {
               "value": "ci-secret-key"
             }
+          },
+          "NEXT_PUBLIC_SUPABASE_URL": {
+            "constant": {
+              "value": "https://ci.supabase.co"
+            }
+          },
+          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": {
+            "constant": {
+              "value": "ci-publishable-key"
+            }
           }
         }
       }

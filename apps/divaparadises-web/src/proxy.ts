@@ -2,15 +2,27 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { buildClearedCookie } from "@/lib/auth/cookie";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { updateSession } from "@/lib/middleware";
 
 /**
- * Proxy (Next.js 16 — เดิมชื่อ middleware) : protect `/dashboard/*`
- * - ตรวจ signature ของ session cookie ก่อนเข้า route (เร็ว, ไม่แตะ DB)
- * - หน้า dashboard จะตรวจซ้ำ + query DB อีกชั้น (defense in depth)
+ * Proxy (Next.js 16 — เดิมชื่อ middleware)
+ *
+ * 1) เส้นทาง Supabase password auth (`/auth/*`, `/protected`) → ฝากให้
+ *    `updateSession` (จาก `@/lib/middleware`) รีเฟรช session และกัน `/protected`
+ * 2) เส้นทางเดิมของแอป (`/dashboard/*`, `/profile/*`) → ตรวจ session cookie แบบเดิม
+ *    (HMAC-SHA256 + Prisma) **ไม่เปลี่ยนแปลง** เพื่อไม่ให้ระบบ auth เดิมเสียหาย
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // --- Supabase auth (เพิ่มใหม่ แยกจาก auth เดิม) ---
+  if (pathname === "/protected" || pathname.startsWith("/auth/")) {
+    return updateSession(request);
+  }
+
+  // --- ระบบ auth เดิมของโปรเจกต์ (คงไว้ตามเดิม) ---
   // /dashboard/profile คือหน้าโปรไฟล์จริงที่ /profile
-  if (request.nextUrl.pathname === "/dashboard/profile") {
+  if (pathname === "/dashboard/profile") {
     return NextResponse.redirect(new URL("/profile", request.url));
   }
 
@@ -27,7 +39,7 @@ export function proxy(request: NextRequest) {
   }
 
   const loginUrl = new URL("/login", request.url);
-  loginUrl.searchParams.set("from", request.nextUrl.pathname);
+  loginUrl.searchParams.set("from", pathname);
 
   const response = NextResponse.redirect(loginUrl);
 
@@ -38,5 +50,11 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/profile/:path*",
+    // Supabase password auth
+    "/auth/:path*",
+    "/protected",
+  ],
 };

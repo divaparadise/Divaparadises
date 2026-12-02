@@ -113,6 +113,9 @@ npm run dev      # http://localhost:3000
 ```powershell
 Set-Location E:\Divaparadises\apps\divaparadises-web
 
+# 0) รวมทุกขั้นด้วยคำสั่งเดียว (แนะนำ)
+npm run verify
+
 # 1) lint ผ่าน
 npm run lint
 
@@ -293,6 +296,282 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 ---
 
 ## 9) Version history (Changelog)
+
+### 2026-12-02 — Register Phase 3 (AUTH 3.0) · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่**
+
+- `src/app/register/success/page.tsx` — หน้า success (server component, อ่าน `?email=`)
+- `src/components/auth/success-content.tsx` — เนื้อหา success + ปุ่ม Resend Verification Email
+- `src/components/auth/avatar-preview.tsx` — `getAvatarInitials()` + `AvatarPreview`
+- `src/hooks/useUsernameCheck.ts` — real-time username check (debounce 500ms)
+
+**ไฟล์ที่แก้**
+
+- `src/components/auth/register-form.tsx` — avatar preview, username availability, metadata เพิ่ม `country_name` / `avatar_initials`, success → `/register/success`, เพิ่ม "Already have an account? Sign In"
+- `src/components/auth/country-select.tsx` — เพิ่มช่องค้นหาประเทศ + export `COUNTRIES` / `getCountryLabel()`
+
+**ฐานข้อมูล Supabase**
+
+| รายการ | รายละเอียด |
+|---|---|
+| ตาราง | `public.profiles` (`id`, `username`, `account_name`, `avatar_initials`, `phone_number`, `gender`, `country`, `country_name`, `created_at`) |
+| Trigger | `on_auth_user_created` → `handle_new_user()` สร้าง profile อัตโนมัติเมื่อมี auth user ใหม่ (อ่านจาก `raw_user_meta_data`) |
+| RPC | `check_username_available(p_username text)` → boolean (grant ให้ `anon`) — **ไม่เปิดให้ anon อ่านตาราง profiles** |
+| RLS | อ่านได้สาธารณะ · แก้ได้เฉพาะแถวของตัวเอง |
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc) → exit 0
+
+RPC check_username_available('creator123') → 200 true
+GET /register        → 200  avatar=True  signIn=True  usernameField=True
+GET /register/success?email=sonya@example.com → 200
+  heading=True  email=True  resend=True  goLogin=True
+```
+
+> เหลือ config ใน Supabase Dashboard: Email Templates (sign-up / recovery), Site URL, Redirect URL `<origin>/auth/callback`
+
+### 2026-12-02 — Country Selector พร้อมธงประเทศ (SVG) · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่**
+
+- `src/components/auth/country-select.tsx` — dropdown แบบ listbox พร้อม **ธง SVG** 15 ประเทศ + Other (ใช้ `Globe` icon)
+  - ควบคุมด้วยคีย์บอร์ด: Tab / Enter / Space / Arrow / Home / End / Escape
+  - ปิดเมื่อคลิกด้านนอก หรือ Tab ออกจากคอมพอเนนต์
+  - เลือกแล้วมีติ๊กถูกกำกับ (`Check`) และโฟกัสกลับไปที่ปุ่ม
+
+**ไฟล์ที่แก้**
+
+- `src/components/auth/register-form.tsx` — แทน `<select>` เดิมด้วย `CountrySelect` (ลบ `COUNTRY_OPTIONS`, เพิ่ม `setCountry`)
+- `apps/divaparadises-web/package.json` — เพิ่ม `country-flag-icons@1.6.20` (pin exact)
+- `apps/divaparadises-web/package-lock.json` — regenerate เพื่อให้ตรงกับ `package.json` (เดิมขาด dependency ตั้งแต่ติดตั้ง shadcn → `npm ci` ใน CI จะล้มเหลว)
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc) → exit 0
+
+GET /register → 200
+  id="reg-country"                    True
+  aria-haspopup="listbox"             True
+  aria-expanded="false"               True
+  aria-controls="reg-country-listbox" True
+  ธง SVG อยู่ในปุ่ม                   True
+  ข้อความ "Thailand"                  True
+
+HOME / → #register hasCountry=True
+app lockfile in sync → missing=[]  mismatch=[]
+```
+
+> เหตุที่ใช้ SVG ไม่ใช่ emoji: Windows ไม่รองรับธงประเทศแบบ emoji (จะแสดงเป็นรหัส 2 ตัว) — SVG แสดงผลเหมือนกันทุกแพลตฟอร์ม
+
+### 2026-12-02 — Register Page ใหม่ (Supabase Auth, Register only) · ✅ ทดสอบผ่าน
+
+**ไฟล์ใหม่ / เขียนใหม่**
+
+- `src/app/register/page.tsx` — หน้า Register เต็มรูปแบบ (ไม่มี Login form) · Desktop max-width 600px · Mobile full width
+- `src/components/auth/register-form.tsx` — เขียนใหม่ทั้งหมด: 8 ฟิลด์ + 2 checkbox + validation + password toggle + success/error state
+- `src/components/auth/oauth-buttons.tsx` — เขียนใหม่: OAuth ผ่าน Supabase (Google / Facebook / X) + loading state ต่อ provider
+
+**ไฟล์ที่แก้**
+
+- `src/components/sections/auth-section.tsx` — `#register` ใช้ `RegisterForm` ตัวใหม่ (แทน `SupabaseSignUpForm`)
+
+**Supabase integration**
+
+- `supabase.auth.signUp({ email, password, options: { emailRedirectTo: <origin>/auth/callback, data: { account_name, username, phone_number, gender, country } } })`
+- OAuth: `supabase.auth.signInWithOAuth({ provider, options: { redirectTo: <origin>/auth/callback } })`
+- ใช้ `getSupabase()` จาก `@/lib/supabase` (browser client เดิม)
+
+**Validation ที่ implement**
+
+| ฟิลด์ | กฎ |
+|---|---|
+| Account Name | required · 3–100 |
+| Username | required · 3–30 · `/^[a-zA-Z0-9._]+$/` |
+| Email | required · `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` |
+| Phone | optional · `/^\+?[0-9][0-9\s\-().]{5,19}$/` |
+| Password | required · `/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/` |
+| Confirm | required · ต้องตรงกับ Password |
+| Terms + Privacy | required ทั้งสอง |
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc) → exit 0  (/register = Static ○)
+
+GET /register → 200
+  Create your account      True
+  Continue with Google     True
+  Continue with Facebook   True
+  Continue with X          True
+  Create Account           True
+  ไม่มีฟอร์ม Login         True (ไม่พบ "Welcome back")
+  ครบ 8 ฟิลด์ (reg-accountName … reg-confirmPassword)  True ทุกตัว
+
+HOME / → #register=True  hasForm=True
+```
+
+> เหลือเพียง config ใน Supabase Dashboard: Site URL, Redirect URL `<origin>/auth/callback`, Email Templates (sign-up / recovery) และ OAuth provider client id/secret
+
+### 2026-12-02 — สร้างตาราง `notes` ใน Supabase + หน้า `/notes` (Next.js) · ✅ ทดสอบผ่าน
+
+> ตามคู่มือ Supabase "Create a Supabase database table" — ปรับให้ใช้ helper ที่มีอยู่ (`src/lib/supabase/server.ts`) แทน `utils/supabase/server`
+
+**ฐานข้อมูล (project `otexdelnzlfzaqvjnbkt`)**
+
+| รายการ | ค่า |
+|---|---|
+| ตาราง | `public.notes` (`id bigint primary key generated always as identity`, `title text not null`) |
+| ข้อมูล | 3 แถว (Today I created a Supabase project. / I added some data and queried it from Next.js. / It was awesome!) |
+| RLS | เปิดใช้งาน + policy `public can read notes` (for select to anon, using true) |
+| Grant | `select` ให้ `anon`, `authenticated` |
+
+**ไฟล์ใหม่**
+
+- `src/app/notes/page.tsx` — server component ใช้ `getSupabaseServerClient()` ดึงทั้งหมดจาก `notes` แล้ว render เป็น `<pre>` JSON (`export const instant = false` เพราะอ่านข้อมูล runtime ภายใต้ cacheComponents)
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+anon REST  /rest/v1/notes?select=id,title  → 200  (3 แถว)
+npm run verify (db:validate · lint · build · tsc) → exit 0   (หน้า /notes เป็น Dynamic ƒ)
+GET /notes → 200
+  <pre> แสดง notes ทั้ง 3 แถว (id 1–3)
+```
+
+> หมายเหตุ: ใช้ `pg` ผ่านสคริปต์ชั่วคราวเพื่อรัน DDL (ลบไฟล์สคริปต์หลังรันแล้ว) — Supabase REST ไม่รองรับ DDL
+
+### 2026-12-02 — แก้ `/auth/login` ให้รันได้ + `#login`/`#register` ใช้ Supabase ทั้งคู่ · ✅ ทดสอบผ่าน
+
+**ปัญหาที่พบใน `src/app/auth/login/page.tsx` (ไฟล์เดิมเสีย)**
+
+| ปัญหา | รายละเอียด |
+|---|---|
+| ไม่มี default export | มีแค่ `export function LoginForm()` → หน้า Next.js ไม่ถูกต้อง |
+| ไฟล์ถูกตัดกลาง JSX | จบที่บรรทัด 92 (`<h1 className="text-3xl font-bold text-`) → syntax error |
+| import module ที่ไม่มีอยู่ | `import { supabase } from "@/lib/supabase"` — มีแค่ `lib/supabase/server.ts` |
+| ไม่มี redirect หลังล็อกอิน | `signInWithPassword` สำเร็จแต่ไม่พาไปหน้าไหน |
+| OAuth callback หาย | redirect ไป `/auth/callback` ที่ไม่มีอยู่ |
+
+**ไฟล์ใหม่**
+
+- `src/lib/supabase/index.ts` — browser client แบบ lazy singleton (`getSupabase()`) อ่าน `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `src/components/auth/supabase-login-form.tsx` — ฟอร์ม login Supabase (คงดีไซน์เดิม: OAuth 3 ปุ่ม + show/hide password) + redirect ไปหน้า `?next=` / `?from=` หรือ `/dashboard`
+- `src/components/auth/supabase-sign-up-form.tsx` — ฟอร์ม sign-up Supabase (email / password / repeat) → `/auth/sign-up-success`
+- `src/app/auth/callback/route.ts` — แลก OAuth `code` เป็น session (`exchangeCodeForSession`)
+
+**ไฟล์ที่แก้**
+
+- `src/app/auth/login/page.tsx` — เขียนใหม่เป็น page ที่ default-export + ใช้ `SupabaseLoginForm`
+- `src/app/auth/sign-up/page.tsx` — ใช้ `SupabaseSignUpForm`
+- `src/components/sections/auth-section.tsx` — `#login` / `#register` ใช้ Supabase ทั้งคู่ (เป็น server component ไม่ต้องมี hooks)
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc)  → exit 0
+
+HOME          → 200   #login=True  #register=True  WelcomeBack=True  CreateAccount=True
+/auth/login   → 200
+/auth/sign-up → 200
+/auth/callback → 307 → /auth/error?error=OAuth%20callback%20failed
+/login        → 307 → /#login
+/register     → 307 → /#register
+Supabase /auth/v1/token (บัญชีผิด) → 400 invalid_credentials  (ยืนยันว่า client + env ใช้งานได้)
+```
+
+> หมายเหตุ: `src/components/login-form.tsx` (shadcn) และ `src/components/auth/login-form.tsx` (HMAC เดิม) ไม่ถูกใช้แล้ว แต่ยังไม่ลบเพื่อให้ย้อนกลับได้
+
+### 2026-12-02 — ย้าย auth UI เดิมลงหน้าแรก (`#login` / `#register`) · ✅ ทดสอบผ่าน
+
+> เดิม navbar/hero ลิงก์ไปที่ `#login` `#register` แต่หน้าแรกไม่มี element เหล่านั้น → กดแล้วไม่มีอะไรเกิดขึ้น
+
+**ไฟล์ใหม่**
+
+- `src/components/sections/auth-section.tsx` — section `#auth` ที่มีแผงย่อย 2 แผง: `#login` (ใช้ `LoginPanel` — OAuth + Continue with Email) และ `#register` (ใช้ `RegisterForm`) ทั้งคู่ใช้ auth เดิม (HMAC cookie + Prisma)
+- `src/app/login/route.ts` — เปลี่ยน `/login` เป็น route handler คืน **HTTP 307** ไปยัง `/#login` พร้อมส่ง `registered` / `from` / `email` ต่อ
+
+**ไฟล์ที่แก้**
+
+- `src/app/page.tsx` — เพิ่ม `<AuthSection />` หลัง `<Statistics />`
+- `src/app/register/page.tsx` — เปลี่ยนเป็น 307 ไปยัง `/#register` (ลบ `AuthShell`/`RegisterForm` ออกจากหน้านี้)
+- `src/lib/site-content.ts` — `authLinks` → `/#login` `/#register` · hero `Join Now` → `/#register`
+- `src/components/auth/login-panel.tsx` — ลิงก์ "สมัครสมาชิก" → `/#register`
+- `src/components/auth/register-form.tsx` — ลิงก์ "เข้าสู่ระบบ" → `/#login`
+- ลบ `src/app/login/page.tsx` (ถูกแทนด้วย `route.ts`)
+
+**หมายเหตุการติดตั้ง**
+
+- อ่าน query (`from` / `registered` / `email`) ฝั่ง client ด้วย `useSyncExternalStore` (SSR-safe) เพื่อไม่ให้หน้าแรกกลายเป็น dynamic page
+- `AuthSection` เป็น client component แต่ `page.tsx` ยัง prerender เป็น static (`○ /`) ตามเดิม
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc)  → exit 0
+
+HOME            → 200   #login=True  #register=True
+/login          → 307 → http://localhost:3146/#login
+/login?registered=1&email=demo@divaparadises.local
+                → 307 → /?registered=1&email=demo@divaparadises.local#login
+/register       → 307 → /#register
+/dashboard      → 307 → /login?from=%2Fdashboard
+/profile        → 307 → /login?from=%2Fprofile
+POST /api/auth/login (demo@divaparadises.local) → 200 + Set-Cookie
+```
+
+### 2026-12-02 — เพิ่ม Supabase Password-based Authentication (ควบคู่กับ auth เดิม) · ✅ ทดสอบผ่าน
+
+> คู่มือ: https://supabase.com/library/docs/nextjs/password-based-auth.md · ติดตั้งผ่าน shadcn CLI ตามที่ guide แนะนำ
+
+**การติดตั้ง**
+
+| ขั้น | คำสั่ง | ผล |
+|---|---|---|
+| 1 | `npx shadcn@latest init -y -b base -p nova --no-monorepo --css-variables` | `components.json` + `src/lib/utils.ts` + deps (`@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`) |
+| 2 | `npx shadcn@latest add @supabase/password-based-auth-nextjs -y` | 22 ไฟล์ + deps `@supabase/ssr`, `@supabase/supabase-js` |
+
+**ไฟล์ใหม่**
+
+- หน้า: `src/app/auth/{login,sign-up,sign-up-success,forgot-password,update-password,error}/page.tsx` · `src/app/auth/confirm/route.ts` · `src/app/protected/page.tsx`
+- คอมโพเนนต์: `src/components/{login-form,sign-up-form,forgot-password-form,update-password-form,logout-button}.tsx` · `src/components/ui/{button,card,input,label}.tsx`
+- ไลบรารี: `src/lib/{client,server,middleware,safe-next-path,utils}.ts`
+
+**การปรับให้เข้ากับโปรเจกต์**
+
+- แก้ import `@/lib/supabase/server` → `@/lib/server` ใน `app/auth/confirm/route.ts` และ `app/protected/page.tsx` (CLI สร้าง `src/lib/server.ts` แต่หน้า import ชี้ไปที่ `lib/supabase/server`)
+- ลบ `src/middleware.ts` (Next 16 ใช้ `proxy.ts`) แล้วรวม `updateSession` ไว้ใน `src/proxy.ts` **เฉพาะ** `/auth/*` และ `/protected` — ระบบ auth เดิม (`/dashboard/*`, `/profile/*`) ไม่ถูกแตะ
+- เปลี่ยน redirect จาก `/protected` → `/dashboard` ใน `login-form.tsx` และ `update-password-form.tsx`
+- เพิ่ม `export const instant = false` ใน `app/auth/error/page.tsx` และ `app/protected/page.tsx` (Next 16 `cacheComponents` บล็อก prerender เมื่ออ่าน `searchParams`/`cookies`)
+- env: เติม `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ใน `apps/divaparadises-web/.env` และเพิ่มชื่อ env ลง `turbo.json`, `.github/workflows/ci.yml`, `apps/divaparadises-web/vercel.json`
+- **คง `src/lib/supabase/server.ts` เดิม** (`@supabase/server` — `getSupabaseAdmin` / `getSupabaseServerClient`) ไว้ตามเดิม ไม่ให้ CLI ทับ
+
+**ผลทดสอบ (รันจริง)**
+
+```text
+npm run verify (db:validate · lint · build · tsc)  → exit 0  (30 routes)
+runtime prod :3141
+  /                         → 200
+  /auth/login               → 200
+  /auth/sign-up             → 200
+  /auth/forgot-password     → 200
+  /auth/update-password     → 200
+  /auth/sign-up-success     → 200
+  /auth/error               → 200
+  /protected                → 307 → /auth/login
+  /dashboard                → 307 → /login?from=%2Fdashboard   (auth เดิมยังอยู่)
+  /login                    → 200                          (หน้า login เดิมไม่กระทบ)
+npm run supabase:check      → OK
+Supabase Auth /auth/v1/health → 200 (GoTrue v2.199.0)
+```
+
+**สิ่งที่ผู้ใช้ต้องตั้งต่อใน Supabase Dashboard**
+
+1. URL Configuration → Site URL และ Redirect URL `http://localhost:3000/auth/forgot-password`
+2. Email Templates → เทมเพลต sign-up (`type=email`) และ reset password (`type=recovery`) ตามตัวอย่างใน guide
 
 ### 2026-12-02 — ตั้งค่า Supabase MCP (`.vscode/mcp.json`) · ✅ ตั้งค่าเสร็จ
 

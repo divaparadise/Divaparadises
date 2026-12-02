@@ -23,6 +23,13 @@ env:
   SUPABASE_URL: "https://ci.supabase.co"
   SUPABASE_PUBLISHABLE_KEY: "ci-publishable-key"
   SUPABASE_SECRET_KEY: "ci-secret-key"
+  NEXT_PUBLIC_SUPABASE_URL: "https://ci.supabase.co"
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "ci-publishable-key"
+
+# หมายเหตุเรื่อง lockfile:
+#   lockfile เดียวของโปรเจกต์ = apps/divaparadises-web/package-lock.json
+#   (root package-lock.json ถูก .gitignore ไว้แล้ว เพื่อกัน drift)
+#   ยังไม่มี test runner ในโปรเจกต์ → ยังไม่เพิ่ม step test (ดู docs/dev-workflow.md หัวข้อ 8)
 
 jobs:
   verify:

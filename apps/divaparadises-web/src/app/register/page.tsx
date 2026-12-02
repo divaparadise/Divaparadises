@@ -1,31 +1,41 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
   title: "Register — DIVAPARADISES",
-  description: "สมัครสมาชิก Divaparadises Creative Universe Platform",
+  description:
+    "Create your Divaparadises account — read, listen and create across the universe.",
 };
 
+/**
+ * Register page (Register only — ไม่มีฟอร์ม Login)
+ * Desktop: max-width 600px · Mobile: full width · ไม่มี horizontal scroll
+ */
 export default function RegisterPage() {
   return (
-    <AuthShell
-      heading={
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.4em] text-brand-soft">
-            Create account
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-paper sm:text-3xl">
-            เปิดจักรวาลของคุณ
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            สมัครสมาชิกเพื่อเริ่มอ่าน/ฟัง ได้กระเป๋าเงินเริ่มต้น 0 USD และพื้นที่สร้างสรรค์ของคุณ
-          </p>
-        </div>
-      }
-    >
+    <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 bg-[#09090B] px-4 py-10 sm:px-6">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
+      >
+        <span className="grid size-10 place-items-center rounded-xl border border-[#7C3AED]/40 bg-gradient-to-br from-[#7C3AED]/40 via-[#8B5CF6]/25 to-transparent font-mono text-sm font-semibold text-[#F5C97A]">
+          D
+        </span>
+        <span className="flex flex-col leading-none">
+          <span className="text-xs font-semibold uppercase tracking-[0.34em] text-white sm:text-sm">
+            Divaparadises
+          </span>
+          <span className="mt-1.5 text-[9px] uppercase tracking-[0.28em] text-[#A1A1AA]">
+            Creative Universe Platform
+          </span>
+        </span>
+      </Link>
+
       <RegisterForm />
-    </AuthShell>
+
+      <p className="text-[11px] text-[#A1A1AA]/60">© 2026 Divaparadises.com</p>
+    </main>
   );
 }

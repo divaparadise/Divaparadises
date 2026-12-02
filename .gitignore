@@ -37,3 +37,7 @@ database/*
 
 # vercel (ลิงก์โปรเจกต์ในเครื่อง — ไม่ commit)
 .vercel/
+
+# lockfile ที่ root — ไม่ commit
+# lockfile เดียวของโปรเจกต์อยู่ที่ apps/divaparadises-web/package-lock.json (CI + Vercel ใช้ตัวนี้)
+/package-lock.json

@@ -47,7 +47,7 @@ export function LoginPanel({ redirectTo = "/dashboard", defaultEmail = "", notic
 
       <p className="text-center text-[11px] text-muted/70">
         ยังไม่มีบัญชี?{" "}
-        <Link href="/register" className="text-brand-soft underline-offset-4 hover:underline">
+        <Link href="/#register" className="text-brand-soft underline-offset-4 hover:underline">
           สมัครสมาชิก
         </Link>
       </p>
