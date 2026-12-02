@@ -8,6 +8,9 @@ node_modules/
 out/
 build/
 
+# turbo (Turborepo local cache/logs)
+.turbo/
+
 # env
 .env
 .env.*

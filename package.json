@@ -1,0 +1,11 @@
+{
+  "name": "divaparadises",
+  "private": true,
+  "packageManager": "npm@11.6.2",
+  "workspaces": [
+    "apps/*"
+  ],
+  "devDependencies": {
+    "turbo": "2.11.13"
+  }
+}

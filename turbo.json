@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turborepo.dev/schemas/2.11.13/schema.json",
+  "tasks": {
+    "lint": {
+      "tags": ["ci"]
+    },
+    "build": {
+      "tags": ["ci"],
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": [
+        "DATABASE_URL",
+        "AUTH_SECRET",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY"
+      ]
+    }
+  }
+}
