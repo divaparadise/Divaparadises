@@ -1,47 +1,4 @@
 {
   "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "ci": {
-    "tasks": {
-      "divaparadises-web#build": {
-        "env": {
-          "DATABASE_URL": {
-            "constant": {
-              "value": "postgresql://ci:ci@localhost:5432/ci?schema=public"
-            }
-          },
-          "AUTH_SECRET": {
-            "constant": {
-              "value": "ci-only-secret"
-            }
-          },
-          "SUPABASE_URL": {
-            "constant": {
-              "value": "https://ci.supabase.co"
-            }
-          },
-          "SUPABASE_PUBLISHABLE_KEY": {
-            "constant": {
-              "value": "ci-publishable-key"
-            }
-          },
-          "SUPABASE_SECRET_KEY": {
-            "constant": {
-              "value": "ci-secret-key"
-            }
-          },
-          "NEXT_PUBLIC_SUPABASE_URL": {
-            "constant": {
-              "value": "https://ci.supabase.co"
-            }
-          },
-          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": {
-            "constant": {
-              "value": "ci-publishable-key"
-            }
-          }
-        }
-      }
-    }
-  }
+  "buildCommand": "npm run build"
 }
