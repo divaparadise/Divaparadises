@@ -21,13 +21,14 @@ async function main() {
   const before = await prisma.rateLimit.count();
   const result = await prisma.rateLimit.deleteMany({});
 
-
-
+  // ตรวจว่าตารางว่างหลังลบ (ต้องได้ 0 แถว)
   const rows = await prisma.rateLimit.findMany({
     select: { identifier: true, action: true, attempts: true },
   });
 
-
+  console.log(
+    `[db:reset-rate-limits] deleted ${result.count} row(s) — before: ${before}, remaining: ${rows.length}`,
+  );
 }
 
 main()

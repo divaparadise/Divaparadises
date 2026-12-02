@@ -1,4 +1,5 @@
 // scripts/postinstall.js
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -7,7 +8,7 @@ const path = require('path');
 try {
   execSync('npm install @prisma/client --no-optional', { stdio: 'inherit' });
 
-} catch (error) {
+} catch {
 
 }
 

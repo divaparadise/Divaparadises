@@ -9,9 +9,6 @@ import { createAdminClient } from "@supabase/server/core";
 
 async function main() {
   const url = process.env.SUPABASE_URL;
-  const hasPublishable = Boolean(
-    process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEYS,
-  );
   const hasSecret = Boolean(
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SECRET_KEYS,
   );
@@ -38,9 +35,10 @@ async function main() {
 
 
 
-  for (const bucket of data) {
-
-  }
+  const bucketNames = data.map((bucket) => bucket.name);
+  console.log(
+    `[supabase:check] buckets (${bucketNames.length}): ${bucketNames.join(", ")}`,
+  );
 
   // ตรวจว่า Auth endpoint ตอบ (health)
   const health = await fetch(`${url.replace(/\/$/, "")}/auth/v1/health`, {

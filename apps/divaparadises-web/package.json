@@ -15,7 +15,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:reset-rate-limits": "tsx scripts/reset-rate-limits.ts",
-    "supabase:check": "tsx scripts/check-supabase.ts"
+    "supabase:check": "tsx scripts/check-supabase.ts",
+    "postinstall": "node scripts/postinstall.js"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
@@ -48,8 +49,5 @@
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
     "typescript": "6.0.3"
-  },
-  "scripts": {
-    "postinstall": "node scripts/postinstall.js"
-}
+  }
 }

@@ -1,8 +1,16 @@
 "use server";
 
-import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@/lib/auth-schema";
+import { loginSchema, registerSchema } from "@/lib/auth-schema";
 
-export async function loginAction(prevState: any, formData: FormData) {
+export type AuthActionState = {
+  errors?: Record<string, string[] | undefined>;
+  success?: boolean;
+};
+
+export async function loginAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
   const data = Object.fromEntries(formData.entries());
   const result = loginSchema.safeParse(data);
 
@@ -18,7 +26,10 @@ export async function loginAction(prevState: any, formData: FormData) {
   return { success: true };
 }
 
-export async function registerAction(prevState: any, formData: FormData) {
+export async function registerAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
   const data = Object.fromEntries(formData.entries());
   const result = registerSchema.safeParse(data);
 

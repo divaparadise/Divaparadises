@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
 
@@ -9,17 +8,7 @@ export const metadata: Metadata = {
   description: "สมัครสมาชิก Divaparadises Creative Universe Platform",
 };
 
-import { useEffect } from 'react';
-
 export default function RegisterPage() {
-  const [registered, setRegistered] = useState(false);
-
-  useEffect(() => {
-    if (registered) {
-      redirect("/");
-    }
-  }, [registered]);
-
   return (
     <AuthShell
       heading={
@@ -36,7 +25,7 @@ export default function RegisterPage() {
         </div>
       }
     >
-      <RegisterForm onRegistered={() => setRegistered(true)} />
+      <RegisterForm />
     </AuthShell>
   );
 }
