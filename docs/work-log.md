@@ -366,6 +366,49 @@
   | `/auth/register/success` (ไม่มีอีเมล) | **200** · มีช่องกรอก `id="resend-email"` |
 - **หมายเหตุ:** deploy ใช้เวลาประมาณ 1 รอบ polling (~20–40 วินาที) แล้วหน้าใหม่ขึ้นจริง
 
+### 2026-12-03 — Supabase Users "Display Name" ว่าง: เพิ่ม `display_name` ใน metadata + backfill ผู้ใช้เดิม (A + C)
+
+- **ประเภท:** แก้ (signup metadata) + แก้ข้อมูล auth.users (backfill)
+- **สถานะ:** 🧪 ทำเสร็จ + ทดสอบแล้ว · **โค้ดยังไม่ commit** (backfill ฝั่ง DB มีผลทันทีแล้ว)
+- **ผลตรวจก่อนแก้ (อ่านอย่างเดียว)**
+  - `auth.users.raw_user_meta_data` ของผู้ใช้จริงมีคีย์: `account_name, avatar_initials, country, country_name, email, email_verified, gender, phone_number, phone_verified, sub, username`
+  - **`display_name` = null · `full_name` = null** ทั้ง 2 ผู้ใช้ → ตรงกับอาการช่อง Display Name ว่างใน Dashboard
+  - `register-form.tsx` (บรรทัด 159–167) ส่งเฉพาะ `account_name` ไม่มี `display_name`
+  - Trigger `handle_new_user` อ่าน `account_name` → สร้าง `public.profiles` ได้ถูกต้อง (ไม่ใช่ต้นเหตุ)
+- **A) แก้โค้ด** — `src/components/auth/register-form.tsx` เพิ่มใน `options.data`:
+  - `display_name: values.accountName.trim()`
+  - `full_name: values.accountName.trim()`
+  - คง `account_name` เดิมไว้ (trigger + โค้ดเดิมใช้)
+- **C) Backfill ผู้ใช้เดิม (รันบน Supabase จริง ใน transaction)**
+  - เติมเฉพาะเมื่อ `display_name` ว่าง: ใช้ `account_name` → fallback อีเมล (ก่อน `@`)
+  - เติม `full_name` เฉพาะเมื่อว่างเช่นกัน
+  - **ผล: อัปเดต 2 แถว** (`pha***` → "Phase Three" · `div***` → "divaparadises@gmail.com") · ไม่แตะ `public.profiles`
+- **ผลทดสอบ (รันจริง)**
+  - จำลอง signup ด้วย payload เดียวกับฟอร์ม → `user_metadata` มี `display_name`, `full_name`, `account_name`, `username` ครบ · trigger สร้าง profile (username/account_name/avatar_initials) ✅ · cleanup delete user **200** / profile **204**
+  - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc)
+- **ค้าง:** ต้อง commit + push เพื่อให้ผู้สมัครใหม่บน production ได้ metadata ใหม่ (ผู้ใช้เดิมเห็น Display Name ใน Dashboard แล้วตั้งแต่ตอน backfill)
+
+#### ผลทดสอบตามข้อ 5 (รันจริง — ยังไม่ commit)
+
+- **metadata mapping (ผู้ใช้ใหม่):** สร้างผู้ใช้ด้วย payload เดียวกับ `register-form` → `auth.users.raw_user_meta_data` มีคีย์
+  `account_name, avatar_initials, country, country_name, **display_name**, email_verified, **full_name**, gender, phone_number, username`
+  → `display_name = "Final Tester"` · `full_name = "Final Tester"` ✅
+- **ผู้ใช้เดิมหลัง backfill:** `div***` → display_name/full_name = `divaparadises@gmail.com` · `pha***` → `Phase Three` ✅
+- **client bundle:** พบสตริง `display_name` ใน `.next/static` (1 hit) → ยืนยันว่าโค้ดที่ build จะส่งค่านี้ออกไปจริง
+- **ทดสอบ signup ผ่าน `/auth/v1/signup` (anon):** **429** · `x-sb-error-code: over_email_send_rate_limit` — Supabase จำกัดจำนวนอีเมลยืนยัน/ชั่วโมง เพราะสร้างผู้ใช้ทดสอบหลายรอบ (ไม่ใช่บั๊กของแอป) → ต้องรอ quota รีเซ็ต (~1 ชม.) หรือตั้ง **Custom SMTP** เพื่อทดสอบสมัครจริงผ่านอีเมล
+- **ยืนยันว่าไม่แก้ trigger:** `handle_new_user` ยังเป็นเวอร์ชันเดิม (อ่าน `account_name` เท่านั้น) · ไม่มีการเขียน `auth.users` จาก trigger · การแก้ `auth.users` ครั้งเดียวคือ backfill (C) ที่รันด้วยมือใน transaction
+- **ผลทดสอบอื่น:** `npm run verify` → **`VERIFY_EXIT=0`** · cleanup ผู้ใช้ทดสอบครบ (delete user 200 / profile 204)
+
+#### ลองสมัครจริงซ้ำหลังรอ quota (ยังไม่สำเร็จ)
+
+- ลอง `POST /auth/v1/signup` ซ้ำ **5 ครั้ง** (ห่างกัน 40 วินาที) → **429 ทุกครั้ง** · `x-sb-error-code: over_email_send_rate_limit` · message `email rate limit exceeded`
+- **สรุป:** Supabase (built-in mailer) ยังไม่รีเซ็ตโควตาส่งอีเมล — ไม่ใช่บั๊กของแอป และไม่เกี่ยวกับ metadata
+- **ทางเลือกที่แนะนำ**
+  1. **ตั้ง Custom SMTP** (Supabase → Authentication → SMTP) → ลบข้อจำกัดอีเมลของ built-in mailer และทำให้ผู้ใช้จริงได้รับอีเมล
+  2. รอ window รีเซ็ต (ปกติระดับชั่วโมง) แล้วให้ Cline ลองซ้ำอีกครั้ง
+  3. ทดสอบในเบราว์เซอร์เองหลังตั้ง SMTP → แล้วตรวจ Display Name ใน Authentication → Users
+- **หมายเหตุ:** การพิสูจน์ metadata mapping ยังทำได้ครบด้วย admin path (payload เดียวกับฟอร์ม) → `display_name` / `full_name` ถูกเขียนลง `auth.users.raw_user_meta_data` จริง
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)

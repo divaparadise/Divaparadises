@@ -157,6 +157,10 @@ export function RegisterForm() {
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: {
+            // display_name / full_name → ให้ Supabase Studio (Authentication > Users) แสดงชื่อได้
+            display_name: values.accountName.trim(),
+            full_name: values.accountName.trim(),
+            // account_name → คงไว้เพื่อความเข้ากันได้กับ trigger handle_new_user และโค้ดเดิม
             account_name: values.accountName.trim(),
             username: values.username.trim(),
             phone_number: values.phone.trim() || null,
