@@ -1,4 +1,3 @@
-import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { CinematicBanner } from "@/components/sections/cinematic-banner";
 import { FeaturedMusic } from "@/components/sections/featured-music";
@@ -11,7 +10,7 @@ import { Statistics } from "@/components/sections/statistics";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex flex-1 flex-col">
       <Navbar />
 
       <main className="flex-1">
@@ -24,8 +23,6 @@ export default function HomePage() {
         <GiftShowcase />
         <Statistics />
       </main>
-
-      <Footer />
     </div>
   );
 }

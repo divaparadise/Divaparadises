@@ -15,5 +15,11 @@ export default async function Notes() {
 
   const { data: notes } = await supabase.from("notes").select();
 
-  return <pre>{JSON.stringify(notes, null, 2)}</pre>;
+  return (
+    <div className="flex flex-1 flex-col">
+      <main className="flex-1 px-5 py-8">
+        <pre>{JSON.stringify(notes, null, 2)}</pre>
+      </main>
+    </div>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -16,15 +16,51 @@ const PROVIDERS: ReadonlyArray<{
   { id: "twitter", label: "X", connecting: "Connecting to X..." },
 ];
 
+type ExternalProviders = Partial<Record<OAuthProvider, boolean>>;
+
+/** ค่าเริ่มต้นก่อนอ่าน settings: เปิดเฉพาะ Google (ปลอดภัยที่สุด) */
+const DEFAULT_ENABLED: ExternalProviders = { google: true };
+
 /**
  * OAuth buttons (Supabase Auth)
  * ---------------------------------------------------------------------------
  * - Google / Facebook / X (Twitter) ผ่าน `signInWithOAuth`
+ * - อ่าน `/auth/v1/settings` เพื่อรู้ว่า provider ไหน "เปิดใช้งานจริง" ในโปรเจกต์
+ *   → ปิดปุ่มที่ยังไม่ตั้งค่า client id/secret (เดิมกดแล้วได้ error)
  * - แสดง loading state ของปุ่มที่กด และ error แบบ user-friendly
  */
 export function OAuthButtons() {
   const [loading, setLoading] = useState<OAuthProvider | "">("");
   const [error, setError] = useState("");
+  const [enabled, setEnabled] = useState<ExternalProviders>(DEFAULT_ENABLED);
+
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+    if (!url || !key) return;
+
+    let cancelled = false;
+
+    fetch(`${url.replace(/\/+$/, "")}/auth/v1/settings`, { headers: { apikey: key } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((settings: { external?: ExternalProviders } | null) => {
+        if (cancelled || !settings?.external) return;
+
+        setEnabled({
+          google: Boolean(settings.external.google),
+          facebook: Boolean(settings.external.facebook),
+          twitter: Boolean(settings.external.twitter),
+        });
+      })
+      .catch(() => {
+        // อ่าน settings ไม่ได้ → ใช้ค่าเริ่มต้น (Google เท่านั้น)
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleOAuth(provider: OAuthProvider) {
     try {
@@ -56,11 +92,15 @@ export function OAuthButtons() {
           key={id}
           type="button"
           onClick={() => handleOAuth(id)}
-          disabled={loading !== ""}
+          disabled={loading !== "" || !enabled[id]}
           aria-busy={loading === id}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-iri-line bg-iri-void/50 px-4 py-3 text-sm font-medium text-iri-ivory transition hover:border-iri-gold/60 hover:bg-iri-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/70 focus-visible:ring-offset-2 focus-visible:ring-offset-iri-panel disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading === id ? connecting : `Continue with ${label}`}
+          {loading === id
+            ? connecting
+            : enabled[id]
+              ? `Continue with ${label}`
+              : `Continue with ${label} · เร็ว ๆ นี้`}
         </button>
       ))}
 

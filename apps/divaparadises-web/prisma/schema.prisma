@@ -23,14 +23,14 @@ datasource db {
 // Models
 // ---------------------------------------------------------------------------
 
-/// สถานะของสมาชิก (enum ระดับฐานข้อมูล — ไม่สร้างตารางเพิ่ม)
-enum MemberStatus {
+/// สถานะของบัญชี (enum ระดับฐานข้อมูล — ไม่สร้างตารางเพิ่ม)
+enum AccountStatus {
   ACTIVE
   INACTIVE
   SUSPENDED
 }
 
-/// Role — บทบาทของผู้ใช้ในระบบ
+/// Role — บทบาทของ Account ในระบบ
 /// - `name` เป็น natural key (unique) ใช้ upsert ใน seed
 /// - คอลัมน์ใน DB ใช้ snake_case ผ่าน @map
 model Role {
@@ -40,46 +40,46 @@ model Role {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  members Member[]
+  accounts Account[]
 
   @@map("roles")
 }
 
-/// Member — สมาชิกในระบบ (relation → Role)
-/// - `memberCode` และ `email` เป็น unique
+/// Account — บัญชีสำหรับ Authentication Identity (email / password / สถานะ)
+/// - `userCode` และ `email` เป็น unique
 /// - เก็บเฉพาะ password hash (ไม่เก็บรหัสจริง)
-/// - ลบ role ไม่ได้ถ้ายังมี member อ้างอยู่ (onDelete: Restrict)
-model Member {
-  id           String       @id @default(uuid()) @db.Uuid
-  memberCode   String       @unique @map("member_code")
-  email        String       @unique
-  passwordHash String       @map("password_hash")
-  roleId       String       @map("role_id") @db.Uuid
-  status       MemberStatus @default(ACTIVE)
+/// - ลบ role ไม่ได้ถ้ายังมี account อ้างอยู่ (onDelete: Restrict)
+model Account {
+  id           String        @id @default(uuid()) @db.Uuid
+  userCode     String        @unique @map("user_code")
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  roleId       String        @map("role_id") @db.Uuid
+  status       AccountStatus @default(ACTIVE)
   emailVerified   Boolean   @default(false) @map("email_verified")
   emailVerifiedAt DateTime? @map("email_verified_at")
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
 
-  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  role    Role     @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   profile Profile?
-  wallet Wallet?
+  wallet  Wallet?
 
   @@index([roleId])
-  @@map("members")
+  @@map("accounts")
 }
 
-/// Wallet — กระเป๋าเงินของสมาชิก (1:1 กับ Member)
+/// Wallet — กระเป๋าเงินของ account (1:1 กับ Account)
 /// - `balance` ใช้ Decimal(12,2) ไม่ใช้ Float เพื่อความแม่นยำทางการเงิน
 /// - `currency` เป็น ISO-4217 (3 ตัวอักษร) default 'USD'
 /// - `balance` default 0
 model Wallet {
-  id       String  @id @default(uuid()) @db.Uuid
-  memberId String  @unique @map("member_id") @db.Uuid
-  balance  Decimal @default(0) @db.Decimal(12, 2)
-  currency String  @default("USD") @db.VarChar(3)
+  id        String  @id @default(uuid()) @db.Uuid
+  accountId String  @unique @map("account_id") @db.Uuid
+  balance   Decimal @default(0) @db.Decimal(12, 2)
+  currency  String  @default("USD") @db.VarChar(3)
 
-  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   transactions Transaction[]
 
   @@map("wallets")
@@ -110,12 +110,12 @@ model Transaction {
   @@map("transactions")
 }
 
-/// Profile — ข้อมูลโปรไฟล์ของสมาชิก (1:1 กับ Member)
-/// - `memberId` เป็น unique → บังคับ 1 member : 1 profile
-/// - ลบ member → ลบ profile ตาม (onDelete: Cascade)
+/// Profile — ข้อมูลโปรไฟล์สาธารณะของ account (1:1 กับ Account)
+/// - `accountId` เป็น unique → บังคับ 1 account : 1 profile
+/// - ลบ account → ลบ profile ตาม (onDelete: Cascade)
 model Profile {
   id          String   @id @default(uuid()) @db.Uuid
-  memberId    String   @unique @map("member_id") @db.Uuid
+  accountId   String   @unique @map("account_id") @db.Uuid
   displayName String   @map("display_name")
   /// handle เฉพาะตัว (a-z 0-9 _) — ใช้แสดง/อ้างอิงผู้ใช้
   username    String?  @unique
@@ -128,7 +128,7 @@ model Profile {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("profiles")
 }

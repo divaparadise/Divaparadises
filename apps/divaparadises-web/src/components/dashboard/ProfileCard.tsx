@@ -2,23 +2,23 @@ import { isHttpUrl, toSafeBackgroundUrl } from "@/lib/profile/validation";
 
 type ProfileCardProps = {
   displayName: string;
-  memberCode: string;
+  userCode: string;
   email: string;
   role: string;
   status: string;
   emailVerified: boolean;
   joinedAt: string;
-  /** วันที่แก้โปรไฟล์ล่าสุด (จาก Profile.updatedAt) */
+  /** วันที่แก้โปรไฟล์ล่าสุด */
   profileUpdatedAt?: string | null;
   avatarUrl?: string | null;
   country?: string | null;
   bio?: string | null;
 };
 
-/** Profile card — ข้อมูลจาก Member + Profile + Role */
+/** Profile card — ข้อมูลจาก Account + Profile + Role */
 export function ProfileCard({
   displayName,
-  memberCode,
+  userCode,
   email,
   role,
   status,
@@ -32,7 +32,7 @@ export function ProfileCard({
   const hasAvatar = Boolean(avatarUrl && isHttpUrl(avatarUrl));
 
   const rows = [
-    { label: "Member Code", value: memberCode },
+    { label: "User Code", value: userCode },
     { label: "Email", value: email },
     { label: "Role", value: role },
     { label: "Status", value: status },
@@ -72,7 +72,7 @@ export function ProfileCard({
             {displayName}
           </h2>
           <p className="mt-1 text-[11px] uppercase tracking-[0.3em] text-muted">
-            {memberCode}
+            {userCode}
           </p>
         </div>
 

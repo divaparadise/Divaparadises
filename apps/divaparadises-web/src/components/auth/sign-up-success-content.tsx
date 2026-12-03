@@ -84,7 +84,7 @@ export function SignUpSuccessContent({ email }: { email: string }) {
         {status === "sending" ? "กำลังส่ง…" : "ส่งอีเมลยืนยันอีกครั้ง"}
       </button>
 
-      <Link href="/auth/login" className={GHOST}>
+      <Link href={email ? `/auth/login?email=${encodeURIComponent(email)}` : "/auth/login"} className={GHOST}>
         ไปหน้าเข้าสู่ระบบ
       </Link>
     </div>

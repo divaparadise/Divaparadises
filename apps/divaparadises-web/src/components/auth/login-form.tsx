@@ -19,6 +19,38 @@ const GHOST =
 
 type LoginFormProps = { defaultEmail?: string };
 
+type LoginErrorState = { message: string; needsConfirm: boolean };
+
+/** แปลง error จาก Supabase Auth เป็นข้อความภาษาไทยที่ผู้ใช้ไปต่อได้ */
+function mapLoginError(err: unknown): LoginErrorState {
+  const message = err instanceof Error ? err.message : "";
+  const code = (err as { code?: string } | null)?.code ?? "";
+  const lower = message.toLowerCase();
+
+  if (code === "email_not_confirmed" || lower.includes("email not confirmed"))
+    return {
+      message: "อีเมลนี้ยังไม่ได้ยืนยัน — กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ",
+      needsConfirm: true,
+    };
+
+  if (code === "invalid_credentials" || lower.includes("invalid login credentials"))
+    return { message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง", needsConfirm: false };
+
+  if (code === "too_many_requests" || lower.includes("rate limit") || lower.includes("too many"))
+    return { message: "พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่", needsConfirm: false };
+
+  if (lower.includes("signups not allowed"))
+    return { message: "ไม่พบบัญชีนี้ — กรุณาสมัครสมาชิกก่อนใช้ Magic Link", needsConfirm: false };
+
+  if (lower.includes("provider is not enabled") || lower.includes("unsupported provider"))
+    return { message: "ช่องทางนี้ยังไม่เปิดใช้งาน กรุณาใช้อีเมลหรือ Google", needsConfirm: false };
+
+  return {
+    message: message || "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่",
+    needsConfirm: false,
+  };
+}
+
 /** Login form — Email/Password, Magic Link และ OAuth (Supabase) */
 export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
   const router = useRouter();
@@ -30,6 +62,7 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
   const [magicLoading, setMagicLoading] = useState(false);
   const [magicSent, setMagicSent] = useState(false);
   const [error, setError] = useState("");
+  const [needsConfirm, setNeedsConfirm] = useState(false);
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +70,7 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
     try {
       setLoading(true);
       setError("");
+      setNeedsConfirm(false);
 
       const { error: signInError } = await getSupabase().auth.signInWithPassword({
         email: email.trim(),
@@ -51,7 +85,9 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
       router.push(safeNextPath(next, "/dashboard"));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign in.");
+      const mapped = mapLoginError(err);
+      setError(mapped.message);
+      setNeedsConfirm(mapped.needsConfirm);
     } finally {
       setLoading(false);
     }
@@ -66,6 +102,7 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
     try {
       setMagicLoading(true);
       setError("");
+      setNeedsConfirm(false);
       setMagicSent(false);
 
       const { error: otpError } = await getSupabase().auth.signInWithOtp({
@@ -80,7 +117,8 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
 
       setMagicSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "ส่ง Magic Link ไม่สำเร็จ");
+      const mapped = mapLoginError(err);
+      setError(mapped.message);
     } finally {
       setMagicLoading(false);
     }
@@ -98,12 +136,23 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
 
       <form onSubmit={handleLogin} className="flex flex-col gap-4" noValidate>
         {error ? (
-          <p
-            role="alert"
-            className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-          >
-            {error}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+            >
+              {error}
+            </p>
+
+            {needsConfirm && email.trim() ? (
+              <Link
+                href={`/auth/register/success?email=${encodeURIComponent(email.trim())}`}
+                className="self-start text-[11px] text-iri-blush underline underline-offset-4 hover:text-iri-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/70"
+              >
+                ส่งอีเมลยืนยันอีกครั้ง
+              </Link>
+            ) : null}
+          </div>
         ) : null}
 
         {magicSent ? (

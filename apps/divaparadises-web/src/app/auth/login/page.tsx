@@ -22,7 +22,6 @@ export default async function Page({ searchParams }: LoginPageProps) {
     <AuthShell
       title="เข้าสู่ระบบ"
       subtitle="เข้าสู่จักรวาลของนักสร้างสรรค์ — เลือกช่องทางที่คุณสะดวก"
-      footer="© DIVAPARADISES · Creative Universe Platform"
     >
       <LoginForm defaultEmail={email ?? ""} />
     </AuthShell>

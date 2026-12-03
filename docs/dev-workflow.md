@@ -130,14 +130,16 @@ npx tsc --noEmit
 
 ## 7) ขั้นตอนทำงานร่วมกับ AI agent
 
-ตาม `AI_AGENT_RULES.md` และ `CLINE_MASTER.md` ทุกงานต้อง:
+ตาม `AI_AGENT_RULES.md`, `AI_RULES.md`, `PROJECT_CANON.md` และ `CLINE_MASTER.md` ทุกงานต้อง:
 
+0. **Read** — อ่าน `README.md` (อ่านเท่านั้น) · `PROJECT_ENVIRONMENT_RULES.md` · `PROJECT_CANON.md` · `AI_RULES.md` · `docs/work-log.md` และตรวจ `git status` ก่อนเริ่ม
 1. **Analysis** — สถานะปัจจุบัน · ปัญหา · ความเสี่ยง · dependency
 2. **Plan** — ไฟล์ที่จะแก้ · ผลกระทบ · แผนทดสอบ
 3. **Approval** — งานใหญ่ (ย้าย auth, เปลี่ยน schema, เปลี่ยนสถาปัตยกรรมข้อมูล) ต้องรออนุมัติ
 4. **Implement** — แก้ขั้นต่ำ ไม่ refactor เกินจำเป็น ไม่ duplicate ระบบ/โฟลเดอร์/คอมโพเนนต์/model
 5. **Validate** — ข้อ 5 ข้างบน
-6. **Commit / PR** — เฉพาะเมื่อผู้ใช้สั่ง
+6. **Log** — อ่าน [`work-log.md`](work-log.md) ก่อนเริ่มงาน และ **เพิ่มบันทึกใหม่ต่อท้าย (append-only) ทันทีเมื่อจบงาน ไม่ต้องรอคำสั่ง** · ห้ามแก้/ลบรายการเดิม · ยืนยันแล้วให้เพิ่มบันทึกใหม่ว่า "✅ ยืนยันแล้ว"
+7. **Commit / PR** — เฉพาะเมื่อผู้ใช้สั่ง · `README.md` **อ่านอย่างเดียว** จะแก้/เพิ่ม/บันทึกได้เมื่อได้คำสั่ง **"อนุมัติ"** เท่านั้น
 
 ---
 

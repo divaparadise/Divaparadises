@@ -61,7 +61,7 @@ export function DashboardLayout({
   } lg:block`;
 
   return (
-    <div className="relative min-h-dvh bg-ink">
+    <div className="relative flex flex-1 flex-col bg-ink">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10"
@@ -94,7 +94,7 @@ export function DashboardLayout({
                 Divaparadises
               </span>
               <span className="mt-1 text-[9px] uppercase tracking-[0.25em] text-muted">
-                Member Area
+                User Area
               </span>
             </span>
           </Link>
@@ -151,7 +151,7 @@ export function DashboardLayout({
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col md:pl-20 lg:pl-64">
+      <div className="flex flex-1 flex-col md:pl-20 lg:pl-64">
         <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/80 backdrop-blur-xl">
           <div className="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
             <button
@@ -178,7 +178,7 @@ export function DashboardLayout({
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10">{children}</main>
+        <main className="flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-10">{children}</main>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   SettingsIcon,
   WalletIcon,
 } from "@/components/ui/icons";
+import { ACCOUNT_ROLE_LABEL } from "@/lib/site-content";
 import { getCreatorProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
 
@@ -95,7 +96,7 @@ export async function SectionPlaceholder({ section }: SectionPlaceholderProps) {
     <DashboardLayout
       activePath={`/dashboard/${section}`}
       header={
-        <DashboardHeader displayName={displayName} role="MEMBER" />
+        <DashboardHeader displayName={displayName} role={ACCOUNT_ROLE_LABEL} />
       }
     >
       <section
@@ -157,7 +158,7 @@ export async function SectionPlaceholder({ section }: SectionPlaceholderProps) {
 /** fallback ที่ใช้ร่วมกันทุกหน้า placeholder */
 export function SectionFallback() {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-5">
+    <main className="flex flex-1 items-center justify-center px-5">
       <p className="text-sm text-muted">Loading section…</p>
     </main>
   );

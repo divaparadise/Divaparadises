@@ -107,7 +107,7 @@ curl.exe -s http://localhost:3000/api/auth/diagnostics
 ```
 
 คืน JSON: `env` (มี AUTH_SECRET?, exposeVerificationUrl?), `cookie` (secure สำหรับคำขอนี้, protocol),
-`db` (connected, counts, demoMember, rateLimitRows)
+`db` (connected, counts, demoAccount, rateLimitRows)
 
 - เปิดได้เสมอเมื่อ `NODE_ENV !== "production"`
 - บน production ต้องส่ง header `x-diagnostics-token: <AUTH_DIAGNOSTICS_TOKEN>` (ถ้าตั้ง env นี้)
@@ -130,10 +130,10 @@ curl.exe -s http://localhost:3000/api/auth/diagnostics
 ## 9) เก็บกวาดหลังทดสอบ
 
 ```sql
--- ลบ user ที่สร้างจาก smoke test
-DELETE FROM members WHERE email LIKE 'smoke+%@divaparadises.local';
+-- ลบ account ที่สร้างจาก smoke test
+DELETE FROM accounts WHERE email LIKE 'smoke+%@divaparadises.local';
 -- ลบ token ที่ค้างของอีเมลที่ไม่มีในระบบแล้ว
-DELETE FROM verification_tokens WHERE email NOT IN (SELECT email FROM members);
+DELETE FROM verification_tokens WHERE email NOT IN (SELECT email FROM accounts);
 -- ล้างตัวนับ rate limit
 DELETE FROM rate_limits;
 ```

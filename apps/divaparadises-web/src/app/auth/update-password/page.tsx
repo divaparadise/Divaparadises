@@ -25,7 +25,6 @@ export default async function Page() {
     <AuthShell
       title="ตั้งรหัสผ่านใหม่"
       subtitle="กำหนดรหัสผ่านใหม่สำหรับบัญชีของคุณ"
-      footer="© DIVAPARADISES · Creative Universe Platform"
     >
       <UpdatePasswordForm />
     </AuthShell>

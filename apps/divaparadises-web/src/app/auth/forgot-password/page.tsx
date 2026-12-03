@@ -13,7 +13,6 @@ export default function Page() {
     <AuthShell
       title="ลืมรหัสผ่าน"
       subtitle="กรอกอีเมลของคุณ แล้วเราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้"
-      footer="© DIVAPARADISES · Creative Universe Platform"
     >
       <ForgotPasswordForm />
     </AuthShell>

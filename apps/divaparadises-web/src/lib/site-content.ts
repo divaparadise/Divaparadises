@@ -7,6 +7,7 @@ import type {
   HeroContent,
   NavLink,
   NovelCard,
+  PlatformFooterRule,
   PlatformStat,
   QuickAccessItem,
   SectionCopy,
@@ -16,10 +17,29 @@ export const SITE_NAME = "DIVAPARADISES";
 export const SITE_TAGLINE = "Creative Universe Platform";
 
 /**
+ * ป้ายบทบาทของผู้ใช้บน UI — DIVAPARADISES ใช้ "Account" สำหรับ Authentication Identity
+ * (แบบแผนใหม่: Account / User / Profile — สอดคล้องกับฟิลด์ `account_name` และหน้า register)
+ */
+export const ACCOUNT_ROLE_LABEL = "Account";
+
+/**
  * ปีลิขสิทธิ์ — ใช้ค่าคงที่เพราะหน้า Homepage ถูก prerender แบบ static
  * (Cache Components ของ Next 16 ไม่อนุญาตให้อ่านเวลาปัจจุบันตอน prerender)
  */
 export const COPYRIGHT_YEAR = 2026;
+
+/** เจ้าของลิขสิทธิ์ — แสดงในบรรทัดลิขสิทธิ์ของ Footer */
+export const COPYRIGHT_HOLDER = "Sonya'z Grace Divaparadise";
+
+/** ชื่อค่ายเพลง/เรคคอร์ด — แสดงเป็นป้าย (badge) ใน Footer */
+export const RECORDS_LABEL = "Divaparadises Records";
+
+/** คำอธิบายแบรนด์ใน Footer — แสดงเฉพาะ variant "full" (หน้าแรก) */
+export const FOOTER_DESCRIPTION =
+  "Music, novels, community and digital ecosystems — one creative universe for creators and fans.";
+
+/** เครดิตเทคโนโลยีบรรทัดล่างสุด — แสดงเฉพาะ variant "full" (หน้าแรก) */
+export const FOOTER_CREDIT = "Built with Next.js · Tailwind CSS";
 
 export const navLinks: NavLink[] = [
   { label: "Home", href: "#top" },
@@ -75,7 +95,7 @@ export const quickAccessItems: QuickAccessItem[] = [
     id: "wallet",
     title: "Wallet",
     description:
-      "One balance for memberships, unlocks and supporting the creators you love.",
+      "One balance for unlocks, subscriptions and supporting the creators you love.",
     href: "#statistics",
     accent: "from-amber-400/25 via-orange-500/10 to-transparent",
   },
@@ -106,7 +126,7 @@ export const featuredMusic: FeaturedMusicData = {
 };
 
 export const platformStats: PlatformStat[] = [
-  { id: "members", value: "1.2M+", label: "Members", hint: "Creators & readers" },
+  { id: "users", value: "1.2M+", label: "Users", hint: "Creators & readers" },
   { id: "songs", value: "480K+", label: "Songs", hint: "Streaming library" },
   { id: "novels", value: "18K+", label: "Novels", hint: "Published stories" },
   {
@@ -262,10 +282,46 @@ export const cinematicBanner = {
 export const giftFeatureImage = "/gifts/scene-01.jpg";
 
 export const footerLinks: FooterLink[] = [
-  { label: "About", href: "#" },
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms of Service", href: "#" },
+  { label: "About", href: "/#statistics" },
+  { label: "Support", href: "/support" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
 ];
+
+/**
+ * แม่แบบ Footer ระดับแพลตฟอร์ม — จับคู่ pathname → รูปแบบ / ธีม / ระยะขอบ
+ * ---------------------------------------------------------------------------
+ * ใช้โดย <PlatformFooter /> ที่ mount ครั้งเดียวใน `src/app/layout.tsx`
+ * เรียงจากเฉพาะเจาะจง → ทั่วไป (rule แรกที่ตรงจะถูกใช้)
+ * เพิ่มหน้าใหม่ที่ไม่ต้องใช้ค่าเริ่มต้น ให้เพิ่ม rule ที่นี่ที่เดียว
+ */
+export const platformFooterRules: PlatformFooterRule[] = [
+  // หน้าแรก — footer แบบเต็ม
+  { match: "/", exact: true, variant: "full", tone: "default" },
+  // กลุ่มหน้า auth — ธีม Iridescent Fantasy
+  { match: "/auth", variant: "compact", tone: "iri" },
+  // หลังบ้านสมาชิก — เยื้องขวาของ sidebar (md: rail 80px · lg: 256px)
+  {
+    match: "/dashboard",
+    variant: "compact",
+    tone: "default",
+    className: "px-4 sm:px-6 md:pl-20 lg:pl-64 lg:pr-10",
+  },
+  {
+    match: "/profile",
+    exact: true,
+    variant: "compact",
+    tone: "default",
+    className: "px-4 sm:px-6 md:pl-20 lg:pl-64 lg:pr-10",
+  },
+];
+
+/** ค่าเริ่มต้นของแพลตฟอร์ม เมื่อไม่มี rule ไหนตรง */
+export const platformFooterDefault: PlatformFooterRule = {
+  match: "",
+  variant: "compact",
+  tone: "default",
+};
 
 export const sectionCopy: {
   quickAccess: SectionCopy;

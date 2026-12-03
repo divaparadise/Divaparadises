@@ -11,12 +11,13 @@ import {
   type ActivityItem,
 } from "@/components/dashboard/RecentActivity";
 import { WalletSummary } from "@/components/dashboard/WalletSummary";
+import { ACCOUNT_ROLE_LABEL } from "@/lib/site-content";
 import { getCreatorProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Dashboard — DIVAPARADISES",
-  description: "Member dashboard ของ Divaparadises",
+  description: "User dashboard ของ Divaparadises",
 };
 
 /** ใช้ timezone คงที่ → ผลลัพธ์ไม่ขึ้นกับ TZ ของเครื่อง (กัน hydration mismatch) */
@@ -52,22 +53,22 @@ async function DashboardContent() {
   const profile = await getCreatorProfile(user.id);
 
   const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
-  const memberCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
+  const userCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
 
   // ยังไม่มี wallet/transaction ใน Supabase → โชว์ค่าเริ่มต้น
   const transactions: ActivityItem[] = [];
 
   return (
     <DashboardLayout
-      header={<DashboardHeader displayName={displayName} role="MEMBER" />}
+      header={<DashboardHeader displayName={displayName} role={ACCOUNT_ROLE_LABEL} />}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
           <ProfileCard
             displayName={displayName}
-            memberCode={memberCode}
+            userCode={userCode}
             email={user.email ?? ""}
-            role="MEMBER"
+            role={ACCOUNT_ROLE_LABEL}
             status="ACTIVE"
             emailVerified={user.emailVerified}
             joinedAt={formatDate(profile?.createdAt) ?? "—"}
@@ -90,7 +91,7 @@ async function DashboardContent() {
 
 function DashboardFallback() {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-5">
+    <main className="flex flex-1 items-center justify-center px-5">
       <p className="text-sm text-muted">Loading dashboard…</p>
     </main>
   );

@@ -28,7 +28,6 @@ export default async function Page({ searchParams }: ErrorPageProps) {
     <AuthShell
       title="ยืนยันตัวตนไม่สำเร็จ"
       subtitle="ลิงก์อาจหมดอายุ ถูกใช้ไปแล้ว หรือถูกเปิดจากอุปกรณ์อื่น"
-      footer="© DIVAPARADISES · Creative Universe Platform"
     >
       <div className="flex flex-col gap-5">
         <p

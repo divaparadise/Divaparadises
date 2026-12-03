@@ -1,7 +1,7 @@
 // Prisma seed — Divaparadises
 // ---------------------------------------------------------------------------
 // รันด้วย: `npm run db:seed` (หรือ `npx prisma db seed`)
-// Seed ครบ 5 ตาราง: Role → Member → Profile → Wallet → Transaction
+// Seed ครบ 5 ตาราง: Role → Account → Profile → Wallet → Transaction
 // - ทุกขั้นตอน idempotent (รันซ้ำได้ ไม่เกิดข้อมูลซ้ำ)
 // - รหัสผ่าน demo hash ด้วย node:crypto (scrypt) — ไม่ติดตั้งแพ็กเกจเพิ่ม
 import "dotenv/config";
@@ -25,11 +25,11 @@ const prisma = new PrismaClient({
 const ROLES = [
   { name: "ADMIN", description: "ผู้ดูแลระบบ — สิทธิ์เต็มทุกส่วน" },
   { name: "MODERATOR", description: "ผู้ดูแลเนื้อหา — ตรวจสอบ/จัดการคอนเทนต์" },
-  { name: "MEMBER", description: "สมาชิกทั่วไป — อ่าน/ฟัง/คอมเมนต์" },
+  { name: "USER", description: "ผู้ใช้ทั่วไป — อ่าน/ฟัง/คอมเมนต์" },
 ] as const;
 
 const DEMO = {
-  memberCode: "DEMO-0001",
+  userCode: "DEMO-0001",
   email: "demo@divaparadises.local",
   password: "Demo#2026!",
   displayName: "Demo User",
@@ -58,45 +58,45 @@ async function seedRoles() {
   return roles;
 }
 
-async function seedMember(memberRoleId: string) {
-  const existing = await prisma.member.findUnique({
+async function seedAccount(userRoleId: string) {
+  const existing = await prisma.account.findUnique({
     where: { email: DEMO.email },
     select: { id: true },
   });
 
-  const member = await prisma.member.upsert({
+  const account = await prisma.account.upsert({
     where: { email: DEMO.email },
-    // ไม่เขียนทับ passwordHash ของสมาชิกเดิม → seed รันซ้ำได้โดยไม่เปลี่ยนค่า
+    // ไม่เขียนทับ passwordHash ของ account เดิม → seed รันซ้ำได้โดยไม่เปลี่ยนค่า
     update: {
-      memberCode: DEMO.memberCode,
-      roleId: memberRoleId,
+      userCode: DEMO.userCode,
+      roleId: userRoleId,
       status: "ACTIVE",
       emailVerified: true,
       emailVerifiedAt: new Date(),
     },
     create: {
-      memberCode: DEMO.memberCode,
+      userCode: DEMO.userCode,
       email: DEMO.email,
       passwordHash: hashPassword(DEMO.password),
-      roleId: memberRoleId,
+      roleId: userRoleId,
       status: "ACTIVE",
       emailVerified: true,
       emailVerifiedAt: new Date(),
     },
-    select: { id: true, email: true, memberCode: true },
+    select: { id: true, email: true, userCode: true },
   });
 
   console.log(
-    `✔ Member: ${member.email} (${member.memberCode}) ${existing ? "updated" : "created"}`,
+    `✔ Account: ${account.email} (${account.userCode}) ${existing ? "updated" : "created"}`,
   );
-  return member;
+  return account;
 }
 
-async function seedProfile(memberId: string) {
+async function seedProfile(accountId: string) {
   const profile = await prisma.profile.upsert({
-    where: { memberId },
+    where: { accountId },
     update: { displayName: DEMO.displayName },
-    create: { memberId, displayName: DEMO.displayName },
+    create: { accountId, displayName: DEMO.displayName },
     select: { displayName: true },
   });
 
@@ -104,11 +104,11 @@ async function seedProfile(memberId: string) {
   return profile;
 }
 
-async function seedWallet(memberId: string) {
+async function seedWallet(accountId: string) {
   const wallet = await prisma.wallet.upsert({
-    where: { memberId },
+    where: { accountId },
     update: { currency: DEMO.currency },
-    create: { memberId, balance: 0, currency: DEMO.currency },
+    create: { accountId, balance: 0, currency: DEMO.currency },
     select: { id: true, balance: true, currency: true },
   });
 
@@ -149,21 +149,21 @@ async function main() {
 
 
   const roles = await seedRoles();
-  const memberRole = roles.find((role) => role.name === "MEMBER");
+  const userRole = roles.find((role) => role.name === "USER");
 
-  if (!memberRole) {
-    throw new Error("MEMBER role is missing");
+  if (!userRole) {
+    throw new Error("USER role is missing");
   }
 
-  const member = await seedMember(memberRole.id);
-  await seedProfile(member.id);
-  const wallet = await seedWallet(member.id);
+  const account = await seedAccount(userRole.id);
+  await seedProfile(account.id);
+  const wallet = await seedWallet(account.id);
   await seedInitialTransaction(wallet.id);
 
-  const summary = await prisma.member.findUnique({
+  const summary = await prisma.account.findUnique({
     where: { email: DEMO.email },
     select: {
-      memberCode: true,
+      userCode: true,
       email: true,
       status: true,
       role: { select: { name: true } },
@@ -185,7 +185,7 @@ async function main() {
 
   console.dir(
     {
-      memberCode: summary?.memberCode,
+      userCode: summary?.userCode,
       email: summary?.email,
       status: summary?.status,
       role: summary?.role?.name,

@@ -5,48 +5,105 @@
 
 ---
 
+## 0) สัญลักษณ์สถานะ & กติกาการบันทึก
+
+เอกสารนี้ติดป้ายสถานะกำกับทุกส่วนของระบบ เพื่อแยกของที่ **ใช้งานจริง** ออกจากของที่ **วางแผนไว้ล่วงหน้าแต่ยังไม่ถึงคิว**
+**ของเก่าไม่ถูกลบ** — ประวัติการทดลองและสิ่งที่พักไว้จะถูกเก็บพร้อมเหตุผลและเงื่อนไขที่จะกลับมาใช้
+
+| ป้าย | ความหมาย | เงื่อนไขการเปลี่ยนป้าย |
+|---|---|---|
+| ✅ **ใช้งานแล้ว** | ต่อเข้าระบบจริง มีโค้ดเรียกใช้ และผ่านการทดสอบบน runtime | ใช้จริงในหน้า/ฟีเจอร์ที่ deploy ได้ |
+| 🧪 **กำลังทดลอง** | เขียน/ติดตั้งแล้ว อยู่ระหว่างทดสอบ ยังไม่เปิดให้ผู้ใช้จริง | ผ่าน lint + tsc + build + ทดสอบ manual → เลื่อนเป็น ✅ |
+| ⏳ **ยังไม่ได้ใช้งาน** | วางแผนไว้ / เตรียมโครงไว้ / เคยทดลองแล้วพักไว้ — รอการรองรับของระบบในอนาคต | เริ่มพัฒนาจริง → 🧪 |
+| 🔒 **ความลับ** | ไฟล์/ค่าที่ห้าม commit (อยู่ใน `.gitignore`) | — |
+
+### กติกาการบันทึก (ทุกครั้งที่พัฒนา/แก้ไข)
+
+1. ทุกการเปลี่ยนแปลง **ต้องมีบันทึกในหัวข้อ 9) Version history (Changelog)** ทันทีหลังทดสอบผ่าน
+2. รูปแบบบันทึก: `วันที่ — หัวข้อ · ป้ายสถานะ` → ประเภท (เพิ่ม/แก้/ลบ/ทดลอง) → ไฟล์ที่กระทบ → ผลทดสอบจริง → สิ่งที่ยังค้าง
+3. ของที่เลิกใช้/พักไว้ **ห้ามลบประวัติ** ให้เปลี่ยนป้ายเป็น ⏳ พร้อมเหตุผลและเงื่อนไขที่จะกลับมาใช้
+4. ตัวเลข/คำสั่งในบันทึกต้องมาจากการรันจริง (lint · tsc · build · runtime) ไม่ใช่การคาดเดา
+5. ภาพรวมการเติบโต (เริ่มทดลอง → ผ่านทดสอบ → ใช้งานจริง) สรุปไว้ที่หัวข้อ **10) บันทึกการเติบโตของระบบ (Growth Log)**
+
+---
+
 ## 1) Folder structure
 
 ```text
 E:\Divaparadises\
 ├── apps\
-│   └── divaparadises-web\          # Next.js app (App Router + TypeScript + Tailwind)
+│   └── divaparadises-web\              # ✅ Next.js app (App Router + TypeScript + Tailwind)
 │       ├── src\
-│       │   ├── app\                # routes / layouts (App Router)
-│       │   ├── components\         # UI components ที่ใช้ร่วมกัน
-│       │   ├── features\           # โมดูลตามฟีเจอร์ (novel, reader, studio, ...)
-│       │   ├── lib\                # helpers / config / utils
-│       │   ├── services\           # data access / API clients
-│       │   ├── types\              # shared TypeScript types
-│       │   └── hooks\              # custom React hooks
-│       ├── public\
+│       │   ├── app\                    # ✅ routes / layouts (App Router)
+│       │   │   ├── layout.tsx          # ✅ root layout + <PlatformFooter /> (footer ระดับแพลตฟอร์ม)
+│       │   │   ├── page.tsx            # ✅ หน้าแรก (Home)
+│       │   │   ├── auth\               # ✅ login · register(+success) · forgot/update-password · error · callback · confirm
+│       │   │   ├── dashboard\          # ✅ overview · wallet/novels/music/settings (⏳ placeholder)
+│       │   │   ├── profile\            # ✅ จัดการโปรไฟล์สมาชิก
+│       │   │   ├── notes\              # ✅ ตัวอย่างอ่านตาราง notes จาก Supabase
+│       │   │   ├── terms / privacy / support   # ✅ หน้า legal + help
+│       │   │   ├── protected\          # 🧪 หน้าทดสอบ session (เหลือจาก template Supabase)
+│       │   │   └── api\profile\        # ✅ GET / PATCH โปรไฟล์
+│       │   ├── components\             # ✅ UI components ที่ใช้ร่วมกัน
+│       │   │   ├── layout\             # ✅ navbar · footer (แม่แบบ) · platform-footer · legal-page
+│       │   │   ├── sections\           # ✅ hero · novel-shelf · featured-* · gift-showcase · statistics
+│       │   │   ├── auth\ dashboard\ profile\ motion\ three\ ui\   # ✅ ตามชื่อโฟลเดอร์
+│       │   ├── features\               # ⏳ ว่าง (.gitkeep) — รอโมดูล novel / reader / studio
+│       │   ├── lib\                    # ✅ helpers / config / site-content
+│       │   │   └── supabase\           # ✅ client · server · session · profile · redirect
+│       │   ├── services\               # ⏳ ว่าง (.gitkeep) — รอ data-access layer
+│       │   ├── types\                  # ✅ shared TypeScript types (site.ts)
+│       │   ├── hooks\                  # ✅ useUsernameCheck (ใช้จริงใน register-form)
+│       │   └── generated\prisma\       # ⏳ Prisma Client ที่ generate (gitignored — ห้ามแก้มือ)
+│       ├── prisma\                     # ⏳ schema + 9 migrations + seed (เครื่องมือ dev/CLI)
+│       ├── scripts\                    # ✅ check-supabase.ts
+│       ├── public\                     # ✅ fonts · gifts · images · models · novel-covers · video
 │       ├── eslint.config.mjs
 │       ├── next.config.ts
 │       ├── package.json
-│       ├── tailwind.config.mts     # JS config เสริม (theme.extend/plugins) โหลดผ่าน @config
+│       ├── prisma7.config.ts           # ✅ config Prisma 7 (โหลด .env เอง)
+│       ├── tailwind.config.mts         # ✅ JS config เสริม (theme.extend/plugins) โหลดผ่าน @config
 │       ├── tsconfig.json
+│       ├── vercel.json                 # ✅ install/build command สำหรับ Vercel
 │       └── AGENTS.md
-├── database\                       # (ว่าง) เตรียมไว้สำหรับ schema / migrations
-├── backups\                        # (ว่าง) เก็บไฟล์สำรอง
-└── docs\                           # เอกสารโปรเจกต์
+├── database\                           # ✅ PostgreSQL 18.4 (portable) + data + logs + 🔒 credentials
+├── backups\                            # ✅ ไฟล์สำรอง (snapshot shadcn, log) — gitignored
+├── docs\                               # ✅ เอกสารโปรเจกต์ + archive\ + screenshots\
+├── .github\workflows\                  # ✅ ci.yml · deploy-after-ci.yml · vercel-deploy.yml
+├── .vscode\mcp.json                    # ✅ Supabase MCP (workspace-level)
+├── .agents\skills\                     # ✅ Agent skills (supabase ฯลฯ)
+├── .env.local                          # 🔒 ความลับระดับ root (gitignored)
+├── turbo.json · package.json           # ✅ Turborepo + npm workspaces
+└── README.md · AI_AGENT_RULES.md · PROJECT_ENVIRONMENT_RULES.md
 ```
 
-> โฟลเดอร์ที่ว่างจะถูกเก็บไว้ด้วยไฟล์ `.gitkeep`
+> - โฟลเดอร์ที่ยังไม่มีเนื้อหาจะเก็บไว้ด้วยไฟล์ `.gitkeep` และติดป้าย ⏳
+> - `database\` และ `backups\` **ไม่ใช่โฟลเดอร์ว่าง** — มีข้อมูลจริงบนเครื่องนี้ แต่ถูก ignore ใน git (`database/*`, `backups/*`) จึงไม่ถูก commit
+> - `database\` มี `postgres-credentials.txt` และ `supabase-credentials.txt` → 🔒 **ห้าม commit / ห้ามคัดลอกค่าลงเอกสาร**
+> - `src/generated/prisma` เป็นโค้ดที่ generate ใหม่ทุกครั้งด้วย `npm run db:generate` — ห้ามแก้ด้วยมือ
 
 ## 2) Stack ที่ติดตั้ง
 
-| ส่วน | เวอร์ชัน |
-|---|---|
-| Next.js | **16.4.6** (App Router, Turbopack) — ใหม่กว่า Next 15 ใน checklist |
-| React | **19.3.0** |
-| TypeScript | **6.0.3** (`strict`, pin exact — ต้อง `< 6.1` เพราะ `typescript-eslint` ยังไม่รองรับ TS 7) |
-| Tailwind CSS | **4.3.5** (`@tailwindcss/turbopack` loader, ไม่ใช้ PostCSS) |
-| Framer Motion | **14.14.0** (`framer-motion`, รองรับ React 19) |
-| Three.js | **0.187.0** (+ `@types/three` 0.187.0) |
-| React Three Fiber | **9.8.2** (peer: `react >=19 <19.4`, `three >=0.156`) |
-| Drei | **10.7.9** (peer: `@react-three/fiber ^9`, `three >=0.159`) |
-| GSAP | **3.15.1** (+ `@gsap/react` 2.1.2 สำหรับ `useGSAP`) |
-| ESLint | **^9** (`eslint-config-next`) |
+### 2.0) แพ็กเกจหลัก + สถานะการใช้งานจริง
+
+| ส่วน | เวอร์ชัน | สถานะ | ใช้ที่ |
+|---|---|---|---|
+| Next.js | **16.4.6** (App Router, Turbopack) | ✅ | ทั้งแอป |
+| React | **19.3.0** | ✅ | ทั้งแอป |
+| TypeScript | **6.0.3** (`strict`, pin exact — ต้อง `< 6.1` เพราะ `typescript-eslint` ยังไม่รองรับ TS 7) | ✅ | ทั้งแอป |
+| Tailwind CSS | **4.3.5** (`@tailwindcss/turbopack` loader, ไม่ใช้ PostCSS) | ✅ | ทั้งแอป |
+| ESLint | **^9** (`eslint-config-next` 16.4.6) | ✅ | `npm run lint` |
+| Framer Motion | **14.14.0** | ✅ | `components/motion/*`, การ์ด/hero |
+| GSAP | **3.15.1** + `@gsap/react` 2.1.2 | ✅ | `hero-banner` (timeline + ScrollTrigger) |
+| Three.js / R3F / Drei | **0.187.0** / **9.8.2** / **10.7.9** | ✅ | `components/three/*` (lazy, `ssr: false`) |
+| Supabase | `@supabase/ssr` **^0.12.7** + `@supabase/supabase-js` **^2.120.0** | ✅ | auth · `profiles` · `notes` · RPC `check_username_available` |
+| shadcn stack | `shadcn` ^4.23.1 · `@base-ui/react` ^1.9.0 · `class-variance-authority` ^0.7.1 · `cn` ^0.5.2 · `lucide-react` ^1.85.0 · `tw-animate-css` ^1.4.0 | ✅ | `components/ui/*`, `tailwind.css` |
+| country-flag-icons | **1.6.20** | ✅ | `auth/country-select.tsx` (ธง SVG) |
+| babel-plugin-react-compiler | **1.0.0** | ✅ | `next.config.ts` → `reactCompiler: true` |
+| Prisma | `prisma`/`@prisma/client`/`@prisma/adapter-pg` **7.10.1** + `pg` 8.23.1 + `dotenv` 18.0.10 | ⏳ | **ไม่มีโค้ด app เรียกใช้** — ใช้เป็นเครื่องมือ dev/CLI (`db:*`) เท่านั้น |
+| zod | **^4.6.7** | ⏳ | ติดตั้งแล้วแต่ยังไม่มีไฟล์ใด import (รอ validation layer) |
+
+> รายการ ⏳ ทั้งหมด **ไม่ถูกลบ** — เก็บไว้รอการพัฒนาถึงคิว (ดูหัวข้อ 6.1)
 
 ### 2.1) เครื่องมือ → ฟีเจอร์ Home Page
 
@@ -62,18 +119,20 @@ E:\Divaparadises\
 
 ### 2.2) Assets ใน `public/` และการใช้งานจริง
 
-| โฟลเดอร์ / ไฟล์ | จำนวน | ใช้ที่ |
-|---|---|---|
-| `novel-covers/*.jpg` | 12 ปก | `NovelShelf` (แสดง 8 ปก) + `FeaturedNovel` (`dragon-01.jpg`) |
-| `gifts/{crown,dragon,fairy,flower,heart,star}-3d.jpg` | 6 ไอคอน | `GiftShowcase` (แถวของขวัญ) |
-| `gifts/scene-01.jpg` (มังกร + กล่องของขวัญ) | 1 | ภาพหลักของ `GiftShowcase` |
-| `gifts/scene-02.jpg` (มังกรพ่นไฟ + เมืองวัด) | 1 | พื้นหลัง `CinematicBanner` (มี parallax) |
-| `gifts/scene-03.jpg` | 1 | สำรอง (ยังไม่ใช้) |
-| `video/gif/Star.mp4` | 1 (3 MB) | สำรอง — ยังไม่ใช้ (รอตัดสินใจเรื่อง performance) |
-| `fonts/Kanit-SemiBold.ttf`, `Prompt-SemiBold.ttf` | 2 | สำรอง — ยังไม่ผูกกับ `next/font/local` |
-| `fonts/helvetiker_{regular,bold}.typeface.json` | 2 | สำรอง — สำหรับ three.js `Text3D` |
+| โฟลเดอร์ / ไฟล์ | จำนวน | สถานะ | ใช้ที่ |
+|---|---|---|---|
+| `novel-covers/*.jpg` | 12 ปก | ✅ 8 ใช้ / ⏳ 4 รอ | `NovelShelf` (8 ปก) + `FeaturedNovel` (`dragon-01.jpg`) — ที่ยังไม่ถูกเรียก: `cafe-01`, `ghost-01`, `naga-01`, `school-01` |
+| `gifts/{crown,dragon,fairy,flower,heart,star}-3d.jpg` | 6 ไอคอน | ✅ | `GiftShowcase` (แถวของขวัญ) |
+| `gifts/scene-01.jpg` (มังกร + กล่องของขวัญ) | 1 | ✅ | ภาพหลักของ `GiftShowcase` |
+| `gifts/scene-02.jpg` (มังกรพ่นไฟ + เมืองวัด) | 1 | ✅ | พื้นหลัง `CinematicBanner` (มี parallax) |
+| `gifts/scene-03.jpg` | 1 | ⏳ | สำรอง — ยังไม่มีโค้ดเรียกใช้ |
+| `video/gif/Star.mp4` | 1 (3 MB) | ⏳ | ยังไม่มีโค้ดเรียกใช้ (เดิมตั้งใจใช้กับ hero ของ auth — ตอนนี้ `AuthShell` ไม่มีวิดีโอ) |
+| `fonts/Kanit-SemiBold.ttf`, `Prompt-SemiBold.ttf` | 2 | ⏳ | ยังไม่ผูกกับ `next/font/local` |
+| `fonts/helvetiker_{regular,bold}.typeface.json` | 2 | ⏳ | รอ three.js `Text3D` (ยังไม่มีโค้ด) |
+| `images/gift/`, `models/` | — | ⏳ | โครงที่เตรียมไว้ ยังไม่มีโค้ดเรียกใช้ |
 
 > หมายเหตุ: ไฟล์ทั้งหมดถูก**เปลี่ยนชื่อให้ URL สะอาด** (ตัด `.jpg.jpg` / `.png.jpg` และแทนชื่อยาว ๆ ด้วย `scene-0x.jpg`) — ดูรายละเอียดใน Changelog
+> ไฟล์ ⏳ ทั้งหมด **ไม่ลบ** — เก็บไว้ใช้เมื่อฟีเจอร์ที่เกี่ยวข้องถูกพัฒนา (เช่น auth hero แบบวิดีโอ, 3D Text, ฟอนต์แบรนด์)
 
 ## 3) Installation commands (ที่ใช้สร้างโปรเจกต์นี้)
 
@@ -107,6 +166,9 @@ npm run dev      # http://localhost:3000
 | `npm run build` | production build |
 | `npm run start` | รัน build ที่สร้างแล้ว |
 | `npm run lint` | ESLint |
+| `npm run verify` | รวม quality gate: `db:validate` → `lint` → `build` → `tsc --noEmit` |
+| `npm run supabase:check` | ตรวจการเชื่อมต่อ Supabase (auth health + storage) |
+| `npm run db:*` | เครื่องมือ Prisma ฝั่ง dev (`validate` / `generate` / `status` / `migrate` / `push` / `seed` / `studio`) — ⏳ ไม่เกี่ยวกับ runtime ของแอป |
 
 ## 5) Verification steps
 
@@ -129,12 +191,19 @@ npm run build
 npm run dev   # เปิด http://localhost:3000 ต้องเห็นหน้า landing page ของ Divaparadises (มีสไตล์ Tailwind ครบ)
 ```
 
-ตรวจว่า **ยังไม่มี Prisma** (ตามสเปก):
+ตรวจสถานะ **Prisma (⏳ เครื่องมือ dev — แอปไม่เรียกใช้)**:
 
 ```powershell
 Set-Location E:\Divaparadises\apps\divaparadises-web
-Select-String -Path .\package.json -Pattern 'prisma','@prisma/client'   # ต้องไม่พบ
-Test-Path .\prisma                                                     # ต้องได้ False
+
+# 1) แพ็กเกจต้องมี (ใช้เป็นเครื่องมือ dev/CLI: db:validate / db:seed / db:studio)
+Select-String -Path .\package.json -Pattern 'prisma','@prisma/client'   # ต้องพบ
+Test-Path .\prisma                                                     # ต้องได้ True
+
+# 2) แต่ต้องไม่มีโค้ดแอปที่เรียก Prisma Client (สถานะ ⏳ = ยังไม่ผูกกับ runtime)
+Get-ChildItem .\src -Recurse -Include *.ts,*.tsx |
+  Where-Object { $_.FullName -notmatch '\\generated\\' } |
+  Select-String -Pattern 'prisma'                                      # ต้องไม่พบ
 ```
 
 ตรวจว่า **PostgreSQL พร้อมใช้งาน** → คำสั่งทั้งหมดอยู่ในหัวข้อ 7
@@ -179,21 +248,58 @@ npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react
 #           @react-three/drei 10.7.9 | gsap 3.15.1 | @gsap/react 2.1.2 | @types/three 0.187.0
 ```
 
-## 6) สถานะปัจจุบัน (อัปเดต 2026-12-02)
+## 6) สถานะปัจจุบัน (อัปเดต 2026-12-03)
 
-- ✅ **Supabase เป็นหลัก**: Auth (`@supabase/ssr`) + Database (`profiles`, `notes`) + RPC `check_username_available` — project `otexdelnzlfzaqvjnbkt`
-- ✅ **ระบบ auth ครบชุด**: `/auth/{login, sign-up, sign-up-success, forgot-password, update-password, error, callback, confirm}` + Magic Link + OAuth (Google เปิด, Facebook/X รอเปิด)
-- ✅ **Register**: `/register` + `/register/success` (username check แบบ real-time, avatar preview, country selector พร้อมธง)
-- ✅ **Deploy**: Vercel project `divaparadises-main` (`https://divaparadises-main.vercel.app`) + GitHub Actions (`ci.yml`, `deploy-after-ci.yml`)
-- ✅ **PostgreSQL local + Prisma 7.10.1**: ใช้เป็นเครื่องมือ dev/CI (`db:validate`, `db:seed`, `db:studio`) — แอปไม่ query ผ่าน Prisma แล้ว
-- ✅ **Storage**: ยังไม่มี bucket และยังไม่มีฟีเจอร์อัปโหลด (ภาพทั้งหมดอยู่ใน `public/`)
-- ⚠️ **ตั้งค่าที่ต้องทำใน Supabase Dashboard**: Site URL / Redirect URLs (`/auth/callback`, `/auth/confirm`, `/auth/update-password`), Email Templates (token_hash), Custom SMTP, provider Facebook/X
+### 6.0) ภาพรวมรายส่วน
+
+| ส่วน | สถานะ | หมายเหตุ |
+|---|---|---|
+| **Supabase (Auth + DB)** | ✅ ใช้งานแล้ว | `@supabase/ssr` + `@supabase/supabase-js` · ตาราง `profiles`, `notes` · RPC `check_username_available` · project `otexdelnzlfzaqvjnbkt` |
+| **Auth pages** | ✅ ใช้งานแล้ว | `/auth/login` · `/auth/register` · `/auth/register/success` · `/auth/forgot-password` · `/auth/update-password` · `/auth/error` · `/auth/callback` · `/auth/confirm` (แทนชุด `sign-up*` เดิมแล้ว) |
+| **Register** | ✅ ใช้งานแล้ว | username check real-time (`useUsernameCheck`), avatar preview, country selector พร้อมธง SVG |
+| **Home page** | ✅ ใช้งานแล้ว | Hero (GSAP + Framer) · 3D cosmic background (lazy) · Novel Shelf · Featured Novel/Music · Cinematic Banner · Gifts · Statistics |
+| **Layout + Footer** | ✅ ใช้งานแล้ว (2026-12-03) | `<PlatformFooter />` mount ครั้งเดียวใน `app/layout.tsx` + `<Footer />` แม่แบบ (`variant` / `tone`) + ปีลิขสิทธิ์อัตโนมัติ |
+| **Profile / Dashboard** | ✅ ใช้งานแล้ว (baseline) | `/profile` (ฟอร์มแก้ไข + `PATCH /api/profile`) · `/dashboard` (overview) — เมนู wallet/novels/music/settings ยังเป็น ⏳ placeholder |
+| **Legal / Support** | ✅ ใช้งานแล้ว | `/terms` · `/privacy` · `/support` (เนื้อหายังเป็นฉบับร่าง) |
+| **Deploy** | ✅ ใช้งานแล้ว | Vercel `divaparadises-main` + GitHub Actions (`ci.yml`, `deploy-after-ci.yml`, `vercel-deploy.yml`) |
+| **PostgreSQL local + Prisma 7.10.1** | ⏳ ยังไม่ได้ใช้งาน (runtime) | ใช้เป็นเครื่องมือ dev/CI เท่านั้น (`db:validate`, `db:seed`, `db:studio`) — **ไม่มีโค้ดแอปเรียก Prisma** |
+| **Storage (Supabase buckets)** | ⏳ ยังไม่ได้ใช้งาน | ยังไม่มี bucket และยังไม่มีฟีเจอร์อัปโหลด (ภาพทั้งหมดอยู่ใน `public/`) |
+| **`features/` · `services/`** | ⏳ ยังไม่ได้ใช้งาน | เตรียมโครงไว้ (`.gitkeep`) รอโมดูล novel/reader/studio และ data-access layer |
+| **`protected` page** | 🧪 กำลังทดลอง | หน้าทดสอบ session ที่เหลือจาก template Supabase (ไม่ได้ลิงก์จากเมนู) |
+
+### 6.1) ระบบที่ยังไม่ได้ใช้งาน (รอการพัฒนาถึงคิว)
+
+> ทั้งหมดนี้ **ไม่ถูกลบ** — เก็บไว้ตามแผนเดิม และจะเลื่อนเป็น 🧪 → ✅ เมื่อระบบรองรับ
+
+| รายการ | สถานะ | เหตุที่ยังไม่ใช้ | เงื่อนไขที่จะใช้งานได้ |
+|---|---|---|---|
+| โมเดล Prisma `Account` · `Wallet` · `Transaction` · `RateLimit` · `VerificationToken` · `Profile` (local) | ⏳ | ระบบ auth/db หลักย้ายไป Supabase แล้ว (เดิมใช้ HMAC + Prisma) | ตัดสินใจ single source of truth (ดู `docs/supabase-audit.md`) แล้วผูก repository layer |
+| `zod` | ⏳ | ยังไม่มี validation layer ฝั่ง server | เริ่มใช้กับ API/ฟอร์ม แล้วทดสอบผ่าน |
+| `src/features/*` | ⏳ | ยังไม่เริ่มโมดูล novel / reader / studio | เริ่มฟีเจอร์แรก → สร้างโมดูลจริง |
+| `src/services/*` | ⏳ | ยังดึงข้อมูลตรงใน `lib/supabase/*` | เมื่อมี data-access layer ที่แยกจาก UI |
+| Wallet · Gifts (ส่งของขวัญจริง) · Novel editor · Music studio · AI music | ⏳ | เป็น placeholder "Coming soon" | พัฒนา backend + storage ก่อน |
+| Supabase Storage buckets (`novel-covers`, `novel-assets`) | ⏳ | ยังไม่มีฟีเจอร์อัปโหลด | เปิด bucket + RLS + ฟอร์มอัปโหลด |
+| `video/gif/Star.mp4` · `gifts/scene-03.jpg` · ฟอนต์ `Kanit`/`Prompt`/`helvetiker` | ⏳ | ยังไม่มีโค้ดเรียกใช้ | ผูกกับ auth hero / OG image / `next/font/local` / `Text3D` |
+| `/auth/sign-up`, `/auth/sign-up-success`, `/login`, `/register` (path เดิม) | ⏳ เลิกใช้ | ถูกแทนด้วย `/auth/register` + `/auth/login` (redirect) | — |
+
+### 6.2) ตั้งค่าที่ต้องทำต่อ / ข้อจำกัดที่ทราบ
+
+- ⚠️ **Supabase Dashboard**: Site URL / Redirect URLs (`/auth/callback`, `/auth/confirm`, `/auth/update-password`), Email Templates (token_hash), Custom SMTP, provider Facebook/X
 - ⚠️ **โดเมน `divaparadises.com`** ยังไม่ผูกกับ Vercel (DNS)
+- ⚠️ **Build gate ยังไม่ผ่าน** (ณ 2026-12-03): `npm run build` รายงาน
+  `Conflicting route and page at /auth/login: route at /auth/login/route and page at /auth/login/page`
+  → ต้องเลือกอย่างใดอย่างหนึ่งในงาน auth refactor ที่ยังไม่ commit (ยังไม่แก้ในรอบนี้ เพราะเป็นการตัดสินใจเชิงฟีเจอร์)
+  ผลคือ `npm run verify` (ที่รวม `build`) ยังไม่ผ่าน แม้ `lint` และ `tsc` ผ่าน 0 ทั้งคู่
+- ⚠️ `turbo.json` / `ci.yml` ยังประกาศ `AUTH_SECRET` และ `DATABASE_URL` ซึ่ง **ไม่มีโค้ดแอปอ่านแล้ว** (เหลือใช้กับ Prisma CLI) — ยังไม่ลบ รอตรวจ CI อีกครั้ง
+- ⚠️ `AI_AGENT_RULES.md` สั่งให้อ่าน `PROJECT_CANON.md` และ `AI_RULES.md` ซึ่ง **ไม่มีไฟล์เหล่านี้ในโปรเจกต์** — ยังไม่แก้ไฟล์กฎ (รอการยืนยัน) แหล่งข้อมูลจริงคือ `README.md` + `PROJECT_ENVIRONMENT_RULES.md`
+- ⚠️ `docs/auth-testing.md` ยังอ้าง `scripts/auth-smoke.ps1`, `/api/auth/*`, `login-panel.tsx`, `auth-field.tsx` ที่ถูกลบไปแล้ว — เก็บไว้เป็นประวัติการทดสอบ (⏳) ยังไม่อัปเดตในรอบนี้
 
 ---
 
 ## 7) Local PostgreSQL (ติดตั้งแล้ว 2026-12-01)
 
+> **สถานะ: ✅ ใช้งานแล้ว (เครื่องมือ dev)** — เป็นฐานข้อมูลสำหรับ Prisma CLI/seed/studio บนเครื่องนี้ ไม่ได้ถูกเรียกจาก runtime ของแอป (แอปใช้ Supabase)
+>
 > คู่มือเต็ม + คำสั่งทั้งหมด: [`docs/postgresql-setup.md`](docs/postgresql-setup.md)
 
 | รายการ | ค่า |
@@ -255,6 +361,8 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 
 ## 8) Prisma ORM (ติดตั้งแล้ว 2026-12-01)
 
+> **สถานะ: ⏳ ยังไม่ได้ใช้งานใน runtime** — ไม่มีไฟล์ใน `src/` (ยกเว้น `src/generated/prisma`) ที่ import Prisma Client; ใช้เป็นเครื่องมือ dev/CI (`db:validate`, `db:seed`, `db:studio`) เท่านั้น รอการตัดสินใจ single source of truth กับ Supabase
+>
 > คู่มือเต็ม: [`docs/prisma-setup.md`](docs/prisma-setup.md)
 
 | รายการ | ค่า |
@@ -267,8 +375,8 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 | Config | `apps/divaparadises-web/prisma7.config.ts` |
 | Env | `apps/divaparadises-web/.env` → `DATABASE_URL` (gitignored + ACL จำกัด) |
 | Client output | `apps/divaparadises-web/src/generated/prisma` (gitignored + eslint-ignored) |
-| Models | **`Role`** (ตาราง `roles`) — migration `20261201152827_add_role_model` |
-| Seed | `prisma/seed.ts` (`tsx`) → `ADMIN`, `MODERATOR`, `MEMBER` |
+| Models | **7 โมเดล**: `Role` · `Account` · `Wallet` · `Transaction` · `Profile` · `VerificationToken` · `RateLimit` — 10 migrations (ล่าสุด `20261203195000_rename_member_to_account`) |
+| Seed | `prisma/seed.ts` (`tsx`) → `ADMIN`, `MODERATOR`, `USER` |
 
 **คำสั่งที่ใช้บ่อย**
 
@@ -279,7 +387,7 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 | `npm run db:status` | ตรวจการเชื่อมต่อ + สถานะ migration |
 | `npm run db:migrate -- --name <name>` | สร้าง + apply migration (เมื่อมี model) |
 | `npm run db:push` | sync schema → DB โดยไม่สร้าง migration |
-| `npm run db:seed` | รัน seed (`ADMIN` / `MODERATOR` / `MEMBER` — upsert, idempotent) |
+| `npm run db:seed` | รัน seed (`ADMIN` / `MODERATOR` / `USER` — upsert, idempotent) |
 | `npm run db:studio` | เปิด Prisma Studio |
 
 **ผลตรวจการเชื่อมต่อ (รันจริง)**
@@ -299,6 +407,83 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 ---
 
 ## 9) Version history (Changelog)
+
+> **หมายเหตุการอ่านประวัติ:** บันทึกก่อนวันที่ 2026-12-03 ถูกเก็บไว้ตามต้นฉบับ (ไม่ลบ/ไม่แก้เนื้อหาย้อนหลัง) จึงยังอ้างชื่อไฟล์/ระบบที่เปลี่ยนภายหลัง เช่น
+> `tailwind.config.ts` → **`tailwind.config.mts`** · ระบบ auth HMAC + Prisma → **Supabase** · `/register` + `/register/success` → **`/auth/register` + `/auth/register/success`** · `/api/auth/*` และ `scripts/auth-smoke.ps1` **ถูกลบแล้ว**
+> ดูสถานะล่าสุดของแต่ละส่วนได้ที่หัวข้อ **6) สถานะปัจจุบัน** และ **10) Growth Log**
+
+### 2026-12-03 — Footer ระดับแพลตฟอร์ม (แม่แบบเดียวทุกหน้า) + ระบบป้ายสถานะใน README · ✅ ทดสอบผ่าน
+
+> ที่มา: เริ่มจากขอ "ใส่ข้อความลิขสิทธิ์ท้ายเว็บ" → พัฒนาเป็น footer เล็กทุกหน้า + ปีอัตโนมัติ → รวมเป็นแม่แบบเดียว → ยกระดับเป็น **footer ระดับแพลตฟอร์ม** (mount ครั้งเดียว)
+> ของที่ถูกแทนที่ (ข้อความลิขสิทธิ์แบบ hardcode รายหน้า) **ถูกลบเฉพาะจุดซ้ำ** แต่ประวัติทั้งหมดอยู่ในบันทึกนี้
+
+**A) ไฟล์ใหม่**
+
+| ไฟล์ | หน้าที่ | สถานะ |
+|---|---|---|
+| `src/components/layout/footer.tsx` | **แม่แบบ Footer** (presentational) — `variant="full" \| "compact"`, `tone="default" \| "iri"`, `showLinks`, `className` · บล็อกลิขสิทธิ์ใช้ร่วมทุก variant | ✅ |
+| `src/components/layout/platform-footer.tsx` | ตัวติดตั้งระดับแพลตฟอร์ม (client, `usePathname()`) จับคู่ rule → variant/tone/className | ✅ |
+| `src/components/ui/copyright-year.tsx` | ปีลิขสิทธิ์อัตโนมัติ — `useSyncExternalStore` (server snapshot = `COPYRIGHT_YEAR`, client = ปีจริง Asia/Bangkok) กัน static prerender error ของ Next 16 Cache Components | ✅ |
+
+**B) ข้อมูล/ชนิด (single source of truth)**
+
+- `src/lib/site-content.ts`
+  - `footerLinks` ชี้ route จริง: About → `/#statistics` · Support → `/support` · Privacy → `/privacy` · Terms → `/terms`
+  - เพิ่ม `COPYRIGHT_HOLDER` (`Sonya'z Grace Divaparadise`), `RECORDS_LABEL` (`Divaparadises Records`), `FOOTER_DESCRIPTION`, `FOOTER_CREDIT`
+  - เพิ่ม `platformFooterRules` + `platformFooterDefault` (ตาราง config ของ footer ระดับแพลตฟอร์ม)
+- `src/types/site.ts` — เพิ่ม `FooterTone`, `FooterVariant`, `PlatformFooterRule`
+
+**C) จุดติดตั้ง (mount ครั้งเดียว)**
+
+```tsx
+// src/app/layout.tsx
+<body className="flex min-h-full flex-col …">
+  <MotionProvider>
+    <div className="flex min-h-dvh flex-1 flex-col">
+      {children}
+      <PlatformFooter />   {/* / → full · /auth/** → compact+iri · /dashboard/** → compact + เยื้อง sidebar */}
+    </div>
+  </MotionProvider>
+</body>
+```
+
+**D) ไฟล์ที่แก้ (ถอด footer รายหน้าออก + เปลี่ยน `min-h-dvh` → `flex-1` ให้ footer อยู่ท้ายพอดี)**
+
+| ไฟล์ | สิ่งที่แก้ |
+|---|---|
+| `src/app/page.tsx` | ลบ `<Footer />` ออกจากหน้า · wrapper เป็น `flex flex-1 flex-col` |
+| `src/components/layout/legal-page.tsx` | ครอบด้วย `flex flex-1 flex-col` · ตัดลิงก์ Terms/Privacy ที่ซ้ำกับ footer |
+| `src/components/auth/auth-shell.tsx` | **ลบ prop `footer`** · โครงเป็น `flex flex-1 flex-col` (footer มาจาก layout) |
+| `src/app/auth/{login,error,forgot-password,update-password,register/success}/page.tsx` | ลบ `footer="© DIVAPARADISES …"` ที่ hardcode |
+| `src/app/auth/register/page.tsx` | ลบ `© 2026 Divaparadises.com` ที่ hardcode |
+| `src/components/dashboard/DashboardLayout.tsx` | ถอด footer ในเลย์เอาต์ · `flex-1` ทั้ง outer/inner |
+| `src/components/dashboard/SectionPlaceholder.tsx`, `src/app/dashboard/page.tsx`, `src/app/profile/page.tsx` | fallback ใช้ `flex flex-1` (กัน footer ถูกดันตกจอ) |
+| `src/app/notes/page.tsx`, `src/app/protected/page.tsx` | ใช้ wrapper `flex flex-1 flex-col` |
+| `README.md` | เพิ่มหัวข้อ 0 (สัญลักษณ์สถานะ/กติกาการบันทึก) · ปรับผังโครงสร้าง · ตาราง Stack/Assets มีสถานะ · หัวข้อ 6.0–6.2 · บันทึกนี้ · Growth Log |
+
+**E) ไฟล์ที่ลบ (ภายในรอบเดียวกัน)**
+
+- `src/components/layout/site-footer.tsx` — ถูกสร้างเป็น footer เล็กแยก แล้วรวมเข้าแม่แบบ `footer.tsx` (ไม่มีไฟล์นี้เหลืออยู่แล้ว)
+
+**F) ผลทดสอบ (รันจริง 2026-12-03)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npx tsc --noEmit` (ชั่วคราว exclude `.next/types` ที่ค้างจาก route ที่ถูกลบ) | ✅ `TSC_EXIT=0` |
+| 2 | `npx eslint src` (ทั้งโปรเจกต์) | ✅ `ESLINT_EXIT=0` |
+| 3 | `tsx` ทดสอบ rule resolver 12 path | ✅ `/`→full · `/terms`→compact/default · `/auth/*`→compact/iri · `/dashboard*`,`/profile`→compact + `md:pl-20 lg:pl-64` |
+| 4 | dev server เรนเดอร์ 10 หน้า (`/`, `/terms`, `/privacy`, `/support`, `/auth/{register,login,forgot-password,register/success}`, `/notes`, `/protected`) | ✅ 200 ทุกหน้า · **`<footer>` = 1 ทุกหน้า** (ไม่ซ้ำ) · variant/tone ตรงตาม rule · `Divaparadises Records` 1 · `All Rights Reserved.` 1 · ปี 2 จุด |
+| 5 | dashboard 6 route (`/dashboard`, `/profile`, `/dashboard/{wallet,music,settings,novels}`) | ✅ compile ผ่าน → `307` (redirect ตอนไม่ล็อกอิน) ไม่มี 500 |
+| 6 | ตรวจ HTML จริง | ✅ auth: `border-iri-line/70 bg-iri-void` · legal: `border-white/5 bg-ink-soft/60` · ปีเป็น `<span>2026</span>` |
+| 7 | ตรรกะปีอัตโนมัติ (node) | ✅ วันนี้ → `2026` · วันที่ปี 2027 → `2027` |
+| 8 | `npm run build` | ❌ ติดข้อความเดิม (ไม่เกี่ยวกับงานนี้): `Conflicting route and page at /auth/login` — งาน auth refactor ที่ยังไม่ commit |
+
+**G) หมายเหตุ / สิ่งที่ยังค้าง**
+
+- `npm run verify` ยังไม่ผ่านเพราะ `build` ติด conflict ข้างต้น (`lint` / `tsc` ผ่าน 0 ทั้งคู่)
+- การทดสอบหน้า dashboard/profile ต้อง park ไฟล์ `src/app/auth/login/route.ts` ชั่วคราว (เพราะ conflict ทำให้แอปเตรียมตัวไม่ผ่าน) — คืนไฟล์ทุกครั้งหลังทดสอบ (`RESTORED=True`) และไม่มีไฟล์ `.checkbak` ค้าง
+- ข้อความลิขสิทธิ์/ลิงก์ทั้งหมดแก้ที่ `src/lib/site-content.ts` ที่เดียว
+- เพิ่มหน้าใหม่ไม่ต้องประกาศ `<Footer />` เอง — ได้ compact/default อัตโนมัติ หรือเพิ่ม rule บรรทัดเดียวใน `platformFooterRules`
 
 ### 2026-12-02 — รวมระบบ Auth เป็น Supabase ชุดเดียว + ธีม Iridescent · ✅ ทดสอบผ่าน
 
@@ -1475,9 +1660,54 @@ turbopack: {
 ### Template สำหรับเพิ่มประวัติครั้งถัดไป
 
 ```markdown
-### YYYY-MM-DD — <package> `x.y.z` → `a.b.c` · ✅ ทดสอบผ่าน
-- เหตุผล:
-- ไฟล์ที่แก้:
-- ผลทดสอบ: lint / tsc / build / runtime / CSS output
+### YYYY-MM-DD — <หัวข้อ> · <ป้ายสถานะ>
+- ประเภท: เพิ่ม / แก้ไข / ลบ / ทดลอง / พักไว้
+- สถานะก่อน → หลัง: ⏳ → 🧪 → ✅ (หรือคงเดิม)
+- ไฟล์ที่เพิ่ม / แก้ / เลิกใช้
+- ผลทดสอบ: lint / tsc / build / runtime / manual (ต้องมาจากการรันจริง)
+- สิ่งที่ยังค้าง / เงื่อนไขที่จะเลื่อนสถานะ
 ```
+
+---
+
+## 10) บันทึกการเติบโตของระบบ (Growth Log)
+
+สรุปวงจรชีวิตของแต่ละส่วน: **วางแผน (⏳) → ทดลอง (🧪) → ใช้งานจริง (✅)** โดยอ้างอิงบันทึกในหัวข้อ 9
+
+| ส่วนของระบบ | วางแผน / เตรียม | ทดลอง | ใช้งานจริง | สถานะปัจจุบัน |
+|---|---|---|---|---|
+| Tailwind v4 + design tokens (`tailwind.css`) | 2026-12-01 | 2026-12-01 (`4.3.3` → `4.3.5`) | 2026-12-01 | ✅ |
+| Home page: Animated Cards + Parallax | 2026-12-01 | 2026-12-01 | 2026-12-01 | ✅ |
+| Home page: Cinematic Hero (GSAP timeline + ScrollTrigger) | 2026-12-01 | 2026-12-01 (ระยะ 1–2) | 2026-12-01 | ✅ |
+| Home page: 3D Cosmic Background (Three/R3F/Drei, lazy) | 2026-12-01 | 2026-12-01 | 2026-12-01 | ✅ |
+| Home page: Assets (`novel-covers`, `gifts`, `scene-*`) | 2026-12-01 | 2026-12-01 | 2026-12-01 | ✅ (8/12 ปก · ไฟล์ที่เหลือ ⏳) |
+| PostgreSQL 18.4 local (portable) | 2026-12-01 | 2026-12-01 | 2026-12-01 | ✅ (เครื่องมือ dev) |
+| Prisma 7.10.1 + migrations + seed | 2026-12-01 | 2026-12-01 | — | ⏳ (แอปไม่เรียกใช้) |
+| Supabase (Auth + `profiles` + `notes` + RPC) | 2026-12-01 | 2026-12-02 | 2026-12-02 | ✅ |
+| Auth pages (iridescent theme) | 2026-12-02 | 2026-12-02 | 2026-12-02 | ✅ |
+| Register (username check / avatar / country flags) | 2026-12-02 | 2026-12-02 (Phase 3) | 2026-12-02 | ✅ |
+| Legal pages (`/terms`, `/privacy`, `/support`) | 2026-12-02 | 2026-12-02 | 2026-12-02 | ✅ (เนื้อหาฉบับร่าง) |
+| Profile + `PATCH /api/profile` | 2026-12-01 | 2026-12-01 | 2026-12-01 | ✅ |
+| Footer ลิขสิทธิ์ (ข้อความในหน้าแรก) | 2026-12-03 | 2026-12-03 | 2026-12-03 | ✅ → ถูกยกระดับเป็นแพลตฟอร์ม |
+| Footer เล็กทุกหน้า + ปีอัตโนมัติ | 2026-12-03 | 2026-12-03 | 2026-12-03 | ✅ → รวมเข้าแม่แบบ |
+| Footer แม่แบบ (`<Footer variant/tone>`) | 2026-12-03 | 2026-12-03 | 2026-12-03 | ✅ |
+| **Footer ระดับแพลตฟอร์ม (`<PlatformFooter />`)** | 2026-12-03 | 2026-12-03 | **2026-12-03** | ✅ |
+| ระบบป้ายสถานะ + กติกาการบันทึก (README) | 2026-12-03 | 2026-12-03 | 2026-12-03 | ✅ |
+| `src/features/*` (novel / reader / studio) | 2026-12-01 | — | — | ⏳ |
+| `src/services/*` (data-access layer) | 2026-12-01 | — | — | ⏳ |
+| Wallet / Gifts จริง / Novel editor / Music studio / AI music | 2026-12-01 | — | — | ⏳ (placeholder) |
+| Supabase Storage buckets | 2026-12-01 | — | — | ⏳ |
+| Auth hero แบบวิดีโอ (`Star.mp4`) · `Text3D` · ฟอนต์แบรนด์ | 2026-12-01 | — | — | ⏳ |
+| `zod` validation layer | 2026-12-02 | — | — | ⏳ |
+
+### 10.1) บทเรียนที่บันทึกไว้ (Lessons learned)
+
+| หัวข้อ | บทเรียน |
+|---|---|
+| Next 16 Cache Components | อ่าน `new Date()` ใน server component ตอน prerender ไม่ได้ → ใช้ client component + `useSyncExternalStore` (มี `ClientDate` และ `CopyrightYear` เป็นแบบอย่าง) |
+| Footer ที่ mount ใน layout | ต้องเปลี่ยน page shell จาก `min-h-dvh` → `flex-1` ไม่งั้น footer จะถูกดันตกจอ (เกิน 1 viewport) |
+| Route conflict | ไฟล์ `route.ts` และ `page.tsx` ใน path เดียวกันทำให้ **ทั้งแอป** เตรียมตัวไม่ผ่าน (ไม่ใช่แค่ route นั้น) — ต้องเลือกอย่างใดอย่างหนึ่ง |
+| Prisma generate | หลังแก้ `schema.prisma` ต้อง `prisma generate` ก่อนใช้ client (seed ล้มเหลวถ้าไม่ generate) |
+| Tailwind v4 | token หลักอยู่ใน `@theme` (CSS-first) · `tailwind.config.mts` เป็นชั้นเสริม · `images.qualities` ต้องประกาศก่อนใช้ quality อื่นนอกจาก 75 |
+| Auth refactor | ระบบ HMAC + Prisma เดิมถูกแทนด้วย Supabase ทั้งหมด — โมเดล/สคริปต์ที่เกี่ยวข้องถูกพักไว้ (⏳) ไม่ลบ |
 

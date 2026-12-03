@@ -98,6 +98,12 @@ function mapError(err: unknown): string {
   if (lower.includes("weak") || lower.includes("short") || lower.includes("characters"))
     return "Password is too weak. Use 8+ characters with uppercase, lowercase and a number.";
 
+  if (lower.includes("database error"))
+    return "สมัครไม่สำเร็จ — username หรืออีเมลนี้อาจถูกใช้ไปแล้ว กรุณาเปลี่ยนแล้วลองใหม่";
+
+  if (lower.includes("rate limit") || lower.includes("too many"))
+    return "พยายามบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่";
+
   if (lower.includes("network") || lower.includes("fetch"))
     return "Network error. Please check your connection and try again.";
 
@@ -145,7 +151,7 @@ export function RegisterForm() {
     try {
       setLoading(true);
 
-      const { error } = await getSupabase().auth.signUp({
+      const { data, error } = await getSupabase().auth.signUp({
         email: values.email.trim(),
         password: values.password,
         options: {
@@ -164,7 +170,15 @@ export function RegisterForm() {
 
       if (error) throw error;
 
-      router.push(`/register/success?email=${encodeURIComponent(values.email.trim())}`);
+      // ถ้าโปรเจกต์เปิด "autoconfirm" (ไม่ต้องยืนยันอีเมล) Supabase จะคืน session มาทันที
+      if (data.session) {
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
+
+      // ปกติ: ต้องยืนยันอีเมลก่อน → ไปหน้า success (path ใหม่)
+      router.push(`/auth/register/success?email=${encodeURIComponent(values.email.trim())}`);
     } catch (err) {
       setServerError(mapError(err));
     } finally {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PlatformFooter } from "@/components/layout/platform-footer";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
 
@@ -26,7 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-ink font-sans text-paper antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {/* คอลัมน์กลางของแพลตฟอร์ม — หน้าไหนก็ได้ footer นี้โดยไม่ต้องประกาศเอง */}
+          <div className="flex min-h-dvh flex-1 flex-col">
+            {children}
+            <PlatformFooter />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

@@ -15,11 +15,13 @@ export default async function ProtectedPage() {
   }
 
   return (
-    <div className="flex h-svh w-full items-center justify-center gap-2">
-      <p>
-        Hello <span>{data.claims.email}</span>
-      </p>
-      <LogoutButton />
+    <div className="flex flex-1 w-full flex-col bg-ink text-paper">
+      <main className="flex flex-1 items-center justify-center gap-2">
+        <p>
+          Hello <span>{data.claims.email}</span>
+        </p>
+        <LogoutButton />
+      </main>
     </div>
   )
 }

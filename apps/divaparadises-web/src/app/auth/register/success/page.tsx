@@ -22,7 +22,6 @@ export default async function RegisterSuccessPage({ searchParams }: SuccessPageP
     <AuthShell
       title="ยืนยันอีเมลของคุณ"
       subtitle="เหลืออีกขั้นเดียวก็เริ่มใช้งานได้"
-      footer="© DIVAPARADISES · Creative Universe Platform"
     >
       <SignUpSuccessContent email={email ?? ""} />
     </AuthShell>

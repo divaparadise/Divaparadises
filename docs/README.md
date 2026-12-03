@@ -2,7 +2,10 @@
 
 เอกสารโปรเจกต์ Divaparadises.com
 
-- [`../README.md`](../README.md) — โครงสร้างโปรเจกต์ + คำสั่งติดตั้ง + ขั้นตอนตรวจสอบ
+- [`../README.md`](../README.md) — โครงสร้างโปรเจกต์ + คำสั่งติดตั้ง + ขั้นตอนตรวจสอบ (**อ่านเท่านั้น ห้ามแก้**)
+- [`../AI_RULES.md`](../AI_RULES.md) — กติกาการทำงานของ AI agent (7 ข้อ)
+- [`../PROJECT_CANON.md`](../PROJECT_CANON.md) — ข้อกำหนดกลางของโปรเจกต์
+- [`work-log.md`](work-log.md) — บันทึกการทำงานของ AI agent (🧪 รอทดลอง / ✅ ผ่านแล้ว)
 - [`dev-workflow.md`](dev-workflow.md) — workflow การพัฒนา (branch → quality gate → PR → CI/CD → deploy)
 - [`vercel-pipeline.md`](vercel-pipeline.md) — Vercel deployment pipeline + GitHub Actions
 - [`branch-protection.md`](branch-protection.md) — การตั้งค่า branch protection ที่ `main`

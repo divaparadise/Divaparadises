@@ -267,7 +267,7 @@ migrations: {
 const ROLES = [
   { name: "ADMIN", description: "ผู้ดูแลระบบ — สิทธิ์เต็มทุกส่วน" },
   { name: "MODERATOR", description: "ผู้ดูแลเนื้อหา — ตรวจสอบ/จัดการคอนเทนต์" },
-  { name: "MEMBER", description: "สมาชิกทั่วไป — อ่าน/ฟัง/คอมเมนต์" },
+  { name: "USER", description: "ผู้ใช้ทั่วไป — อ่าน/ฟัง/คอมเมนต์" },
 ] as const;
 
 for (const role of ROLES) {
@@ -288,7 +288,7 @@ npm run db:seed      # หรือ npx prisma db seed
 ```text
 ✔ ADMIN  (c5be259a-84ce-4992-bfa2-6240cb522429)
 ✔ MODERATOR  (63bf0656-ce79-4b36-bbc9-37093c417523)
-✔ MEMBER  (3fa0609f-9a0a-40c1-b946-d5dc19e7a0c7)
+✔ USER  (3fa0609f-9a0a-40c1-b946-d5dc19e7a0c7)
 Total roles: 3
 ```
 

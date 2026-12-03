@@ -1,0 +1,316 @@
+# WORK LOG — บันทึกการทำงานของ AI Agent
+
+> **กติกาของไฟล์นี้:** **อ่านก่อนเริ่มงานทุกครั้ง** และ **เพิ่มบันทึกใหม่ต่อท้าย (append-only) ทันทีเมื่อจบงาน — ไม่ต้องรอคำสั่ง**
+> **ห้ามแก้ไข / ลบ / เขียนทับรายการเดิม** (แม้เพื่อเปลี่ยนสถานะ) · สถานะเริ่มต้น 🧪 · เมื่อผู้ใช้ยืนยันให้ **เพิ่มบันทึกใหม่** ว่า "✅ ยืนยันแล้ว"
+> **`README.md` = อ่านอย่างเดียว** — ห้ามบันทึกหรือแก้ไข เว้นแต่ได้รับคำสั่ง **"อนุมัติ"** (ดู [`AI_RULES.md`](../AI_RULES.md) ข้อ 2)
+> ประวัติระดับโปรเจกต์ (Changelog/Growth Log) อยู่ใน [`README.md` หัวข้อ 9–10](../README.md) — **อ่านเท่านั้น**
+
+## ป้ายสถานะ
+
+| ป้าย | ความหมาย |
+|---|---|
+| ✅ | ทดลองใช้งานผ่านแล้ว และผู้ใช้ยืนยัน |
+| 🧪 | ทำเสร็จแล้ว รอการทดลองใช้งานจริง |
+| ⏳ | วางแผน/เตรียมโครง/พักไว้ |
+
+---
+
+## 🧪 รอการทดลองใช้งาน
+
+### 2026-12-03 — ปรับกติกา: work-log เป็น append-only · README รอคำสั่ง "อนุมัติ"
+
+- **ประเภท:** แก้ (เอกสาร/กติกา) — ไม่แตะโค้ด
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยัน
+- **สิ่งที่เปลี่ยน**
+  - `docs/work-log.md` = **อ่าน + เพิ่มบันทึกเท่านั้น (append-only)** — agent เพิ่มรายการใหม่ได้เองทันทีเมื่อจบงาน แต่ **ห้ามแก้ไข/ลบ/เขียนทับรายการเดิม แม้เพื่อเปลี่ยนสถานะ**
+  - `README.md` = **อ่านอย่างเดียว** — ห้ามบันทึก/แก้ไข/เพิ่ม จะทำได้เมื่อผู้ใช้สั่ง **"อนุมัติ"** เท่านั้น
+  - เมื่อผู้ใช้ยืนยัน → **เพิ่มบันทึกใหม่** ว่า "✅ ยืนยันแล้ว" (ไม่แก้รายการเดิม)
+- **ไฟล์ที่แก้**
+  - `AI_RULES.md` — ข้อ 2 (README = อ่านอย่างเดียว + คำสั่ง "อนุมัติ"), ข้อ 6 (append-only), ข้อ 7 (✅ เมื่อได้รับอนุมัติ) + ตาราง `Work Log Protocol` (อนุญาต/ห้าม)
+  - `AI_AGENT_RULES.md` — bullet ระหว่าง/หลังทำงาน: README อ่านอย่างเดียว · work-log append-only
+  - `docs/dev-workflow.md` — ขั้น 6 Log และขั้น 7 Commit/PR
+  - `docs/work-log.md` — หัวไฟล์ระบุกติกาใหม่
+- **ไม่แก้:** `README.md` (diff ยังเป็น +282/−52 เท่าเดิม)
+- **ผลทดสอบ (รันจริง)**
+  - code fence สมดุลทุกไฟล์: `AI_RULES.md` 4 · `AI_AGENT_RULES.md` 0 · `docs/dev-workflow.md` 10 · `docs/work-log.md` 2 · `PROJECT_CANON.md` 0 · `docs/README.md` 0
+  - secret scan 6 ไฟล์ → `secret_hits=0`
+  - `git status` (เอกสาร) → `M AI_AGENT_RULES.md` · `M docs/README.md` · `M docs/dev-workflow.md` · `?? AI_RULES.md` · `?? PROJECT_CANON.md` · `?? docs/work-log.md`
+- **ค้าง:** รอผู้ใช้ยืนยันกติกา → เพิ่มบันทึกใหม่ "✅ ยืนยันแล้ว" (ไม่แก้รายการนี้)
+
+### 2026-12-03 — ปรับกติกา: `work-log.md` บันทึกอัตโนมัติ + ต้องอ่านก่อนเริ่มงาน
+
+- **ประเภท:** แก้ (เอกสาร/กติกา) — ไม่แตะโค้ด
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยัน
+- **สิ่งที่เปลี่ยน:** `docs/work-log.md` เป็น **ข้อยกเว้นเดียว** ที่ agent อ่านก่อนเริ่มงานและเขียนบันทึกได้เองทันทีเมื่อจบงาน โดยไม่ต้องรอคำสั่ง — ส่วน `README.md` ยังคง **ห้ามแก้จนกว่าผู้ใช้จะสั่ง**
+- **ไฟล์ที่แก้**
+  - `AI_RULES.md` — ข้อ 6 ระบุ "ทันทีโดยไม่ต้องรอคำสั่ง" + เพิ่มหัวข้อ `Work Log Protocol` (อ่านก่อน/บันทึกทันที/เลื่อน ✅ เมื่อยืนยัน)
+  - `AI_AGENT_RULES.md` — bullet "ระหว่างและหลังทำงาน" ระบุอ่านก่อนเริ่มงาน + บันทึกทันที
+  - `docs/dev-workflow.md` (ขั้น 6 Log) — ระบุอ่านก่อนเริ่มงาน + บันทึกทันที
+  - `docs/work-log.md` — หัวไฟล์ระบุกติกาใหม่
+- **ไม่แก้:** `README.md`
+- **ผลทดสอบ (รันจริง)**
+  - code fence สมดุลทุกไฟล์: `AI_RULES.md` 4 · `AI_AGENT_RULES.md` 0 · `docs/dev-workflow.md` 10 · `docs/work-log.md` 2
+  - secret scan 4 ไฟล์ → `secret_hits=0`
+  - `git status` (เฉพาะเอกสาร) → `M AI_AGENT_RULES.md` · `M docs/README.md` · `M docs/dev-workflow.md` · `?? AI_RULES.md` · `?? PROJECT_CANON.md` · `?? docs/work-log.md` (README ไม่ถูกแก้ในรอบนี้)
+- **ค้าง:** รอผู้ใช้ยืนยัน → เลื่อนเป็น ✅
+
+### 2026-12-03 — วางกติกาการทำงานของ AI Agent (AI_RULES · PROJECT_CANON · WORK LOG)
+
+- **ประเภท:** เพิ่ม (เอกสาร/กติกา) — ไม่แตะโค้ดแอป
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยันใช้งานจริง
+- **ไฟล์ที่เพิ่ม**
+  - `AI_RULES.md` — กติกา 7 ข้อ (อ่าน README อย่างเดียว · ห้ามแก้ README · ห้ามเพิ่มไอเดีย · ห้าม Git อัตโนมัติ · ทำตามแผน · บันทึก work-log · เลื่อน ✅ เมื่อยืนยัน)
+  - `PROJECT_CANON.md` — ข้อกำหนดกลาง (อ้างอิงแหล่งจริง ไม่คัดลอกซ้ำ)
+  - `docs/work-log.md` — ไฟล์นี้
+- **ไฟล์ที่แก้**
+  - `AI_AGENT_RULES.md` — แก้รายการอ้างอิงที่ไม่มีอยู่จริง (`PROJECT_CANON.md`, `AI_RULES.md` ตอนนี้มีแล้ว) และเพิ่มลำดับการอ่าน + กติกาการบันทึก
+  - `docs/dev-workflow.md` — หัวข้อ 7 เพิ่มขั้น "อ่าน README" และ "บันทึก work-log"
+  - `docs/README.md` — เพิ่มลิงก์เอกสารใหม่
+- **ไม่แก้:** `README.md` (ตามคำสั่ง — เก็บไว้ตามที่แก้แล้ว)
+- **ผลทดสอบ (รันจริง)**
+  - ตรวจลิงก์ไฟล์ที่อ้างถึง 11 ไฟล์ → มีอยู่จริงครบทุกไฟล์ (`README.md` · `AI_RULES.md` · `AI_AGENT_RULES.md` · `PROJECT_CANON.md` · `PROJECT_ENVIRONMENT_RULES.md` · `docs/dev-workflow.md` · `docs/work-log.md` · `docs/README.md` · `docs/supabase-audit.md` · `apps/divaparadises-web/AGENTS.md` · `.agents/skills/prompt/CLINE_MASTER.md`)
+  - code fence ในไฟล์ใหม่/ไฟล์แก้: `AI_RULES.md` 4 (สมดุล) · `docs/work-log.md` 2 (สมดุล) · `PROJECT_CANON.md` 0 · `AI_AGENT_RULES.md` 0
+  - secret scan 6 ไฟล์ → `secret_hits=0`
+  - `git status` → เอกสารเท่านั้น: `M AI_AGENT_RULES.md` · `M docs/README.md` · `M docs/dev-workflow.md` · `?? AI_RULES.md` · `?? PROJECT_CANON.md` · `?? docs/work-log.md` (README ไม่ถูกแก้ในรอบนี้)
+- **ค้าง:** รอผู้ใช้ตรวจทานถ้อยคำกติกาและยืนยัน → เลื่อนเป็น ✅
+
+### 2026-12-03 — Footer ระดับแพลตฟอร์ม (`<Footer />` + `<PlatformFooter />` + ปีอัตโนมัติ)
+
+- **ประเภท:** เพิ่ม/แก้ (โค้ด)
+- **สถานะ:** 🧪 ทำเสร็จและทดสอบ dev แล้ว แต่ **ยังไม่ผ่าน quality gate เต็ม** (`npm run build` ติด `Conflicting route and page at /auth/login` จากงาน auth refactor ที่ยังไม่ commit)
+- **ไฟล์ที่เพิ่ม:** `src/components/layout/footer.tsx` · `src/components/layout/platform-footer.tsx` · `src/components/ui/copyright-year.tsx`
+- **ไฟล์ที่แก้:** `src/app/layout.tsx` · `src/app/page.tsx` · `src/components/layout/legal-page.tsx` · `src/components/auth/auth-shell.tsx` · `src/components/dashboard/DashboardLayout.tsx` · `src/components/dashboard/SectionPlaceholder.tsx` · `src/app/{dashboard,profile,notes,protected}/page.tsx` · `src/app/auth/{login,error,forgot-password,update-password,register}/…` · `src/lib/site-content.ts` · `src/types/site.ts`
+- **ไฟล์ที่ลบ:** `src/components/layout/site-footer.tsx` (รวมเข้าแม่แบบ)
+- **ผลทดสอบ (รันจริง)**
+  - `tsc --noEmit` → 0 · `eslint src` → 0
+  - dev server: 10 หน้า → 200 ทุกหน้า และ `<footer>` = 1 ต่อหน้า (variant/tone ตรงตาม `platformFooterRules`)
+  - dashboard/profile 6 route → 307 (redirect ตอนไม่ล็อกอิน) ไม่มี 500
+  - ตรรกะปี: วันนี้ → 2026 · วันที่ปี 2027 → 2027
+- **ค้าง:** `npm run build` ยังติด route conflict (`/auth/login` มีทั้ง `route.ts` และ `page.tsx`) → ต้องแก้ก่อนจึงจะเลื่อนเป็น ✅
+
+### 2026-12-03 — ปรับโครงสร้าง README (ป้ายสถานะ · ผัง · Roadmap · Growth Log)
+
+- **ประเภท:** แก้เอกสาร
+- **สถานะ:** 🧪 ทำเสร็จ (ผู้ใช้สั่งให้เก็บไว้ตามที่แก้แล้ว)
+- **ขอบเขต:** หัวข้อ 0 (สัญลักษณ์สถานะ/กติกา) · หัวข้อ 1 ผังโครงสร้าง · 2.0 Stack + สถานะ · 2.2 Assets + สถานะ · 4 คำสั่ง · 5 Verification · 6.0–6.2 สถานะ/Roadmap/ข้อจำกัด · 9 Changelog `2026-12-03` · 10 Growth Log
+- **ผลทดสอบ:** `##` 11 หัวข้อ (0–10) · code fence 68 (สมดุล) · secret scan ไม่พบค่าจริง (พบเฉพาะ placeholder `<APP_PASSWORD>`) · ลิงก์ `docs/*.md` มีจริงทั้ง 3 ลิงก์
+- **ค้าง:** มีข้อความใน README หัวข้อ 0 ที่ขัดกับกฎใหม่ ("บันทึกทันที") — **ไม่แก้ตามคำสั่ง** รอผู้ใช้พิจารณาเอง
+
+### 2026-12-03 — Profile Page: เปลี่ยนป้าย role เป็น Account + เพิ่มส่วนที่ขาด (Cover/Username/Birthday/Privacy/Stats)
+
+- **ประเภท:** เพิ่ม/แก้ (โค้ด UI) — ไม่แตะฐานข้อมูล / RLS / Storage / auth
+- **สถานะ:** 🧪 ทำเสร็จและทดสอบผ่าน quality gate แล้ว รอผู้ใช้ยืนยัน
+- **สิ่งที่เปลี่ยน**
+  - ป้าย role บน UI เปลี่ยนจาก `"MEMBER"` → **`Account`** ผ่านค่าคงที่ใหม่ `ACCOUNT_ROLE_LABEL` ใน `src/lib/site-content.ts` (แหล่งเดียว)
+  - หน้า `/profile` เพิ่มส่วนที่ยังไม่มี: Cover + Avatar, Display Name, Username (`@handle`), Country, Bio, Birthday, Privacy Settings และการ์ด Account Stats (Level / EXP / Points / Member Since)
+  - หน้า `/profile` ยังคงฟอร์มแก้ไขเดิม (`ProfileForm` + `PATCH /api/profile`) และ `ProfileCard` เดิมไว้
+- **ไฟล์ที่เพิ่ม:** `src/components/profile/profile-sections.tsx` (`ProfileCover` · `ProfileIdentity` · `ProfileBirthdayPrivacy` · `ProfileStatsCard` — presentational ล้วน ไม่มี hook)
+- **ไฟล์ที่แก้:** `src/app/profile/page.tsx` · `src/app/dashboard/page.tsx` · `src/components/dashboard/SectionPlaceholder.tsx` · `src/lib/site-content.ts`
+- **ไม่แก้:** `ProfileCard.tsx` / `DashboardHeader.tsx` / `DashboardLayout.tsx` (ใช้ร่วมกับ dashboard) · `ProfileForm.tsx` · `README.md` · `.env*` · Supabase schema/RLS/Storage
+- **ข้อจำกัดที่ทราบ:** `cover_url`, `date_of_birth`, `date_of_birth_visibility`, `level`, `exp`, `points` **ยังไม่มีคอลัมน์ใน `public.profiles`** → แสดงสถานะ "ยังไม่เปิดใช้งาน"/ค่าเริ่มต้น (Level 1 · EXP 0 · Points 0) และปุ่ม Privacy เป็น `disabled` ไม่ใช้ข้อมูลจำลอง
+- **ผลทดสอบ (รันจริง)**
+  - `npx eslint src/app/profile src/components/profile src/app/dashboard/page.tsx src/components/dashboard/SectionPlaceholder.tsx src/lib/site-content.ts` → `ESLINT_EXIT=0`
+  - `npx tsc --noEmit` → `TSC_EXIT=0`
+  - `npm run build` (พัก `src/app/auth/login/route.ts` ชั่วคราวเพราะ conflict เดิม) → `BUILD_EXIT=0` · `/profile` และ `/dashboard` ขึ้นใน route table (Partial Prerender) · คืนไฟล์แล้ว `RESTORED=True` · ไม่มี `.checkbak` ค้าง
+  - runtime `npm run start -p 3300` → `SERVER_UP=True` · `/profile` → **307** · `/dashboard` → **307** (ผู้ใช้ยังไม่ล็อกอิน)
+  - `git status` → 4 ไฟล์แก้ + 1 ไฟล์ใหม่ (`profile-sections.tsx`)
+- **ค้าง / ความเสี่ยง**
+  - `npm run build` บน working tree ปัจจุบันยังติด `Conflicting route and page at /auth/login` (ปัญหาก่อนหน้า ไม่เกี่ยวกับงานนี้) → ต้องแก้ในงาน auth refactor ก่อน `npm run verify` จึงจะผ่าน
+  - ยังไม่ได้เห็นผลเรนเดอร์จริงตอนล็อกอิน (ไม่มีบัญชีทดสอบในรอบนี้) — ต้องยืนยันด้วยตาบนเบราว์เซอร์
+  - ป้าย `Member Area` (sidebar) และหัวข้อ `Member Code` ใน `ProfileCard` ยังใช้คำว่า Member ตามเดิม (คนละเรื่องกับ role)
+
+### 2026-12-03 — Terminology refactor: Member → Account / User (UI + Prisma + DB local)
+
+- **ประเภท:** แก้ (โค้ด + ฐานข้อมูล dev) — ไม่แตะ Business Logic / Routing / Authentication Flow
+- **สถานะ:** 🧪 ทำเสร็จและทดสอบผ่าน quality gate + migration จริงแล้ว รอผู้ใช้ยืนยัน
+- **บริบท:** คำว่า Member/Members มาจากแผน MESy.com ซึ่งเป็นคนละโปรเจกต์ — DIVAPARADISES ใช้ Account (Authentication Identity) / User (Platform User) / Profile (Public Information)
+- **Database (PostgreSQL local — dev):** `members` → `accounts` · `member_code` → `user_code` · `wallets.member_id` / `profiles.member_id` → `account_id` · enum `MemberStatus` → `AccountStatus` · role `MEMBER` → `USER` (id เดิม) · เปลี่ยนชื่อ constraint/index ที่มีคำว่า member ทั้งหมด
+  - backup ก่อนรัน: `backups/pre-rename-20261203-194237.dump` (18,521 bytes, pg_dump -F c)
+  - migration ใหม่: `prisma/migrations/20261203195000_rename_member_to_account/{migration.sql,down.sql}` (ไม่แก้ migration เดิม 9 ไฟล์)
+  - ข้อมูลยังครบ: accounts=2 · profiles=2 · wallets=2 · transactions=1
+- **Prisma:** `schema.prisma` → `model Account` (`@@map("accounts")`) · `userCode @map("user_code")` · `accountId @map("account_id")` · `enum AccountStatus` · `seed.ts` → seed `ADMIN`/`MODERATOR`/`USER`, `seedAccount`, `DEMO.userCode`
+- **UI / Props / Variables:**
+  - `memberCode` → `userCode` (`dashboard/page.tsx`, `profile/page.tsx`, `ProfileCard.tsx`)
+  - `memberSince` → `joinedSince` (`profile-sections.tsx`, `profile/page.tsx`)
+  - labels: `Member Code` → `User Code` · `Member Since` → `Joined DIVAPARADISES` · `Member Area` → `User Area` · `Member dashboard` → `User dashboard` · สถิติหน้าแรก `Members` → `Users` (id `members` → `users`) · hero copy "memberships" → "subscriptions"
+- **Supabase (ตรวจด้วย SQL read-only):** public tables = `notes`, `profiles` — ไม่มี member ใน table/column/type/function/trigger/policy (เหลือเฉพาะ `pg_auth_members` ซึ่งเป็นของ PostgreSQL เอง) · RLS เปิดทั้ง 2 ตาราง
+- **เอกสาร:** `docs/auth-testing.md` (SQL `FROM members` → `accounts`, `demoMember` → `demoAccount`) · `docs/prisma-setup.md` (seed `USER`) · `README.md` เฉพาะส่วนสถานะปัจจุบัน (Models/Seed/db:seed) — **ไม่แก้ changelog ย้อนหลัง**
+- **ไม่แก้:** `docs/supabase-audit.md` (ประวัติ + role จริง `member_admin`/`mesy_member` ของ Supabase เก่า) · `docs/archive/*` · migration เดิม 9 ไฟล์ · `.agents/skills/*` (ตัวอย่างจาก skill ภายนอก)
+- **ผลทดสอบ (รันจริง)**
+  - `prisma validate` → valid · `prisma migrate deploy` → applied `20261203195000_rename_member_to_account` · `prisma migrate status` → 10 migrations, **up to date**
+  - `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` → `-- This is an empty migration.` (DB ตรงกับ schema, exit 0)
+  - `prisma db seed` รัน 2 ครั้ง → idempotent (`✔ Account: demo@… (DEMO-0001) updated`, role `USER`, ไม่เกิดข้อมูลซ้ำ)
+  - `npx tsc --noEmit` → 0 · `npx eslint src` → 0
+  - `npm run build` (พัก `auth/login/route.ts` ชั่วคราว) → `BUILD_EXIT=0` · คืนไฟล์แล้ว `RESTORED=True` · ไม่มี `.checkbak`
+  - runtime `npm start -p 3300` → `/` 200 · `/notes` 200 · `/profile` 307 · `/dashboard` 307
+  - scan `src` (ไม่รวม generated) → **0 รายการ** ที่มีคำว่า member/citizen/queue follower
+- **ค้าง / ความเสี่ยง**
+  - `npm run build` บน working tree ยังติด `Conflicting route and page at /auth/login` (ปัญหาเดิม ไม่เกี่ยวกับงานนี้)
+  - README ส่วน changelog (วันที่ 2026-12-01/02) ยังมีคำว่า `MEMBER`/`members` ตามประวัติ — ไม่แก้เพราะเป็นการบันทึกเหตุการณ์จริง ต้องมีคำสั่ง "อนุมัติ" แยกหากต้องการ
+  - 🔒 ระหว่างทำ audit มีรหัสผ่าน DB ของ Supabase หลุดใน log ของ node 1 ครั้ง (จากการ parse URL ผิด) → แนะนำ rotate รหัสผ่าน Supabase หาก transcript นี้ถูกแชร์
+  - rollback: รัน `prisma/migrations/20261203195000_rename_member_to_account/down.sql` หรือ restore จาก `backups/pre-rename-*.dump`
+
+### 2026-12-03 — แก้ Build Error: route/page ชนกันที่ `/auth/login` (+ คืน redirect `/login`, `/register`)
+
+- **ประเภท:** แก้ (routing bug) — ไม่แตะ Business Logic / Auth Flow / ฐานข้อมูล
+- **สถานะ:** 🧪 ทำเสร็จและทดสอบผ่าน (`npm run build` ผ่านเป็นครั้งแรกบน working tree นี้)
+- **สาเหตุ**
+  - `src/app/auth/login/route.ts` เป็น **redirect วนกลับไปที่ `/auth/login` ตัวเอง** (ถูกวางผิดระดับโฟลเดอร์) และชนกับ `src/app/auth/login/page.tsx` → Next 16 ขึ้น `Conflicting route and page at /auth/login`
+  - `src/app/login/route.ts` (ทางลัด `/login` → `/auth/login`) ถูกลบไปจาก working tree ทำให้ `redirect("/login")` ใน dashboard/profile/SectionPlaceholder ชี้ไป 404
+- **การแก้**
+  - **ลบ** `src/app/auth/login/route.ts` (ไฟล์ที่ชน + เป็น redirect วนตัวเอง)
+  - **คืนไฟล์** `src/app/login/route.ts` จาก HEAD (`/login` → 307 `/auth/login` คง query `from`/`next`/`email`)
+  - **เพิ่ม** `src/app/register/route.ts` (`/register` → 307 `/auth/register`) เพราะหน้า `/register` เดิมถูกลบแต่ยังถูกอ้างจาก `site-content` (Register / Join Now), `login-form`, `support`, `legal-page` → ก่อนหน้านี้กดแล้ว 404
+  - ล้าง `.next` (build artifact) 1 ครั้ง เพราะ `.next/dev/types/validator.ts` ค้างการอ้าง `auth/login/route.js` ที่ถูกลบ (TS2307)
+- **ไฟล์ที่แก้:** `src/app/login/route.ts` (คืนจาก HEAD) · `src/app/register/route.ts` (ใหม่)
+- **ไฟล์ที่ลบ:** `src/app/auth/login/route.ts`
+- **ผลทดสอบ (รันจริง)**
+  - `npm run build` → **`BUILD_EXIT=0`** · 26 routes · `/login` และ `/register` ปรากฏเป็น ƒ (Dynamic)
+  - `npx tsc --noEmit` → 0 · `npx eslint src` → 0
+  - runtime `npm start -p 3304`: `/` **200** · `/login` **307 → /auth/login** · `/login?from=%2Fdashboard` **307 → /auth/login?from=%2Fdashboard** · `/register` **307 → /auth/register** · `/auth/login` **200**
+  - runtime ก่อนหน้า (`-p 3302`): `/auth/register` 200 · `/dashboard` 307 · `/profile` 307 · `/notes` 200
+- **หมายเหตุ:** `.next` ถูกล้างและ build ใหม่ (gitignored) · ไม่มีไฟล์ชั่วคราวค้างใน `backups/` (เหลือเฉพาะ `pre-rename-*.dump`)
+- **ค้าง:** ไม่มี — `npm run verify` ควรผ่านแล้ว (db:validate · lint · build · tsc) แต่ยังไม่ได้รันคำสั่งรวมในรอบนี้
+
+### 2026-12-03 — ตรวจ + แก้ระบบ Auth ให้เชื่อมต่อได้สมบูรณ์ (Supabase Auth ↔ App)
+
+- **ประเภท:** ตรวจระบบ + แก้ (auth UX/flow) — ไม่แตะ Business Logic / Routing หลัก / Database Structure
+- **สถานะ:** 🧪 ตรวจครบ + แก้จุดพัง 4 จุด + ทดสอบ E2E จริงแล้ว รอผู้ใช้ยืนยัน
+- **ผลตรวจฝั่ง Supabase (read-only)**
+  - `external.email = true` · `external.google = true` · `disable_signup = false` · **`mailer_autoconfirm = false`** (ต้องยืนยันอีเมลก่อนล็อกอิน)
+  - Google OAuth พร้อมใช้งานจริง: `GET /auth/v1/authorize?provider=google` → **302 → accounts.google.com** (client_id + redirect_uri = `…supabase.co/auth/v1/callback`)
+  - RLS `profiles`: `profiles public read` (SELECT anon+authenticated) · `profiles self update` (UPDATE เฉพาะ `auth.uid() = id`)
+  - Trigger `on_auth_user_created → public.handle_new_user` มีอยู่ และ insert profile พร้อม fallback + `on conflict (id) do nothing`
+  - ฟังก์ชัน: `handle_new_user` · `check_username_available` · `touch_profiles_updated_at`
+  - ข้อมูล: `auth.users = 3` · `public.profiles = 3` (ตรงกัน → trigger ทำงานทุกครั้ง)
+  - env ของแอปครบ: `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (โปรเจกต์ `otexdelnzlfzaqvjnbkt`)
+- **บั๊กที่พบและแก้แล้ว**
+  1. **หลังสมัครสำเร็จไปหน้า 404** — `register-form.tsx` push `/register/success` แต่หน้าย้ายไป `/auth/register/success` แล้ว → แก้ path + รองรับกรณี `data.session` (ถ้าเปิด autoconfirm → ไป `/dashboard` ทันที)
+  2. **Login error เป็นภาษาอังกฤษดิบ** (เช่น `Email not confirmed`) → เพิ่ม `mapLoginError()` แปลงเป็นไทย + แสดงลิงก์ "ส่งอีเมลยืนยันอีกครั้ง" → `/auth/register/success?email=…`
+  3. **ปุ่ม OAuth ที่ยังไม่เปิดใช้งาน** (Facebook/X ปิดใน Supabase) กดแล้วได้ error → `oauth-buttons.tsx` อ่าน `/auth/v1/settings` แล้วปิดปุ่มอัตโนมัติ (แสดง "· เร็ว ๆ นี้") — Google ยังใช้งานได้
+  4. **หน้า success ไม่ส่งอีเมลต่อไปหน้า login** → ปุ่ม "ไปหน้าเข้าสู่ระบบ" พา `?email=` ไปเติมให้อัตโนมัติ
+- **ไฟล์ที่แก้:** `src/components/auth/register-form.tsx` · `src/components/auth/login-form.tsx` · `src/components/auth/oauth-buttons.tsx` · `src/components/auth/sign-up-success-content.tsx`
+- **ผลทดสอบ (รันจริง)**
+  - **E2E auth (สร้างผู้ใช้ชั่วคราว → ลบทิ้ง):** admin create **200** → trigger สร้าง profile **200** (`username`/`account_name` ถูกต้อง) → `signInWithPassword` **200 + access_token** → PATCH `profiles` ด้วย token ผู้ใช้ (RLS self update) **200 (bio อัปเดตจริง)** → cleanup DELETE user **200** / profile **200** → ตรวจซ้ำ `users=3 · profiles=3 · smoke=0`
+  - runtime `/auth/register/success?email=…` **200** · `/auth/login?email=…` **200** · `/auth/register` **200** · `/auth/forgot-password` **200** · `/auth/error` **200**
+  - `npm run verify` → **VERIFY_EXIT=0** (db:validate · lint · build · tsc)
+- **ต้องตั้งค่าใน Supabase Dashboard (ทำให้อัตโนมัติไม่ได้ — Management API ตอบ 403)**
+  1. **Authentication → URL Configuration**: Site URL = `http://localhost:3000` (dev) / โดเมนจริง (prod) · Redirect URLs = `…/auth/callback`, `…/auth/confirm`, `…/auth/update-password`
+  2. **Custom SMTP** (จำเป็นเพราะ `mailer_autoconfirm = false`) — ถ้าใช้ mailer default ของ Supabase ผู้ใช้ทั่วไปมักไม่ได้รับอีเมลยืนยัน/รีเซ็ต
+  3. **Email Templates** ให้ใช้ token_hash → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard` (และ recovery → `type=recovery&next=/auth/update-password`)
+  4. (ทางเลือก dev) ถ้าต้องการสมัครแล้วใช้งานได้ทันทีโดยไม่ต้องยืนยันอีเมล → เปิด "Confirm email" = off
+- **ความเสี่ยงที่ทราบ:** `profiles public read` เปิดให้ anon อ่านทุกคอลัมน์ (รวม `phone_number`, `gender`) — ควรจำกัดในงาน Privacy/RLS แยก
+
+### 2026-12-03 — ทำให้แอปใช้ Supabase credential จาก root `.env.local` ได้ (fallback ใน next.config)
+
+- **ประเภท:** แก้ (env loading) — ไม่แตะ Business Logic / Routing / Auth Flow / Database
+- **สถานะ:** 🧪 ทำเสร็จ + ทดสอบแล้ว รอผู้ใช้ยืนยัน
+- **บริบท:** credential ของ Supabase ทั้งหมดเก็บที่ root `E:\Divaparadises\.env.local` แต่ **Next.js อ่าน env เฉพาะโฟลเดอร์แอป** (`apps/divaparadises-web/.env.local` → `.env`) ไม่ได้อ่าน root
+- **ผลตรวจเทียบค่า (SHA256 fingerprint — ไม่เปิดเผยค่า):** `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` · `SUPABASE_URL` · `SUPABASE_PUBLISHABLE_KEY` · `SUPABASE_SECRET_KEY` **ตรงกันทุกคีย์** ระหว่าง `apps/divaparadises-web/.env` กับ root `.env.local` → ไม่ใช่สาเหตุของปัญหา auth
+  - คีย์ที่มีเฉพาะ root: `NEXT_PUBLIC_SUPABASE_ANON_KEY` (legacy JWT) · `SUPABASE_SERVICE_ROLE_KEY`
+  - คีย์ที่มีเฉพาะแอป: `DATABASE_URL` (Prisma local) · `SUPABASE_PROJECT_REF`
+- **สิ่งที่ทำ:** เพิ่ม fallback ใน `apps/divaparadises-web/next.config.ts`
+  - parse root `.env.local` ด้วย `dotenv` (ไม่เขียนทับค่าเดิม: เติมเฉพาะ key ที่ยังว่าง)
+  - **whitelist 5 คีย์เท่านั้น** (2 NEXT_PUBLIC + 3 SUPABASE_*) ไม่ดึง secret อื่นเข้ามา
+  - ถ้าไม่พบไฟล์ (เช่นบน Vercel ที่ใช้ Environment Variables) → ข้ามอย่างปลอดภัย
+- **ผลทดสอบ (รันจริง)**
+  - `npx tsx` import `next.config.ts` ในโปรเซสใหม่ (ยังไม่มี env ของแอป): `BEFORE={url:false,key:false,secret:false}` → **`AFTER={url:true,key:true,secret:true,hostLooksRight:true}`**
+  - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc) · build `Compiled successfully`
+  - client bundle มีค่า Supabase URL (3 hits) → `NEXT_PUBLIC_*` ถูก inline ตามปกติ
+- **หมายเหตุ:** ลำดับความสำคัญยังเป็นของโฟลเดอร์แอปก่อนเสมอ (`.env.local` > `.env` > root `.env.local` เป็น fallback) · ไม่มีไฟล์ `.env*` ถูกแก้/ย้ายในรอบนี้
+- **ค้าง:** config ฝั่ง Supabase Dashboard (Site URL / Redirect URLs / SMTP / Email templates) ตามบันทึกก่อนหน้า — Management API ตอบ 403
+
+### 2026-12-03 — สรุปสถานะไฟล์ env (`.env` / `.env.local`) + ขยาย fallback ให้รองรับ `.env`
+
+- **ประเภท:** ตรวจ (env/gitignore) + แก้ (next.config candidates, เอกสาร template)
+- **สถานะ:** 🧪 ทำเสร็จ + ทดสอบแล้ว รอผู้ใช้ยืนยัน
+- **ผลตรวจไฟล์ env (มีจริงบนเครื่อง)**
+  | ไฟล์ | มี | ขนาด | หมายเหตุ |
+  |---|---|---|---|
+  | `E:\Divaparadises\.env` | ❌ ไม่มี | – | ไม่มีไฟล์นี้ (ไม่ต้องสร้าง) |
+  | `E:\Divaparadises\.env.local` | ✅ | 6,633 B | **แหล่ง credential หลัก** (root) |
+  | `E:\Divaparadises\.env.example` | ✅ | 4,310 B | template (tracked) |
+  | `apps\divaparadises-web\.env` | ✅ | 5,139 B | คีย์ที่แอปใช้ (ค่าตรงกับ root) |
+  | `apps\divaparadises-web\.env.local` | ✅ | 1,285 B | มีเฉพาะ `VERCEL_OIDC_TOKEN` (ทับ `.env` เฉพาะคีย์นี้) |
+- **ความปลอดภัยของ git:** ไฟล์ env จริง **ไม่ถูก track** — track เฉพาะ `.env.example`
+  - root: `.gitignore:15:.env` · `.gitignore:17:.env.local`
+  - app: `apps/divaparadises-web/.gitignore:49:.env*`
+- **สิ่งที่แก้**
+  - `next.config.ts`: ขยาย candidate ของ fallback จาก 2 → 4 เส้นทาง (`../../.env.local` → `../../.env` → `../.env.local` → `../.env`) โดยยัง **เติมเฉพาะคีย์ที่ว่าง** และคง whitelist 5 คีย์เดิม
+  - `.env.example`: อัปเดตชื่อโปรเจกต์เป็น `otexdelnzlfzaqvjnbkt` และเพิ่มคีย์ที่โค้ดอ่านจริง (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) พร้อมหมายเหตุ server-only
+- **ผลทดสอบ (รันจริง)**
+  - import `next.config.ts` ในโปรเซสใหม่: `BEFORE={url:false,key:false,secret:false}` → **`AFTER={url:true,key:true,secret:true,hostOk:true}`**
+  - `npm run verify` → **`VERIFY_EXIT=0`** · `The schema at prisma\schema.prisma is valid` · `Compiled successfully in 2.4s`
+- **หมายเหตุ:** ไม่ได้สร้าง/แก้/ย้ายไฟล์ `.env` หรือ `.env.local` ใด ๆ · ไม่มี secret ถูกเขียนลงเอกสาร
+
+### 2026-12-03 — Email Verification Flow: เพิ่มหน้า `/auth/confirmed` + ปรับ fallback ของ callback/confirm (ยังไม่ commit)
+
+- **ประเภท:** เพิ่ม/แก้ (auth redirect flow) — ไม่แตะ Business Logic / session / proxy / ฐานข้อมูล
+- **สถานะ:** 🧪 แก้ใน local + ทดสอบผ่านแล้ว · **ยังไม่ commit / ยังไม่ push** (ตามคำสั่งผู้ใช้)
+- **สาเหตุที่พบ (ยืนยันด้วย GoTrue `/auth/v1/verify` + token ปลอม — ไม่สร้าง/แก้ผู้ใช้)**
+  - **Site URL ที่ใช้งานจริงใน Supabase = `https://divaparadises-main-divaparadises-3987s-projects.vercel.app`** (ไม่ใช่ `divaparadises-main.vercel.app`)
+  - **redirect_to ทุกค่าที่ทดสอบถูก fallback ไป Site URL** (production, โดเมนสำรอง, localhost, โดเมนปลอม) → **Redirect URLs ยังไม่มีค่าเหล่านี้ใน allow-list** ⇒ ลิงก์ยืนยันพาผู้ใช้ไปโดเมน Vercel ที่ไม่ใช่แอป = หน้าเปล่า/หน้า Vercel
+  - Management API อ่าน config ไม่ได้ (`/v1/projects/<ref>` และ `/config/auth` = 403, `/v1/projects` = 200 แต่คืน 0 โปรเจกต์) → ต้องตั้งค่าใน Dashboard
+- **ไฟล์ที่เพิ่ม:** `src/app/auth/confirmed/page.tsx` (หน้าสำเร็จ ใช้ `AuthShell`, static, ปุ่ม "เข้าสู่ระบบ" → `/auth/login` และ "กลับสู่หน้าแรก" → `/`)
+- **ไฟล์ที่แก้**
+  - `src/app/auth/callback/route.ts` — ค่าเริ่มต้นของ `next` เปลี่ยน `/dashboard` → **`/auth/confirmed`** (คง `exchangeCodeForSession`, error path, `safeNextPath`)
+  - `src/app/auth/confirm/route.ts` — `type=email` → ค่าเริ่มต้น **`/auth/confirmed`**, type อื่นคง `/dashboard`
+  - `next.config.ts` — เพิ่ม `quiet: true` ให้ dotenv (ตัด log "injected env" ตอน build/start)
+- **ผลทดสอบ (รันจริง)**
+  - `npm run verify` → **`VERIFY_EXIT=0`** · `schema is valid` · `Compiled successfully` · route table มี `/auth/confirmed` (static)
+  - runtime `/auth/confirmed` → **200** (`text/html; charset=utf-8`) และ HTML ที่ build แล้วมีครบ: 🎉 ยืนยันบัญชีสำเร็จแล้ว · ยินดีต้อนรับสู่ DIVAPARADISES · บัญชีของคุณได้รับการยืนยันเรียบร้อยแล้ว ✅ · เนื้อหา 3 ย่อหน้า · `Create • Share • Inspire • Build Your World` · `href="/auth/login"` · `href="/"` (ตรวจด้วยสคริปต์ Node อ่านไฟล์ UTF-8 ทั้ง 12 ข้อ = **true ทุกข้อ**)
+  - `/auth/callback` (ไม่มี code) → **307** `/auth/error?error=Missing authorization code`
+  - `/auth/callback?code=…` (code ปลอม) → **307** `/auth/error?error=PKCE code verifier not found…` (error path ทำงาน)
+  - `/auth/confirm` (ไม่มี token) → **307** `/auth/error?error=Missing token_hash or type`
+- **ยังค้าง (ต้องทำก่อนใช้งานจริงได้)**
+  1. **Supabase → Authentication → URL Configuration**: Site URL = `https://divaparadises-main.vercel.app` และเพิ่ม Redirect URLs: `…/auth/callback`, `…/auth/confirmed`, `…-divaparadises-3987s-projects.vercel.app/auth/{callback,confirmed}`, `http://localhost:3000/auth/{callback,confirmed}`
+  2. **Commit + push** งานที่ค้าง (ยังไม่อนุมัติ) → Vercel deploy เพื่อให้ `/auth/register`, `/auth/register/success`, `/auth/confirmed` มีบน production (ปัจจุบัน production ยัง 404)
+  3. ทดสอบ E2E จริง: สมัคร → อีเมล → กดลิงก์ → `/auth/confirmed` → เข้าระบบ
+
+### 2026-12-03 — ทดสอบ E2E Auth บน local (สมัคร → ยืนยัน → หน้าสำเร็จ → เข้าระบบ) + ตรวจ Roadmap
+
+- **ประเภท:** ทดสอบ (ไม่แก้โค้ดเพิ่ม) — สร้างผู้ใช้ชั่วคราวและลบทิ้งแล้ว
+- **สถานะ:** 🧪 local ผ่านทุกขั้น · **production ยังไม่ผ่าน** (รอ Supabase config + deploy)
+- **วิธีทดสอบ:** ใช้ Supabase Admin `generate_link` ขอ token ยืนยันจริง (ไม่ต้องเปิดอีเมล) → ยิงเข้า route ของแอปบน local production build
+- **ผลทดสอบ (รันจริง)**
+  | # | ขั้น | ผล |
+  |---|---|---|
+  | 1 | สมัคร (unconfirmed) | **200** · สร้างผู้ใช้สำเร็จ |
+  | 2 | `admin/generate_link` | **200** · ได้ `hashed_token` · **`redirect_to = https://divaparadises-main-divaparadises-3987s-projects.vercel.app/`** (ยืนยันว่าใช้ Site URL เดิม) |
+  | 3 | `GET /auth/confirm?token_hash=…&type=email` | **307 → `http://localhost:3309/auth/confirmed`** + `Set-Cookie` (session ถูกตั้ง) |
+  | 4 | `GET /auth/confirmed` | **200** · มีหัวข้อ "ยืนยันบัญชีสำเร็จแล้ว" · มีปุ่ม `href="/auth/login"` |
+  | 5 | trigger สร้าง profile | ✅ มีแถว `username` / `account_name` ถูกต้อง |
+  | 6 | เข้าระบบด้วยรหัสผ่านหลังยืนยัน | **200** · ได้ `access_token` · `email_confirmed_at` มีค่า |
+  | 7 | cleanup | delete user **200** · delete profile **204** · profiles กลับมา **3** แถว |
+- **ผลตรวจ Roadmap**
+  - ✅ โค้ด `/auth/confirmed` + fallback ของ callback/confirm — **ทำแล้วใน local** (ยังไม่ commit)
+  - ❌ **Supabase URL Configuration ยังไม่ตั้ง** — พิสูจน์ด้วย `redirect_to` ที่ส่งไปถูกเมินทุกกรณี และ `generate_link` คืน `redirect_to` เป็นโดเมน Vercel ยาว (Site URL เดิม)
+  - ❌ **Production ยังไม่มีหน้าใหม่** — `/auth/register` = **404**, `/auth/confirmed` = **404** (โค้ดยังไม่ถูก deploy)
+  - ❓ **การส่งอีเมลจริง (SMTP)** ยังไม่ยืนยัน — ไม่สามารถทดสอบกล่องจดหมายแทนผู้ใช้ได้
+- **สรุปสาเหตุหน้าเปล่า (ยืนยันซ้ำ):** ลิงก์ในอีเมลใช้ `{{ .ConfirmationURL }}` → ไป `/auth/v1/verify` → redirect ไป **Site URL = `divaparadises-main-divaparadises-3987s-projects.vercel.app/`** (โดเมนไม่มีหน้าแอป/ไม่มี callback) ⇒ ผู้ใช้เห็นหน้า Vercel/หน้าเปล่า
+- **สิ่งที่ต้องทำต่อ (เรียงลำดับ)**
+  1. Supabase → Authentication → URL Configuration: Site URL = `https://divaparadises-main.vercel.app` · Redirect URLs: `…/auth/callback`, `…/auth/confirmed` (ทั้งโดเมน production และ deployment URL) + `http://localhost:3000/auth/{callback,confirmed}`
+  2. (แนะนำ) Email Template "Confirm signup" ใช้ token_hash → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/auth/confirmed`
+  3. Commit + push (ยังไม่อนุมัติ) → Vercel deploy
+  4. ทดสอบ E2E บน production ซ้ำ (ขั้นเดียวกับตารางข้างบน)
+
+---
+
+## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
+
+> ยังไม่มีรายการ — รายการจะถูกย้ายมาจากหัวข้อ 🧪 เมื่อผู้ใช้ยืนยันว่าทดลองใช้งานผ่านแล้ว
+
+---
+
+## Template สำหรับบันทึกครั้งถัดไป
+
+```markdown
+### YYYY-MM-DD — <ชื่องาน>
+
+- **ประเภท:** เพิ่ม / แก้ / ลบ / ทดลอง / เอกสาร
+- **สถานะ:** 🧪 (เริ่มต้นเสมอ) → ✅ (เมื่อผู้ใช้ยืนยัน)
+- **ไฟล์ที่เพิ่ม / แก้ / ลบ:**
+- **ไม่แก้:** (ถ้ามีข้อห้าม)
+- **ผลทดสอบ (รันจริง):** lint · tsc · build · runtime · manual
+- **ค้าง / ความเสี่ยง:**
+```

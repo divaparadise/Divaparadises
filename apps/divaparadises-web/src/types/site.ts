@@ -105,3 +105,21 @@ export type SectionCopy = {
   description: string;
   action?: { label: string; href: string };
 };
+
+/** ธีมสีของ Footer */
+export type FooterTone = "default" | "iri";
+
+/** รูปแบบ Footer: full = หน้าแรก · compact = footer เล็กของหน้าอื่น */
+export type FooterVariant = "full" | "compact";
+
+/** กติกาการแสดง Footer ระดับแพลตฟอร์ม — จับคู่จาก pathname */
+export type PlatformFooterRule = {
+  /** path ที่ใช้จับคู่ (ค่าเริ่มต้นของแพลตฟอร์มใช้ match: "") */
+  match: string;
+  /** true = ต้องตรงทั้ง path · ไม่ระบุ = ขึ้นต้นด้วย match ก็ถือว่าตรง */
+  exact?: boolean;
+  variant: FooterVariant;
+  tone: FooterTone;
+  /** class เสริม เช่น padding ให้ตรงกับ layout ของหน้านั้น */
+  className?: string;
+};
