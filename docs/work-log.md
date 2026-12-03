@@ -588,7 +588,305 @@
 - **Screenshots (ใหม่, ยังไม่ commit):** `docs/screenshots/profile-upload-avatar-cover.png` · `docs/screenshots/dashboard-with-avatar.png`
 - **หมายเหตุ:** ระหว่างทดสอบ `display_name` ถูกเติมเป็น "Divaparadise" (เดิม NULL) จาก PATCH — ค่าเดียวกับ `account_name`
 
+### 2026-12-04 — ✅ ยืนยันแล้ว: Phase 2D (Storage + Upload) — commit · push · deploy production ผ่าน
+
+- **ประเภท:** ยืนยันผล / deploy
+- **สถานะ:** ✅ (ผู้ใช้อนุมัติ commit + push + deploy + รวม screenshots)
+- **Commit:** `f8bcb03` — `feat(profile): Phase 2D storage buckets and avatar/cover upload experience` (14 ไฟล์ · +892/−37 · รวม `docs/screenshots/*.png` 2 ไฟล์ และ SQL 2D 2 ไฟล์)
+- **ผลทดสอบ (รันจริง):**
+  - `npm run verify` → `exit 0` (db:validate · lint · build · tsc) ก่อน commit
+  - `git push origin main` → `d14604f..f8bcb03` (branch protection ถูก bypass โดย owner — repo private ยังใช้ required checks ไม่ได้)
+  - Vercel deployment `f8bcb03` → **READY** (production) · alias `divaparadises-main.vercel.app`
+  - Production smoke: `/` → 200 · `/login` → 307 `/auth/login` · `/profile` → 307 `/auth/login?from=%2Fprofile` · `/dashboard` → 307
+- **ค้าง / ความเสี่ยง:**
+  - ยังไม่ได้ทดสอบอัปโหลดบน production ด้วยบัญชีจริง (ทำบน local ด้วย production build เท่านั้น)
+  - `localhost:3000/auth/*` ยังไม่อยู่ใน Supabase redirect allow-list · Custom SMTP ยังไม่ตั้ง
+
 ---
+
+### 2026-12-04 — Phase 3: Inventory Foundation — วิเคราะห์เท่านั้น (Analysis Only)
+
+- **ประเภท:** เอกสาร / วิเคราะห์
+- **สถานะ:** ⏳ (รออนุมัติ D1–D9 ก่อน implement)
+- **ไฟล์ที่เพิ่ม:** `docs/phase3-inventory-analysis.md` (เอกสารวิเคราะห์ + ข้อเสนอ)
+- **ไม่แก้:** ฐานข้อมูล (ไม่มี SQL ถูก apply / ไม่มี migration) · `src/**` (ไม่เขียนโค้ด) · `README.md` · ไม่ commit
+- **สิ่งที่ตรวจ (ข้อมูลจริงจาก Supabase):**
+  - ตาราง `public`: `notes`(2) · `profiles`(19) · `roles`(8) · `user_roles`(5) — **ไม่มีตาราง inventory**
+  - ฟังก์ชัน 10 ตัว (`current_role_level` · `has_role_level` · `is_owner` · `is_staff` · `admin_set/revoke_user_role` · `check_username_available` · `handle_new_user` · `on_profile_created_grant_user` · `touch_profiles_updated_at`)
+  - buckets: `avatars` (5 MB) · `covers` (10 MB) · policies 13 รายการ
+  - ⚠️ `notes` ให้ `anon` มี INSERT/UPDATE/DELETE (พบระหว่างตรวจ — ยังไม่แก้)
+- **ข้อเสนอ (สรุป):** 3 ตาราง `item_definitions` / `inventory_items` / `inventory_events` + 5 RPC (grant/consume/equip/revoke/quantity) · RLS read-own · ปิด write ตรง · revoke anon · ไม่เพิ่มใน Prisma · ไม่เปิด bucket ใหม่ใน V1
+- **เฟส:** 3A (SQL) → 3B (read path + หน้า `/dashboard/inventory`) → 3C (consume/equip) → 3D (admin grant, ถ้าต้องการ) → 3E (wallet/purchase, อนาคต)
+- **ค้าง:** รอผู้ใช้ยืนยัน D1–D9 (ความหมายของ Inventory · stack vs instance · ledger · anon read · equip · zod · ที่วาง data access · Prisma · รูปไอเทม)
+
+
+---
+
+### 2026-12-04 — Phase 3A เตรียมไฟล์: Inventory SQL + แผน 7 ฉบับ + Dry Run ผ่าน (ยังไม่ apply)
+
+- **ประเภท:** เพิ่ม (เอกสาร + SQL draft) / ทดสอบ
+- **สถานะ:** ⏳ รออนุมัติ apply
+- **อนุมัติจากผู้ใช้:** D1–D9 ครบ + เพิ่มคอลัมน์ `icon_url`, `sort_order` ใน `item_definitions` · ตรวจ security ของ `notes` · ต้องผ่าน dry run ก่อน
+- **ไฟล์ที่เพิ่ม:**
+  - `docs/sql/20261204-inventory-3a-up.sql` — 3 ตาราง (`item_definitions` 16 คอลัมน์ รวม icon_url/sort_order · `inventory_items` · `inventory_events`) + trigger `updated_at` + 5 ฟังก์ชัน (`inventory_quantity/grant/consume/set_equipped/revoke`) + RLS 3 policies + revoke/grant + seed 6 ของขวัญ
+  - `docs/sql/20261204-inventory-3a-down.sql` — idempotent (`drop … if exists`)
+  - `docs/phase3-inventory-3a-plan.md` — Backup / Verification / Rollback / Security Review / RLS Design / RPC Design / Seed Item Plan + Dry Run results
+- **ไม่ทำ:** ไม่ apply SQL · ไม่แก้ DB จริง · ไม่เขียนโค้ด `src/**` · ไม่ commit · ไม่ push · ไม่แก้ README
+- **ผลทดสอบ (Dry Run บน Supabase จริง, ทั้งหมดใน transaction + rollback):**
+  - V1–V5: seed 6 · RLS `t` ทั้ง 3 · policies 3 (SELECT→authenticated) · grants: `authenticated` = SELECT เท่านั้น ไม่มี `anon` · function ACL: RPC = authenticated+service_role, helper/trigger fn = postgres+service_role
+  - R1 grant → quantity 2 · R2 RLS เห็นของตัวเอง 1 / ของคนอื่น 0 · R3 consume `usable=false` → `ITEM_NOT_USABLE` · R4 equip ตัวใหม่ถอดตัวเก่าอัตโนมัติ · R5 non-staff grant → `FORBIDDEN` (42501) · R6 insert ตรงถูกปฏิเสธ · R7 update ledger ถูกปฏิเสธ · R8 anon อ่านถูกปฏิเสธ · R9 revoke → แถวถูกลบ · R10 `ledger_sum = owned_qty = 1`
+  - Idempotency: `up.sql` ซ้ำไม่ error · `down.sql` → ตาราง/ฟังก์ชัน/policy = 0 · `up.sql` ใหม่หลัง down สร้างได้ (6 items)
+  - หลัง rollback: DB จริงยังมี 4 ตารางเดิม (`notes/profiles/roles/user_roles`) และ `inventory%` functions = 0
+- **สิ่งที่ dry run ตรวจพบและแก้แล้ว:** trigger function `inventory_touch_updated_at` มี `EXECUTE` ให้ PUBLIC/anon/authenticated (default ของ Postgres) → เพิ่ม revoke แล้ว dry run รอบ 2 ยืนยัน ACL เหลือ postgres + service_role
+- **ผลตรวจ `notes` (ตามคำสั่ง — ยังไม่แก้):** RLS เปิด + policy SELECT ตัวเดียว (anon) · แต่ grant ให้ `anon`/`authenticated` = ALL (รวม TRUNCATE/TRIGGER/REFERENCES) → anon เขียนไม่ผ่านเพราะ RLS บล็อก แต่ถือว่ากว้างเกิน least privilege; เสนอ `revoke all … ; grant select …` (ต้องอนุมัติแยก ยังไม่รัน)
+- **ค้าง / ความเสี่ยง:** ต้องรัน `pg_dump` ตาม Backup Plan ก่อน apply · `notes` hardening ยังไม่อนุมัติ · ยังไม่มี wallet (ซื้อของ = Phase 3E) · V1 ไม่รองรับไอเทม non-stackable · equip ไม่เขียน ledger (ตามที่ออกแบบ)
+
+---
+
+
+### 2026-12-04 — Phase 3A Review Round #1: metadata · amendment A1 · Item Canon · Notes Plan · Final Checklist
+
+- **ประเภท:** เอกสาร / review (ไม่มีการแก้ DB หรือโค้ด)
+- **สถานะ:** ⏳ รออนุมัติ (amend A1 / notes hardening / apply 3A)
+- **ไฟล์ที่เพิ่ม:**
+  - `docs/inventory-item-canon.md` — canon ของไอเทม (code/category/rarity/ภาพ/metadata/lifecycle/UI/template)
+  - `docs/notes-security-hardening-plan.md` — แผนปิดสิทธิ์ `notes` (findings · risk · SQL · verification · rollback)
+  - `docs/phase3-inventory-3a-review-round.md` — ผลตรวจ metadata · amendment A1 · Final Apply Checklist · abort/rollback trigger
+- **ผลตรวจ `inventory_events.metadata`:** **มีอยู่แล้ว** (`20261204-inventory-3a-up.sql` บรรทัด 106: `metadata jsonb not null default '{}'`) — แต่ RPC `inventory_grant/consume/revoke` ไม่ได้ส่งค่า → ทุกแถวเป็น `{}`
+- **ข้อเสนอ amendment A1:** เพิ่ม `p_metadata jsonb default '{}'` ให้ 3 RPC + เขียน `qty_before`/`qty_after` อัตโนมัติ · ต้อง `drop function` เวอร์ชันเดิมก่อน (signature เปลี่ยน) แล้ว grant ใหม่ · แนะนำ **แก้ `up.sql` ก่อน apply** เพราะ 3A ยังไม่ apply (ไม่ต้องมี migration ซ้อน) · ต้องอัปเดต `down.sql` + plan §6.1 ด้วย
+- **สรุป Notes:** RLS เปิด + policy SELECT ตัวเดียว · `anon`/`authenticated` ได้ ALL (รวม TRUNCATE) จาก default privileges · anon เขียนไม่ผ่านเพราะ RLS · เสนอ `revoke all` + `grant select` (ยังไม่สร้างไฟล์/ไม่ apply)
+- **ไม่ทำ:** ไม่ apply · ไม่แก้ DB · ไม่แตะ `src/**` · ไม่ commit · ไม่ push · ไม่แก้ README
+- **ค้าง:** รออนุมัติ A1 (แก้ up.sql หรือแยก amendment) · รออนุมัติ notes hardening · รอคำสั่ง apply 3A ตาม Final Checklist §5
+
+---
+
+
+### 2026-12-04 — Phase 3A: A1 (metadata) implement + Dry Run ใหม่ทั้ง 3 ชุด — ผ่าน (ยังไม่ apply)
+
+- **ประเภท:** แก้ SQL draft / เอกสาร / ทดสอบ
+- **สถานะ:** ⏳ พร้อม apply (รอคำสั่ง)
+- **อนุมัติ:** ผู้ใช้สั่ง "อนุมัติ A1" + กำหนด metadata convention = `source` · `event` · `campaign` · `zone` · `reason`
+- **ไฟล์ที่แก้:**
+  - `docs/sql/20261204-inventory-3a-up.sql` (643 บรรทัด) — เพิ่ม `p_metadata jsonb default '{}'` ให้ `inventory_grant` (7 args) · `inventory_consume` (3 args) · `inventory_revoke` (5 args) · `drop function if exists` legacy signature ก่อนสร้างใหม่ · ตรวจ `INVALID_METADATA` / `INVALID_METADATA_KEYS` (22023) · เติม `qty_before`/`qty_after` อัตโนมัติ · CHECK 4 ตัวบน `inventory_events.metadata` (`_object` / `_keys` / `_types` / `_len` ≤ 4 KB) · revoke+grant ตาม signature ใหม่
+  - `docs/sql/20261204-inventory-3a-down.sql` (42 บรรทัด) — drop ทั้ง signature ใหม่ (jsonb) และ legacy (6/2/4 args)
+  - `docs/phase3-inventory-3a-plan.md` — §0.1 ผล dry run A1 · §2.2.1 (M1–M7) · §6.1 RPC +`p_metadata` · §6.2 error codes · §6.2.1 metadata convention · §6.4 ตัวอย่าง · §8 checklist
+  - `docs/inventory-item-canon.md` — §5.4 ตาราง ledger metadata convention (5 คีย์ + 2 system keys)
+  - `docs/phase3-inventory-3a-review-round.md` — §8 บันทึกว่า A1 อนุมัติ + implement + signature สุดท้าย
+- **Dry Run ใหม่ทั้งหมด (Supabase, transaction + rollback):**
+  - ชุด 1 `_dryrun-supabase.sql` → `DR1_EXIT=0` (R1–R10 ผ่าน · ledger_sum = owned_qty = 1)
+  - ชุด 2 `_dryrun2-supabase.sql` → `DR2_EXIT=0` (up ซ้ำ idempotent · down → 0 · up ใหม่ได้ 6 items)
+  - ชุด 3 `_dryrun3-supabase.sql` (ใหม่) → `DR3_EXIT=0`:
+    - metadata constraints 4 ตัว · RPC signature มี `jsonb` ครบ · ACL helper/trigger ไม่มี PUBLIC/anon
+    - grant: `{source:admin,event:e2e-run,campaign:phase3a,zone:th,reason:"dry run",qty_before:0,qty_after:2}`
+    - consume: `{source:user,event:use-one,reason:"ทดสอบ consume",qty_before:3,qty_after:2}`
+    - revoke: `qty_before 2 → qty_after 0` (แถวถูกลบ) · `ledger_sum = owned_qty = 2`
+    - negative: `INVALID_METADATA_KEYS` (22023) · `check_violation` (23514) ×2 (`_types`, `_len`) · `INSUFFICIENT_QUANTITY`
+    - security: cross-user 0 แถว · non-staff `FORBIDDEN` · insert/update ตรงถูกปฏิเสธ · anon ถูกปฏิเสธ
+  - หลัง rollback: DB จริงยัง **4 ตาราง** · `inventory%` functions = **0**
+- **ไม่ทำ:** ไม่ apply · ไม่แก้ DB จริง · ไม่แตะ `src/**` · ไม่ commit · ไม่ push · ไม่แก้ README
+- **หมายเหตุ (WARNING):** echo label ใน `_dryrun2` เขียน "functions=5" แต่ค่านับจริงเป็น 6 (5 ฟังก์ชัน + trigger function) — ตัวเลขจริงถูกต้อง เป็นเพียงข้อความ label
+- **ค้าง:** รอคำสั่ง "อนุมัติ apply 3A" → ทำตาม Final Checklist (backup → dry run ซ้ำ → apply → verify → regression → work-log)
+
+---
+
+
+### 2026-12-04 — Phase 3A Review Round #2: Canon Alignment (World & Inventory Canon V1.1) — REVIEW ONLY
+
+- **ประเภท:** เอกสาร / review (ไม่มีการแก้ SQL · ไม่แก้ DB · ไม่ commit · ไม่ push)
+- **สถานะ:** ⏳ รออนุมัติ A2/A5/A4
+- **คำสั่งผู้ใช้:** ห้าม apply SQL · ห้ามแก้ DB · ห้าม commit/push · ห้าม apply migration · review + adjustment only
+- **BLOCKER ที่พบ:**
+  - **B1** ไม่พบไฟล์ `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` ในรีโป (ค้นทั้ง workspace) → ยืนยัน alignment แบบเต็มไม่ได้ ใช้รายการ category ที่ผู้ใช้ระบุใน TASK 3 เป็นตัวแทน
+  - **B2** category ใน SQL (`up.sql:57-58` = 6 หมวด gift/badge/collectible/novel/music/consumable) ไม่ตรง canon (14 หมวด) → ต้องแก้ CHECK ก่อน apply ถ้าต้องรองรับ canon (A2)
+- **ไฟล์ที่เพิ่ม:** `docs/inventory-3a-amendment.md` (425 บรรทัด) — Schema Review · events metadata Review · Category Review · Seed 20 · Notes Security (risk/least-privilege/plan/migration draft) · World Compatibility · Amendment Plan (A2/A3/A4/A5/A6) · Final Apply Checklist + Score
+- **ผลสรุปตาม TASK:**
+  - T1: `world_placeable`/`housing_placeable`/`farm_placeable`/`pet_type`/`growth_stage_count` → **ไม่เพิ่มตอนนี้** (เป็นโดเมน World) · `metadata` มีแล้ว ใช้ namespaced keys ชั่วคราว
+  - T2: `inventory_events.metadata` **มีอยู่แล้ว** (A1) + CHECK 4 ตัว · ตัวอย่าง `event/campaign/zone` ผ่าน convention · ข้อจำกัด: allow-list แข็ง (A3 ถ้าจะขยาย)
+  - T3: แนะนำ **9 หมวด** = gift/badge/collectible/consumable/novel/music/title/ticket/avatar · **housing/land/furniture/pet/farming แยกโดเมน World** · currency → Wallet · special → ไม่ใช้
+  - T4: seed **20** = Gifts 9 · Badges 3 · Collectibles 5 · Consumables 3 (1 รายการรอ art)
+  - T5: notes = anon/authenticated ได้ ALL (รวม TRUNCATE) · RLS กันการเขียน · แผน revoke→grant select + migration draft (ไม่สร้างไฟล์/ไม่ apply)
+  - T6: migration ที่อาจต้องทำภายหลัง = instance model · world tables · wallet · marketplace · metadata keys · currency
+  - T7: แผน amendment A2 (category) → A5 (seed 20) → dry run → apply → A4 (notes) → A3 (metadata keys)
+  - T8: Final Apply Score = **27 PASS / 12 WARNING / 2 BLOCKER** → Canon Alignment ≈ **66%** (คาด ≈ 95% หลัง A2+A5+A4)
+- **ยืนยันไม่มีการเปลี่ยนแปลงระบบ:** `up.sql` 643 บรรทัด (เท่าเดิม) · `down.sql` 42 บรรทัด (เท่าเดิม) · DB จริง 4 ตาราง · `inventory%` functions = 0 · ไม่แตะ `src/**`
+- **ค้าง:** รอผู้ใช้ (1) ให้ไฟล์ canon V1.1 (2) อนุมัติ A2 + A5 (3) อนุมัติ A4 (notes)
+
+---
+
+
+### 2026-12-04 — Phase 3A: A2 + A4 + A5 อนุมัติและ implement + Dry Run ใหม่ 4 ชุด — ผ่าน (ยังไม่ apply)
+
+- **ประเภท:** แก้ SQL draft / เพิ่มไฟล์ SQL ใหม่ / เอกสาร / ทดสอบ
+- **สถานะ:** ⏳ พร้อม apply (รอคำสั่ง) — BLOCKER เหลือ 1 = ไฟล์ canon V1.1 ไม่มีในรีโป
+- **อนุมัติ:** ผู้ใช้ "อนุมัติ A2 A5 A4"
+- **สิ่งที่แก้:**
+  - **A2** `docs/sql/20261204-inventory-3a-up.sql` → `item_definitions_category_check` = **9 หมวด** (`gift, badge, collectible, consumable, novel, music, title, ticket, avatar`) · comment ระบุ world domain แยก + `currency`→Wallet + `special` ไม่ใช้
+  - **A5** `up.sql` §12 → seed **6 → 20 รายการ** (Gifts 9: crown/dragon/fairy/flower/heart/star/birthday/founder/welcome · Badges 3: owner/verified/early_member (max_stack 1) · Collectibles 5: founder_coin/divine_crystal/scene_dragon/scene_temple/scene_forest · Consumables 3: energy_potion/exp_potion/founder_blessing (usable=true)) · asset จริงจาก `public/{gifts,badge,coin,item}` · 1 รายการรอ art (`image_url = null`)
+  - **A4** ไฟล์ใหม่ `docs/sql/20261204-notes-hardening-up.sql` (42 บรรทัด) + `-down.sql` (20) → `revoke all on public.notes from anon, authenticated` + `grant select` · down คืนสิทธิ์เดิม
+  - `docs/sql/20261204-inventory-3a-down.sql` (47) → header ระบุ A1/A2/A5 + ชี้ A4 แยกไฟล์
+  - `docs/phase3-inventory-3a-plan.md` (486) → V1 = 20 · S1b/S1c · §7.1 ตาราง 20 รายการ · checklist 13–15
+  - `docs/inventory-item-canon.md` (194) → §2 = 9 หมวด + §2.1 world excluded + §2.2 ไม่ใช้ · §5 เพิ่ม key `effect` · §8 seed 20
+  - `docs/inventory-3a-amendment.md` (470) → §10 บันทึกสถานะ implement + dry run + scorecard ใหม่
+- **Dry Run ใหม่ 4 ชุด (Supabase, transaction + rollback · ไม่ทิ้งอะไรใน DB):**
+  - #1 `_dryrun1-v4.log` → `DR1_EXIT=0` · **20 items** · distribution gift 9(10–90) / badge 3(100–120) / collectible 5(200–240) / consumable 3(500–520) · R1–R10 ผ่าน · ledger_sum = owned_qty = 1 · POST NULL/0
+  - #2 `_dryrun2-v4.log` → `DR2_EXIT=0` · up×2 = 20 items/3 policies/6 functions · down → 0 · re-up → 20
+  - #3 `_dryrun3-v4.log` → `DR3_EXIT=0` · `pg_get_constraintdef` แสดง 9 ค่า · metadata constraints 4 ตัว · metadata 5 คีย์ + qty_before/qty_after · negative 3 เคส (INVALID_METADATA_KEYS / check_violation ×2) · ledger 2 = 2
+  - #4 `_dryrun4-notes.log` → `DR4_EXIT=0` · baseline ALL → up = SELECT (anon/authenticated), postgres/service_role คง ALL · policy ไม่เปลี่ยน · anon อ่าน 3 แถว · insert/update/delete ถูกปฏิเสธ (42501) · down คืน ALL · up ซ้ำได้ · rollback แล้วสิทธิ์กลับเป็นค่าเดิม
+- **ยืนยัน DB จริงไม่ถูกแก้:** `public` = 4 ตาราง · `inventory%` functions = 0 · `notes` grants ยังเป็น ALL (เหมือนก่อนทดสอบ)
+- **Scorecard ใหม่:** **35 PASS / 6 WARNING / 1 BLOCKER** → Canon Alignment Score **83%** (จาก 66%)
+- **BLOCKER คงเหลือ:** B1 = ไม่มีไฟล์ `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` ในรีโป (ยืนยัน alignment เต็มรูปแบบไม่ได้ · ใช้รายการ category ที่ผู้ใช้ระบุเป็นตัวแทน)
+- **WARNING คงเหลือ:** staff ยังไม่มี policy อ่านของผู้อื่น · `equip` ไม่เขียน ledger · metadata allow-list แข็ง (A3) · instance model (furniture/pet) · currency ยังไม่ผูก wallet · 1 seed รอ art
+- **ไม่ทำ:** ไม่ apply SQL ใด ๆ · ไม่แก้ DB · ไม่แตะ `src/**` · ไม่ commit · ไม่ push · ไม่แก้ README
+- **ค้าง:** รอคำสั่ง "อนุมัติ apply 3A" (และถ้าต้องการ ปิด B1 ด้วยการยืนยัน canon)
+
+---
+
+
+### 2026-12-04 — ✅ Phase 3A APPLIED (Inventory + Notes Hardening) — ผ่านทุก Gate (ยังไม่ commit / push)
+
+- **ประเภท:** Apply จริงบน Supabase (DDL) + Verification + Regression
+- **สถานะ:** ✅ apply สำเร็จ · ยังไม่ commit · ยังไม่ push
+- **อนุมัติ:** ผู้ใช้ยืนยัน Canon V1.1 → ปิด B1 · สั่ง "Phase 3A Apply ตาม Final Checklist"
+- **Gate 0 (Preflight):** `item_definitions = NULL` · `current_role_level()` มีอยู่ · `public` = 4 ตาราง ✅
+- **Backup:** `backups/pre-inventory-3a-20261204-042538.dump` (24.1 KB · CUSTOM · TOC 52 entries · server 17.12 / client 18.4) + `.catalog.txt` snapshot ✅
+- **Dry Run ซ้ำ 4 ชุด:** `DRY1..DRY4 = 0` (สคริปต์เดิม · transaction + rollback) ✅
+- **Apply Inventory:** `psql --single-transaction -f docs/sql/20261204-inventory-3a-up.sql` → **exit 0** · `INSERT 0 20` (log: `backups/inventory-3a-apply-20261204-042538.log`) ✅
+- **Apply Notes Hardening:** `docs/sql/20261204-notes-hardening-up.sql` → **exit 0** (`DO/REVOKE/GRANT`) ✅
+- **Verification (read-only · S1–S6):**
+  - S1 items = **20** · S1b gift 9 (10–90) / badge 3 (100–120) / collectible 5 (200–240) / consumable 3 (500–520) · S1c CHECK = **9 หมวด**
+  - S2 RLS = `t` ทั้ง 3 · S3 policies = 3 (SELECT → authenticated)
+  - S4 grants: `authenticated` = SELECT · **ไม่มี anon** · `service_role`/`postgres` = ALL
+  - S5 ACL: RPC 4 = authenticated+service_role · `inventory_quantity`/`inventory_touch_updated_at` = postgres+service_role
+  - S6 constraints = 23 (unique 2 · checks 17 · fkeys 4)
+  - HN1 notes: anon/authenticated = **SELECT เท่านั้น** · HN7 policy = `public can read notes` (SELECT/anon) ไม่เปลี่ยน · HN2 notes 3 แถว
+  - ตาราง public ทั้งหมด = **7** (`inventory_events` · `inventory_items` · `item_definitions` · `notes` · `profiles` · `roles` · `user_roles`)
+- **Verification (functional · transaction + rollback — ไม่ทิ้งข้อมูล):**
+  - grant 2 → consume 1 (เหลือ 1) → revoke 1 (เหลือ 0) · badge grant + equip/unequip · `MAX_STACK_EXCEEDED` (badge max 1)
+  - RLS cross-user = 0 แถว · non-staff grant = `FORBIDDEN` · insert ตรง/update ledger = 42501 · anon อ่าน = 42501
+  - ledger metadata ครบ (`event`/`qty_before`/`qty_after`) · reconcile **ledger_sum = owned_qty = 1**
+  - notes: anon อ่าน 3 แถว · insert = 42501 (A4 ทำงาน)
+  - หลัง rollback: `item_definitions = 20` · `inventory_items = 0` · `inventory_events = 0` ✅
+- **Regression:**
+  - REST (anon key): `GET /rest/v1/notes` = **200** (3 แถว) · `POST` = **401** (42501) · `PATCH` = **401** · `DELETE` = **401** · `GET item_definitions` = **401** · `GET inventory_items` = **401** · `rpc inventory_grant` = **401** (permission denied for function)
+  - หน้าเว็บ (anon): `/` 200 · `/notes` 200 · `/login` 307→`/auth/login` · `/profile` 307 · `/dashboard` 307 · `/auth/login` 200
+  - หน้าเว็บ (session จริง owner): `/profile` 200 · `/dashboard` 200 · `/notes` 200 · `GET /api/profile` 200 · `PATCH /api/profile` 200
+  - G3 counts ไม่เปลี่ยน: `profiles=2` · `roles=3` · `user_roles=3` · `notes=3`
+  - G4 storage: buckets `avatars` (5 MB) + `covers` (10 MB) · policies 8 ตัว ✅
+- **Scorecard หลัง Apply:** **42 PASS / 0 BLOCKER** · ที่เหลือเป็น WARNING ที่ตั้งใจเลื่อน (staff read policy · equip ไม่เขียน ledger · metadata allow-list · instance model · currency/wallet · 1 seed รอ art) → **Canon Alignment ≈ 95%**
+- **ไม่ทำ:** ไม่ commit · ไม่ push · ไม่แก้ `src/**` · ไม่แก้ README
+- **ค้าง:** commit + push + deploy (รออนุมัติ) · เพิ่ม art `consumable_founder_blessing` · A3 (metadata keys) เมื่อมี wallet/world object
+
+---
+
+
+### 2026-12-04 — Phase 3A: ตรวจ Canon V1.1 หลัง apply → พบ rarity ไม่ครบ 7 ระดับ (BLOCKER) + A7 draft
+
+- **ประเภท:** ตรวจสอบ / เอกสาร (ไม่มี DDL ใหม่)
+- **สถานะ:** ⛔ BLOCKER 1 ข้อ (rarity) — รออนุมัติ A7
+- **ที่มา:** ไฟล์ `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` (1,156 บรรทัด) ปรากฏในรีโปหลังอนุมัติ apply → ตรวจเทียบกับของที่ apply จริง
+- **ผลตรวจ (ตรงกัน ✅):**
+  - §12 ตาราง 3 ตัว (`item_definitions`/`inventory_items`/`inventory_events`)
+  - §13 Category 9 หมวด ตรงทุกค่า · Excluded 6 (housing/land/pet/furniture/farming/currency) ไม่อยู่ใน CHECK
+  - §15 currency → Wallet (ไม่เก็บใน inventory)
+  - §16 item canon rules (code/name/category/rarity/icon_url/sort_order · immutable code · retired ไม่ลบ)
+  - §17 Seed 20 `code` ตรงทุกตัว (gift 9 / badge 3 / collectible 5 / consumable 3)
+  - §23 World/Economy tables แยกโดเมน (ยังไม่สร้าง)
+  - §24 Roadmap: 3A = Inventory Foundation ✅
+- **BLOCKER ใหม่ (B4):** §14 Item Rarity = **7 ระดับ** (common, uncommon, rare, epic, legendary, mythic, divine)
+  - DB จริง (apply แล้ว): `CHECK (rarity = ANY (ARRAY['common','rare','epic','legendary']))` → ขาด 3 ค่า
+  - ผลกระทบ: ไอเทม rarity `uncommon`/`mythic`/`divine` insert ไม่ได้ (23514) — seed ปัจจุบันไม่กระทบ
+- **WARNING ใหม่ (W7):** §25 Rule 3 "Furniture must exist in Inventory before placement" ขัดกับ §13 ที่ exclude `furniture` ออกจาก category → ต้องตีความ (เช่น `collectible` + `metadata.domain="furniture"`)
+- **ไฟล์ที่เพิ่ม (draft · ยังไม่ apply):**
+  - `docs/sql/20261204-inventory-rarity-a7-up.sql` (CHECK 7 ค่า)
+  - `docs/sql/20261204-inventory-rarity-a7-down.sql` (ย้อน 4 ค่า)
+  - `docs/inventory-3a-amendment.md` §12 (ผลตรวจ canon + A7 + scorecard)
+- **ยืนยันสถานะ DB (ไม่เปลี่ยนจากการตรวจ):** `category_check` = 9 ค่า · `rarity_check` = 4 ค่า · `item_definitions` 20 แถว · `inventory_items`/`inventory_events` = 0
+- **ไม่ทำ:** ไม่ apply A7 · ไม่ commit · ไม่ push · ไม่แตะ `src/**`
+- **ค้าง:** รออนุมัติ A7 (rarity 7 ระดับ) + ตีความ Rule 3 (furniture)
+
+---
+
+
+### 2026-12-04 — ✅ A7 APPLIED (rarity 7 ระดับ) + Canon §25 Rule 3 wording updated — ผ่านทุกข้อ (ยังไม่ commit/push)
+
+- **ประเภท:** Apply (DDL) + เอกสาร + Regression
+- **สถานะ:** ✅ apply สำเร็จ · BLOCKER = 0 · ยังไม่ commit · ยังไม่ push
+- **อนุมัติ:** ผู้ใช้ "อนุมัติ A7" + สั่ง update canon wording (furniture placement)
+- **Backup ก่อน DDL:** `backups/pre-a7-20261204-043707.dump` (57.6 KB)
+- **Apply:** `psql --single-transaction -f docs/sql/20261204-inventory-rarity-a7-up.sql` → **exit 0** (`ALTER TABLE` ×2) · log `backups/inventory-a7-apply-20261204-043707.log`
+- **Verify constraint:**
+  - `item_definitions_rarity_check` = `CHECK (rarity = ANY (ARRAY['common','uncommon','rare','epic','legendary','mythic','divine']))` ✅ (7 ค่า ตรง Canon §14)
+  - `item_definitions_category_check` ยัง 9 ค่า (ไม่ถูกกระทบ) ✅
+- **Verify existing seed items:**
+  - items = **20** · distribution: legendary 4 · epic 4 · rare 7 · common 5
+  - `rows_outside_canon = 0` (ทุกค่าเป็น subset ของ 7 ระดับ)
+  - positive test: insert `uncommon`/`mythic`/`divine` ผ่าน (3 แถว) แล้ว rollback
+  - negative test: `rarity='nonsense'` → `check_violation` 23514
+  - RPC `inventory_grant` กับไอเทม rarity `divine` → quantity 1 (แล้ว rollback)
+  - หลัง rollback: items = 20 · `qa_%` = 0 · owned/events = 0
+- **Regression:**
+  - REST anon: `notes` 200 · `item_definitions` 401 · `inventory_items` 401
+  - หน้าเว็บ anon: `/` 200 · `/notes` 200 · `/login` 307 · `/profile` 307 · `/dashboard` 307 · `/auth/login` 200
+  - session จริง: `/profile` 200 · `/dashboard` 200 · `/notes` 200 · `GET /api/profile` 200 · `PATCH /api/profile` 200
+- **Canon wording update:** `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` §25 Rule 3
+  - เพิ่ม Clarification (2026-12-04): item definition → `item_definitions` · ownership → `inventory_items` · placement → `player_buildings`/`world_objects` · ต้องใช้ 1 ใน 9 category + `metadata.domain="furniture"` · ถอดวางต้องคืนของเข้า inventory (ไม่ซ้ำ)
+  - ลบบรรทัดเสีย `--tures` (code fence แตก) และจัด fence ให้ถูกต้อง
+  - sync: `docs/inventory-item-canon.md` §2.1 (furniture) + `docs/inventory-3a-amendment.md` §13
+- **สถานะ DB หลังงาน:** public = 7 ตาราง · `item_definitions` = 20 · `inventory_items` = 0 · `inventory_events` = 0
+- **ไม่ทำ:** ไม่ commit · ไม่ push · ไม่ deploy · ไม่แตะ `src/**`
+- **ค้าง:** 6 WARNING ที่ตั้งใจเลื่อน (staff read policy · equip ledger · metadata keys A3 · instance model · wallet/currency · art 1 รายการ) · รออนุมัติ commit+push+deploy
+
+---
+
+
+### 2026-12-04 — Phase 3B: Inventory UI — วิเคราะห์ + แผน (ยังไม่เขียนโค้ด) — รออนุมัติ
+
+- **ประเภท:** เอกสาร / วิเคราะห์-วางแผน (ไม่มีการแก้โค้ด/DB)
+- **สถานะ:** ⏳ รออนุมัติแผน
+- **เอกสารที่อ่าน:** `README.md` · `PROJECT_CANON.md` · `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` (§12–§17, §23–§25) · `docs/inventory-item-canon.md` · `AGENTS.md` · `.agents/skills/prompt/CLINE_MASTER.md`
+  - ⚠️ **`CLINE_RULES.md` ไม่มีในรีโป** → ใช้ `CLINE_MASTER.md` + `AI_RULES.md` + `AI_AGENT_RULES.md` แทน
+  - ⚠️ `README.md` ยังไม่บันทึก Phase 2D/3A (ห้ามแก้เองตามกฎข้อ 2)
+- **ไฟล์ที่เพิ่ม:** `docs/phase3b-inventory-ui-plan.md` (407 บรรทัด) — Analysis · Feature Plan (11 ข้อ) · Technical Plan · UI/UX · DB/Security/Deploy Impact · Testing (T1–T13) · Files · Risks · Decisions D3B-1..7 · Validation · Next Step
+- **สรุปแผน:**
+  - route `/dashboard/inventory` (server component + `<Suspense>` + `InventorySkeleton`) → `InventoryBrowser` (client เดียว) ทำ tabs/search/filter/sort/modal
+  - data access ใหม่ `src/lib/supabase/inventory.ts` (read-only, join `item_definitions!inner`, ใช้ RLS + `.eq("user_id")`)
+  - types ใหม่ `src/types/inventory.ts` (9 categories · 7 rarities · sort keys · rarity styles จาก token เดิม)
+  - UI 13 ไฟล์ใหม่ใน `src/components/inventory/*` + แก้ `DashboardLayout` (nav) · `icons.tsx` (GiftIcon) · `QuickActions` (ถ้าอนุมัติ)
+  - **ไม่มี** ตาราง/schema/RLS/RPC/API route ใหม่ · **ไม่มี** mutation (Use/Equip = disabled ใน 3B → 3C)
+- **Decisions ที่รออนุมัติ:** D3B-1 client-side filter · D3B-2 `@base-ui/react/dialog` · D3B-3 actions disabled · D3B-4 nav+QuickActions · D3B-5 local state · D3B-6 metadata ทั้งหมด · D3B-7 grant ตัวอย่าง 6 ไอเทมเพื่อ QA
+- **ไม่ทำ:** ไม่เขียน `src/**` · ไม่แก้ DB · ไม่ commit · ไม่ push
+- **ค้าง:** รอ `อนุมัติแผน 3B`
+
+---
+
+
+### 2026-12-04 — Phase 3B: Inventory UI implement + QA ผ่าน (ยังไม่ commit / ไม่ push)
+
+- **ประเภท:** เพิ่มฟีเจอร์ (UI) — read-only ตามขอบเขต 3B
+- **สถานะ:** 🧪 รอผู้ใช้ยืนยัน (ผ่าน acceptance checklist 23 ข้อแล้วในระดับ QA)
+- **อนุมัติ:** ผู้ใช้ส่ง acceptance checklist 23 ข้อ (ใช้ค่าแนะนำ D3B-1…D3B-7)
+- **Route:** `/dashboard/inventory` (◐ Partial Prerender)
+- **ไฟล์ใหม่ (13):** `src/types/inventory.ts` · `src/lib/supabase/inventory.ts` · `src/app/dashboard/inventory/{page,loading,error}.tsx` · `src/components/inventory/{InventoryBrowser,InventoryTabs,InventoryToolbar,InventoryGrid,InventoryCard,InventoryDetailDialog,InventoryEmptyState,InventoryErrorState,InventorySkeleton,RarityBadge}.tsx`
+- **ไฟล์แก้ (3):** `DashboardLayout.tsx` (+เมนู Inventory) · `ui/icons.tsx` (+GiftIcon) · `QuickActions.tsx` (+`soon` flag + Inventory "New")
+- **ไม่แตะ:** DB schema · RLS · RPC · ledger · `src/app/api/**` · `README.md`
+- **ผลทดสอบ (รันจริง):**
+  - `npm run verify` = **0** (3 รอบ: ก่อนปรับ, หลังปรับ metadata fallback, final หลังลบ preview page)
+  - route: anon **307** · session **200**
+  - tabs 10 ตัว · tab Gifts 6→**2** · search "crown" → **1** · rarity legendary → **3**
+  - sort: name-asc → Crown · name-desc → Welcome Gift · quantity → Energy Potion · rarity → Crown
+  - modal: เปิดได้ · ฟิลด์ครบ (code/category/rarity/quantity/usable/stackable/tradable/acquired/created/updated/metadata) · ปุ่ม "View only" disabled · **Esc ปิดได้**
+  - empty state: แท็บ Novels → "No items found." + ปุ่มล้างตัวกรอง → กลับมา 6 การ์ด
+  - loading: streamed HTML มี `animate-pulse` + "กำลังโหลดคลังไอเทม…"
+  - error state: `role="alert"` + ข้อความ + ปุ่ม "ลองอีกครั้ง" (ทดสอบผ่านหน้า preview ชั่วคราว ลบทิ้งแล้ว)
+  - responsive: 1440 = 5 คอลัมน์ · 768 = 4 · 390 = 2 · ไม่มี horizontal overflow ทั้ง 3 ขนาด
+  - DB integrity: 7 ตาราง · 3 policies · 6 functions · 26 constraints · `authenticated`=SELECT (ไม่มี anon) · RLS เปิดครบ
+  - inventory data: 20 definitions · 6 owned · 6 events · **ledger_sum 8 = owned_qty 8** · ตารางอื่นเท่าเดิม (profiles 2 / roles 3 / user_roles 3 / notes 3)
+- **Screenshots:** `docs/screenshots/inventory-{desktop,tablet,mobile,modal,error-state}.png`
+- **WARNING:** demo data 6 ไอเทมยังอยู่ในคลัง owner (D3B-7a) · `error.tsx` route boundary ยังไม่ถูก fault-inject · URL state ยังไม่ sync · client-side filter (ต้องมี pagination เมื่อข้อมูลโต) · Use/Equip disabled (3C)
+- **ค้าง:** commit + push + deploy (รออนุมัติ) · Phase 3C = mutations (use/equip) + World Foundation ตาม canon §24
+
+---
+
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
 

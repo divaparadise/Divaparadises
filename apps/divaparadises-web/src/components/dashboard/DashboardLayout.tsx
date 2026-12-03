@@ -11,6 +11,7 @@ import {
 import {
   BookIcon,
   CloseIcon,
+  GiftIcon,
   GridIcon,
   MenuIcon,
   MusicIcon,
@@ -29,6 +30,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: GridIcon },
   { label: "Profile", href: "/profile", icon: UsersIcon },
+  { label: "Inventory", href: "/dashboard/inventory", icon: GiftIcon },
   { label: "Wallet", href: "/dashboard/wallet", icon: WalletIcon },
   { label: "Novels", href: "/dashboard/novels", icon: BookIcon },
   { label: "Music", href: "/dashboard/music", icon: MusicIcon },

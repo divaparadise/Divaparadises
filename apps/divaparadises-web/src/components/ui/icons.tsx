@@ -118,3 +118,15 @@ export function CloseIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function GiftIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 11.2h16v8.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" />
+      <path d="M3 7.6h18v3.6H3z" />
+      <path d="M12 7.6V21" />
+      <path d="M12 7.6C10.4 4.9 8.9 3.6 7.4 3.9 5.9 4.2 5.2 5.6 5.7 6.7c.5 1.1 2.9 1 6.3.9z" />
+      <path d="M12 7.6c1.6-2.7 3.1-4 4.6-3.7 1.5.3 2.2 1.7 1.7 2.8-.5 1.1-2.9 1-6.3.9z" />
+    </svg>
+  );
+}

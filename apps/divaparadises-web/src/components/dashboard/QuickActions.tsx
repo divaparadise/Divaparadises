@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from "react";
 
 import {
   BookIcon,
+  GiftIcon,
   MusicIcon,
   PencilIcon,
   SettingsIcon,
@@ -14,6 +15,8 @@ type QuickAction = {
   description: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** ยังไม่ implement — แสดงป้าย "Soon" */
+  soon?: boolean;
 };
 
 /** placeholder routes — ยังไม่ implement หน้าเหล่านี้ */
@@ -25,28 +28,39 @@ const QUICK_ACTIONS: QuickAction[] = [
     icon: PencilIcon,
   },
   {
+    label: "Inventory",
+    description: "Your items, gifts & badges",
+    href: "/dashboard/inventory",
+    icon: GiftIcon,
+    soon: false,
+  },
+  {
     label: "Wallet",
     description: "Balance & transactions",
     href: "/dashboard/wallet",
     icon: WalletIcon,
+    soon: true,
   },
   {
     label: "Novel Dashboard",
     description: "Your stories & drafts",
     href: "/dashboard/novels",
     icon: BookIcon,
+    soon: true,
   },
   {
     label: "Music Dashboard",
     description: "Tracks & albums",
     href: "/dashboard/music",
     icon: MusicIcon,
+    soon: true,
   },
   {
     label: "Settings",
     description: "Account preferences",
     href: "/dashboard/settings",
     icon: SettingsIcon,
+    soon: true,
   },
 ];
 
@@ -81,7 +95,7 @@ export function QuickActions() {
               </span>
 
               <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-muted">
-                Soon
+                {action.soon === false ? "New" : "Soon"}
               </span>
             </Link>
           );
