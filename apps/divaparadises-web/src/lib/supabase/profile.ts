@@ -64,7 +64,10 @@ export type CreatorProfilePatch = {
 export async function updateCreatorProfile(userId: string, patch: CreatorProfilePatch) {
   const supabase = await createClient();
 
-  const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  // หมายเหตุ: ไม่ส่ง updated_at จากแอป
+  // - คอลัมน์ updated_at ถูกตัดสิทธิ์ UPDATE (Phase 2A.1 security hardening)
+  // - trigger `profiles_touch_updated_at` ตั้งค่าให้อัตโนมัติเมื่อมี UPDATE
+  const payload: Record<string, unknown> = {};
 
   if (patch.accountName !== undefined) payload.account_name = patch.accountName;
   if (patch.avatarUrl !== undefined) payload.avatar_url = patch.avatarUrl;

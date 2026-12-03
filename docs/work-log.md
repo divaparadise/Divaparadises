@@ -409,6 +409,37 @@
   3. ทดสอบในเบราว์เซอร์เองหลังตั้ง SMTP → แล้วตรวจ Display Name ใน Authentication → Users
 - **หมายเหตุ:** การพิสูจน์ metadata mapping ยังทำได้ครบด้วย admin path (payload เดียวกับฟอร์ม) → `display_name` / `full_name` ถูกเขียนลง `auth.users.raw_user_meta_data` จริง
 
+### 2026-12-03 — Phase 2A.1: Profiles Completion (คอลัมน์ + backfill + CHECK + Security Hardening) — รันจริงบน Supabase
+
+- **ประเภท:** แก้โครงสร้างฐานข้อมูล (Supabase public schema) + แก้โค้ด 1 ไฟล์
+- **สถานะ:** 🧪 รัน migration + verification ผ่านแล้ว · **ยังไม่ commit / ยังไม่ push**
+- **ขอบเขตที่ทำ (ตามที่อนุมัติ 1–4)**: เพิ่มคอลัมน์ · backfill `display_name` · CHECK constraints · Security Hardening
+  **ไม่ทำ**: Storage buckets · avatar upload · cover upload (เลื่อนเป็น 2A.2)
+- **Backup ก่อน migrate:** `backups/pre-profiles-2a1-<timestamp>.dump` (pg_dump -n public, ~13.9 KB, exit 0)
+- **ไฟล์ SQL (ใหม่, ไม่ได้ commit):** `docs/sql/20261203-profiles-2a1-up.sql` · `docs/sql/20261203-profiles-2a1-down.sql` (dry-run ด้วย BEGIN/ROLLBACK ผ่านก่อนรันจริง)
+- **ผลรัน migration:** `psql -v ON_ERROR_STOP=1 -f …up.sql` → **exit 0 / COMMIT**
+- **ผลตรวจโครงสร้าง**
+  - คอลัมน์ใหม่ 7 ตัว: `display_name text` · `cover_url text` · `date_of_birth date` · `date_of_birth_visibility text NOT NULL default 'private'` · `level int NOT NULL default 1` · `exp int NOT NULL default 0` · `points int NOT NULL default 0`
+  - CHECK 7 ตัว: `profiles_display_name_len` · `profiles_bio_len` · `profiles_username_format` · `profiles_dob_visibility` · `profiles_level_min` · `profiles_exp_nonneg` · `profiles_points_nonneg`
+  - Backfill: `display_name` = "Phase Three" (จาก `account_name`) · `account_name` เดิมไม่ถูกแก้
+  - Table grants: `anon` = **ไม่มีสิทธิ์ใดเลย** · `authenticated` = `SELECT` เท่านั้น
+  - คอลัมน์ที่ `authenticated` อัปเดตได้ (11): display_name, username, avatar_url, cover_url, bio, country, country_name, date_of_birth, date_of_birth_visibility, account_name*, avatar_initials* (*ช่วงเปลี่ยนผ่าน)
+  - `level` / `exp` / `points` / `id` / `created_at` / `updated_at` → **ไม่มีสิทธิ์ UPDATE**
+  - RLS ยังเปิด (`relrowsecurity = true`)
+- **ผลตรวจเชิงพฤติกรรม (REST จริง)**
+  | ทดสอบ | ผล |
+  |---|---|
+  | anon `GET /rest/v1/profiles` | **401 · 42501** permission denied ✅ |
+  | anon RPC `check_username_available` | **200 · true** ✅ (SECURITY DEFINER ยังใช้ได้) |
+  | authenticated PATCH `display_name` | **200** ค่าเปลี่ยนจริง ✅ |
+  | authenticated PATCH `level: 99` | **403 · 42501** ✅ ถูกปฏิเสธ |
+  | authenticated PATCH `points: 999` | **403 · 42501** ✅ ถูกปฏิเสธ |
+  | authenticated อ่านแถวตัวเอง | **200** (display_name/level/exp/points) ✅ |
+  | payload แบบ `PATCH /api/profile` (ไม่มี updated_at) | **200** · `updated_at` เปลี่ยนโดย trigger ✅ |
+- **Regression ที่พบและแก้แล้ว:** `updateCreatorProfile` เดิมส่ง `updated_at` เอง → หลังตัดสิทธิ์จะโดน 42501
+  → แก้ `src/lib/supabase/profile.ts` ไม่ส่ง `updated_at` (ให้ trigger `profiles_touch_updated_at` ตั้งให้) · `npm run verify` → **`VERIFY_EXIT=0`**
+- **คงเหลือ/ถัดไป (2A.2)**: Storage buckets `avatars`/`covers` + policies · อัปโหลด avatar/cover · อัปเดต select/validation/UI ให้ใช้ `display_name`, `cover_url`, `date_of_birth`, `date_of_birth_visibility`, `level/exp/points` · ถอน `account_name`/`avatar_initials` ออกจาก UPDATE grant เมื่อโค้ดย้ายครบ
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
