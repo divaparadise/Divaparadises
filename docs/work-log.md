@@ -326,6 +326,34 @@
   2. (แนะนำ) เปลี่ยน Email Template "Confirm signup" เป็น token_hash → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/auth/confirmed` เพื่อให้ยืนยันได้จากทุกอุปกรณ์/เบราว์เซอร์ (template เดิมใช้ PKCE ต้องเปิดลิงก์ในเบราว์เซอร์เดียวกัน)
   3. ตั้ง Custom SMTP เพื่อให้ผู้ใช้ทั่วไปได้รับอีเมลจริง
 
+### 2026-12-03 — ปรับหน้า Auth Error ให้แยกตาม `error_code` (otp_expired) + หน้า resend รับอีเมลเองได้
+
+- **ประเภท:** เพิ่ม/แก้ (auth UX) — ไม่แตะ Business Logic / session / routing / ฐานข้อมูล
+- **สถานะ:** 🧪 ทำเสร็จ + ทดสอบแล้ว · **ยังไม่ commit / ยังไม่ push**
+- **สิ่งที่ทำ**
+  1. **`src/components/auth/auth-error-content.tsx` (ใหม่)** — client component ที่:
+     - อ่าน error จาก **query string** (`error`, `error_code`, `error_description`) ที่ส่งมาจาก server
+     - อ่าน error จาก **hash** (`#error=access_denied&error_code=otp_expired&…`) ซึ่ง Supabase ใช้ใน implicit flow — ใช้ `useSyncExternalStore` (ไม่ใช้ setState ใน effect ตามกฎ `react-hooks/set-state-in-effect`)
+     - ล้าง error hash ออกจาก URL หลังอ่านแล้ว (`history.replaceState`)
+     - **`otp_expired` / expired / invalid-or-expired / already-used** → แสดง:
+       - หัวข้อ "ลิงก์นี้ถูกใช้งานแล้ว หรือหมดอายุแล้ว"
+       - "หากคุณได้ยืนยันอีเมลสำเร็จไปก่อนหน้านี้ คุณสามารถเข้าสู่ระบบได้ทันที"
+       - "หากยังไม่ได้ยืนยันบัญชี กรุณาขอลิงก์ยืนยันใหม่"
+       - ปุ่ม **เข้าสู่ระบบ** (`/auth/login`) + **ขออีเมลยืนยันใหม่** (`/auth/register/success` แนบ `?email=` ถ้ามี)
+     - error อื่น ๆ → **fallback กลาง** "ยืนยันตัวตนไม่สำเร็จ" + ข้อความอธิบาย + ปุ่ม "กลับไปหน้าเข้าสู่ระบบ" / "ขอลิงก์ตั้งรหัสผ่านใหม่"
+  2. **`src/app/auth/error/page.tsx`** — เหลือหน้าที่อ่าน `searchParams` (error, error_code, error_description, email) แล้วส่งต่อ component
+  3. **`src/components/auth/sign-up-success-content.tsx`** — รองรับกรณีไม่มีอีเมล: แสดงช่องกรอกอีเมล (`#resend-email`) เพื่อกด "ส่งอีเมลยืนยันอีกครั้ง" ได้จริง + ปรับ `emailRedirectTo` เป็น `?next=/auth/confirmed` + แสดงข้อความ error จาก Supabase
+- **ผลทดสอบ (รันจริง บน local production build)**
+  | กรณี | ผล |
+  |---|---|
+  | `/auth/error?error_code=otp_expired` | **200** · หัวข้อ expired · คำอธิบาย 2 บรรทัด · ปุ่มทั้ง 2 · **ไม่มี**หัวข้อ generic |
+  | `…&email=user@example.com` | **200** · ลิงก์ resend มี `?email=user%40example.com` |
+  | `/auth/error` (ไม่มี params) | **200** · หัวข้อ generic · มีลิงก์ forgot-password · ไม่มีข้อความ expired |
+  | `/auth/error?error=Missing token_hash or type` | **200** · ข้อความไทยที่แปลไว้ |
+  | `/auth/register/success` (ไม่มีอีเมล) | **200** · มีช่องกรอก `id="resend-email"` + ปุ่มส่งใหม่ |
+  - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc) — หลังแก้ lint error `react-hooks/set-state-in-effect`
+- **ค้าง:** ยังไม่ commit/push (รออนุมัติ) · production ยังใช้หน้า error เวอร์ชันเดิม
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
