@@ -294,6 +294,38 @@
   3. Commit + push (ยังไม่อนุมัติ) → Vercel deploy
   4. ทดสอบ E2E บน production ซ้ำ (ขั้นเดียวกับตารางข้างบน)
 
+### 2026-12-03 — ✅ ตั้งค่า Supabase สำเร็จ + Deploy production + ทดสอบ E2E บน production ผ่าน
+
+- **ประเภท:** ตั้งค่า (Supabase) + deploy (commit/push) + ทดสอบ
+- **สถานะ:** ✅ ทดสอบผ่านบน production (รอผู้ใช้ยืนยันผลรวม)
+- **Commit ที่ deploy:** `cdd34ef` — `feat(auth): email verification success page + reliable redirect flow` (push ขึ้น `main` สำเร็จ `32eab47..cdd34ef`)
+- **ผลตรวจ Supabase URL Configuration (รันจริง)**
+  | redirect_to ที่ส่งไป | honored |
+  |---|---|
+  | `https://divaparadises-main.vercel.app/auth/callback` | ✅ **true** |
+  | `https://divaparadises-main.vercel.app/auth/confirmed` | ✅ **true** |
+  | `http://localhost:3000/auth/callback` | ❌ false (ยังไม่อยู่ใน allow-list — fallback ไป production) |
+  | `generate_link` + `redirect_to=…/auth/callback` | ✅ `redirect_to` = ค่าที่ขอ (honored) |
+  - Site URL ที่มีผล = `https://divaparadises-main.vercel.app` (ยืนยันจาก fallback ของ verify)
+- **ผลทดสอบ production (`https://divaparadises-main.vercel.app`)**
+  | Route | ผล |
+  |---|---|
+  | `/` · `/auth/login` · `/auth/register` · `/auth/register/success` · `/auth/confirmed` | **200 ทุกหน้า** (เดิม 404 → หลัง deploy หายแล้ว) |
+  | `/auth/callback` (ไม่มี code) | **307** → `/auth/error?error=Missing authorization code` |
+  | `/auth/confirm` (ไม่มี token) | **307** → `/auth/error?error=Missing token_hash or type` |
+  | เนื้อหา `/auth/confirmed` | ✅ หัวข้อ · คำต้อนรับ · ข้อความยืนยัน · footer · ลิงก์ `/auth/login` + `/` ครบทั้งหมด |
+- **E2E production (สร้างผู้ใช้ชั่วคราว → ลบทิ้ง)**
+  1. สมัคร (unconfirmed) → **200**
+  2. `generate_link` + `redirect_to=…/auth/callback` → **honored = true**
+  3. กดลิงก์อีเมล → **303 → `https://divaparadises-main.vercel.app/auth/callback`** (เข้าสู่โดเมนแอปจริงแล้ว ไม่ใช่โดเมน Vercel เดิม)
+  4. `GET /auth/confirm?token_hash=…&type=email` บน production → **307 → `/auth/confirmed`** + **Set-Cookie** (session ถูกสร้าง)
+  5. เข้าระบบด้วยรหัสผ่านหลังยืนยัน → **200** + `access_token` + `email_confirmed_at` มีค่า
+  6. cleanup → delete user **200** / delete profile **204**
+- **สิ่งที่ยังเหลือ (แนะนำ ไม่บล็อก)**
+  1. เพิ่ม `http://localhost:3000/auth/callback` และ `http://localhost:3000/auth/confirmed` ใน Supabase Redirect URLs (ตอนนี้ยังไม่ผ่าน — ลิงก์ยืนยันจาก dev จะวิ่งไป production)
+  2. (แนะนำ) เปลี่ยน Email Template "Confirm signup" เป็น token_hash → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/auth/confirmed` เพื่อให้ยืนยันได้จากทุกอุปกรณ์/เบราว์เซอร์ (template เดิมใช้ PKCE ต้องเปิดลิงก์ในเบราว์เซอร์เดียวกัน)
+  3. ตั้ง Custom SMTP เพื่อให้ผู้ใช้ทั่วไปได้รับอีเมลจริง
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
