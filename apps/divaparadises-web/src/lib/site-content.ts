@@ -17,12 +17,6 @@ export const SITE_NAME = "DIVAPARADISES";
 export const SITE_TAGLINE = "Creative Universe Platform";
 
 /**
- * ป้ายบทบาทของผู้ใช้บน UI — DIVAPARADISES ใช้ "Account" สำหรับ Authentication Identity
- * (แบบแผนใหม่: Account / User / Profile — สอดคล้องกับฟิลด์ `account_name` และหน้า register)
- */
-export const ACCOUNT_ROLE_LABEL = "Account";
-
-/**
  * ปีลิขสิทธิ์ — ใช้ค่าคงที่เพราะหน้า Homepage ถูก prerender แบบ static
  * (Cache Components ของ Next 16 ไม่อนุญาตให้อ่านเวลาปัจจุบันตอน prerender)
  */

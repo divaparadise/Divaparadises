@@ -10,10 +10,9 @@ import {
   SettingsIcon,
   WalletIcon,
 } from "@/components/ui/icons";
-import { ACCOUNT_ROLE_LABEL } from "@/lib/site-content";
+import { getUserRole } from "@/lib/supabase/roles";
 import { getCreatorProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
-
 export type SectionKey = "wallet" | "novels" | "music" | "settings";
 
 type SectionMeta = {
@@ -87,16 +86,23 @@ export async function SectionPlaceholder({ section }: SectionPlaceholderProps) {
   }
 
   const profile = await getCreatorProfile(user.id);
+  const role = await getUserRole(user.id);
 
   const meta = SECTION_META[section];
   const Icon = meta.icon;
-  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
+  // ลำดับชื่อที่แสดง: display_name → account_name → username → email
+  const displayName =
+    profile?.displayName ??
+    profile?.accountName ??
+    profile?.username ??
+    user.email ??
+    "Creator";
 
   return (
     <DashboardLayout
       activePath={`/dashboard/${section}`}
       header={
-        <DashboardHeader displayName={displayName} role={ACCOUNT_ROLE_LABEL} />
+        <DashboardHeader displayName={displayName} role={role.label} />
       }
     >
       <section

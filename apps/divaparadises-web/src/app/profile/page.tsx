@@ -12,10 +12,9 @@ import {
   ProfileIdentity,
   ProfileStatsCard,
 } from "@/components/profile/profile-sections";
-import { ACCOUNT_ROLE_LABEL } from "@/lib/site-content";
+import { getUserRole } from "@/lib/supabase/roles";
 import { getCreatorProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
-
 export const metadata: Metadata = {
   title: "Profile — DIVAPARADISES",
   description: "จัดการโปรไฟล์สมาชิก Divaparadises",
@@ -59,8 +58,15 @@ async function ProfileContent() {
   }
 
   const profile = await getCreatorProfile(user.id);
+  const role = await getUserRole(user.id);
 
-  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
+  // ลำดับชื่อที่แสดง: display_name → account_name → username → email
+  const displayName =
+    profile?.displayName ??
+    profile?.accountName ??
+    profile?.username ??
+    user.email ??
+    "Creator";
   const userCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
   const country = profile?.countryName ?? profile?.country ?? null;
   const joinedAt = formatDate(profile?.createdAt);
@@ -68,7 +74,7 @@ async function ProfileContent() {
   return (
     <DashboardLayout
       activePath="/profile"
-      header={<DashboardHeader displayName={displayName} role={ACCOUNT_ROLE_LABEL} />}
+      header={<DashboardHeader displayName={displayName} role={role.label} />}
     >
       <div className="flex flex-col gap-6">
         <ProfileCover displayName={displayName} avatarUrl={profile?.avatarUrl ?? null} />
@@ -95,7 +101,7 @@ async function ProfileContent() {
 
               <ProfileForm
                 initial={{
-                  displayName: profile?.accountName ?? "",
+                  displayName: profile?.displayName ?? profile?.accountName ?? "",
                   avatarUrl: profile?.avatarUrl ?? "",
                   bio: profile?.bio ?? "",
                   country: country ?? "",
@@ -111,7 +117,7 @@ async function ProfileContent() {
               displayName={displayName}
               userCode={userCode}
               email={user.email ?? ""}
-              role={ACCOUNT_ROLE_LABEL}
+              role={role.label}
               status="ACTIVE"
               emailVerified={user.emailVerified}
               joinedAt={joinedAt ?? "—"}
@@ -122,9 +128,9 @@ async function ProfileContent() {
             />
 
             <ProfileStatsCard
-              level={DEFAULT_LEVEL}
-              exp={DEFAULT_EXP}
-              points={DEFAULT_POINTS}
+              level={profile?.level ?? DEFAULT_LEVEL}
+              exp={profile?.exp ?? DEFAULT_EXP}
+              points={profile?.points ?? DEFAULT_POINTS}
               joinedSince={joinedAt ?? "—"}
             />
           </div>

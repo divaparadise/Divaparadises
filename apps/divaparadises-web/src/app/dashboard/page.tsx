@@ -11,8 +11,9 @@ import {
   type ActivityItem,
 } from "@/components/dashboard/RecentActivity";
 import { WalletSummary } from "@/components/dashboard/WalletSummary";
-import { ACCOUNT_ROLE_LABEL } from "@/lib/site-content";
+import { ProfileStatsCard } from "@/components/profile/profile-sections";
 import { getCreatorProfile } from "@/lib/supabase/profile";
+import { getUserRole } from "@/lib/supabase/roles";
 import { getCurrentUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
@@ -51,16 +52,24 @@ async function DashboardContent() {
   }
 
   const profile = await getCreatorProfile(user.id);
+  const role = await getUserRole(user.id);
 
-  const displayName = profile?.accountName ?? profile?.username ?? user.email ?? "Creator";
+  // ลำดับชื่อที่แสดง: display_name → account_name → username → email
+  const displayName =
+    profile?.displayName ??
+    profile?.accountName ??
+    profile?.username ??
+    user.email ??
+    "Creator";
   const userCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
+  const joinedAt = formatDate(profile?.createdAt);
 
   // ยังไม่มี wallet/transaction ใน Supabase → โชว์ค่าเริ่มต้น
   const transactions: ActivityItem[] = [];
 
   return (
     <DashboardLayout
-      header={<DashboardHeader displayName={displayName} role={ACCOUNT_ROLE_LABEL} />}
+      header={<DashboardHeader displayName={displayName} role={role.label} />}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
@@ -68,17 +77,26 @@ async function DashboardContent() {
             displayName={displayName}
             userCode={userCode}
             email={user.email ?? ""}
-            role={ACCOUNT_ROLE_LABEL}
+            role={role.label}
             status="ACTIVE"
             emailVerified={user.emailVerified}
-            joinedAt={formatDate(profile?.createdAt) ?? "—"}
+            joinedAt={joinedAt ?? "—"}
             profileUpdatedAt={formatDate(profile?.updatedAt)}
             avatarUrl={profile?.avatarUrl ?? null}
             country={profile?.countryName ?? profile?.country ?? null}
             bio={profile?.bio ?? null}
           />
 
-          <WalletSummary walletId={null} balance={0} currency="USD" />
+          <div className="flex flex-col gap-6">
+            <WalletSummary walletId={null} balance={0} currency="USD" />
+
+            <ProfileStatsCard
+              level={profile?.level ?? 1}
+              exp={profile?.exp ?? 0}
+              points={profile?.points ?? 0}
+              joinedSince={joinedAt ?? "—"}
+            />
+          </div>
         </div>
 
         <RecentActivity transactions={transactions} />

@@ -4,6 +4,7 @@ export type CreatorProfile = {
   id: string;
   username: string | null;
   accountName: string | null;
+  displayName: string | null;
   avatarInitials: string | null;
   avatarUrl: string | null;
   bio: string | null;
@@ -11,12 +12,15 @@ export type CreatorProfile = {
   gender: string | null;
   country: string | null;
   countryName: string | null;
+  level: number;
+  exp: number;
+  points: number;
   createdAt: string | null;
   updatedAt: string | null;
 };
 
 const PROFILE_FIELDS =
-  "id, username, account_name, avatar_initials, avatar_url, bio, phone_number, gender, country, country_name, created_at, updated_at";
+  "id, username, account_name, display_name, avatar_initials, avatar_url, bio, phone_number, gender, country, country_name, level, exp, points, created_at, updated_at";
 
 type ProfileRow = Record<string, unknown>;
 
@@ -25,6 +29,7 @@ function toProfile(row: ProfileRow): CreatorProfile {
     id: String(row.id),
     username: (row.username as string | null) ?? null,
     accountName: (row.account_name as string | null) ?? null,
+    displayName: (row.display_name as string | null) ?? null,
     avatarInitials: (row.avatar_initials as string | null) ?? null,
     avatarUrl: (row.avatar_url as string | null) ?? null,
     bio: (row.bio as string | null) ?? null,
@@ -32,6 +37,9 @@ function toProfile(row: ProfileRow): CreatorProfile {
     gender: (row.gender as string | null) ?? null,
     country: (row.country as string | null) ?? null,
     countryName: (row.country_name as string | null) ?? null,
+    level: Number(row.level ?? 1),
+    exp: Number(row.exp ?? 0),
+    points: Number(row.points ?? 0),
     createdAt: (row.created_at as string | null) ?? null,
     updatedAt: (row.updated_at as string | null) ?? null,
   };
@@ -69,7 +77,12 @@ export async function updateCreatorProfile(userId: string, patch: CreatorProfile
   // - trigger `profiles_touch_updated_at` ตั้งค่าให้อัตโนมัติเมื่อมี UPDATE
   const payload: Record<string, unknown> = {};
 
-  if (patch.accountName !== undefined) payload.account_name = patch.accountName;
+  if (patch.accountName !== undefined) {
+    // เขียนทั้ง 2 คอลัมน์เพื่อให้ display_name ไม่ค้างค่าเดิม
+    // (handle_new_user ยังเซ็ตเฉพาะ account_name — ดู work-log Phase 2B)
+    payload.account_name = patch.accountName;
+    payload.display_name = patch.accountName;
+  }
   if (patch.avatarUrl !== undefined) payload.avatar_url = patch.avatarUrl;
   if (patch.bio !== undefined) payload.bio = patch.bio;
   if (patch.country !== undefined) payload.country = patch.country;

@@ -466,6 +466,40 @@
 - **Owner bootstrap:** ยังไม่ทำ (บัญชี `phase3_test` = บัญชีทดสอบ คง role `user`) — รอสร้างบัญชีจริงแล้วจึงมอบ `owner`
 - **ค้าง/ถัดไป:** Phase 2C — User Dashboard V1 (ดึง role จริงจาก `roles`/`user_roles` แทน `ACCOUNT_ROLE_LABEL`) · Storage Foundation เลื่อนเป็น Phase 2D
 
+#### Owner Bootstrap (ทำแล้ว — บัญชีจริง)
+
+- บัญชี: `divaparadises@gmail.com` · user_id `2ba3f244-301a-468e-b09a-e47181cd2d68` (confirmed)
+- ไฟล์: `docs/sql/20261203-owner-bootstrap.sql` (idempotent, ระบุ uuid ชัดเจน) → `INSERT 0 1` → roles = **owner,user**
+- ผลตรวจ (จำลอง JWT ด้วย `request.jwt.claims` + `SET LOCAL ROLE authenticated`):
+  - `current_role_level()` = **100** ✅
+  - `is_owner()` = **true** ✅ · `is_staff()` = **true** ✅ · `has_role_level(90/100)` = true ✅
+  - embedded select: `owner|Owner|100|true` + `user|User|10|false` ✅
+  - บัญชีทดสอบ (`phase3_test`): level = 10 · is_owner = false · เห็น `user_roles` 1 แถว ✅
+
+### 2026-12-03 — Phase 2C: User Dashboard V1 (role จริงจาก DB + Level/EXP/Points จริง + display_name)
+
+- **ประเภท:** แก้ UI/การอ่านข้อมูล — **ไม่แตะฐานข้อมูล**
+- **สถานะ:** 🧪 implement + verify ผ่านแล้ว · **ยังไม่ commit / ยังไม่ push**
+- **การอนุมัติที่ใช้ (Q1–Q4)**: Q1 embedded select (ไม่สร้าง RPC) · Q2 ลบ `ACCOUNT_ROLE_LABEL` · Q3 รวม S1+S2 · Q4 เลื่อน S3/S4 (role colors / staff menu)
+- **ไฟล์ที่เพิ่ม**
+  - `src/lib/supabase/roles.ts` — `getUserRole(userId)` (React `cache()`, embedded select `user_roles → roles`, เลือก level สูงสุด, `FALLBACK_ROLE = user/User/10`)
+  - `docs/sql/20261203-owner-bootstrap.sql`
+- **ไฟล์ที่แก้**
+  - `src/lib/supabase/profile.ts` — `CreatorProfile` + `PROFILE_FIELDS` เพิ่ม `display_name`, `level`, `exp`, `points` · `updateCreatorProfile` เขียนทั้ง `account_name` และ `display_name` (กัน display_name ค้างค่าเดิม)
+  - `src/app/dashboard/page.tsx` — `role.label` จาก DB · `displayName` priority: display_name → account_name → username → email · เพิ่ม `ProfileStatsCard` (Level/EXP/Points จริง)
+  - `src/app/profile/page.tsx` — role จริง · Level/EXP/Points จาก DB (`profile?.level ?? 1` ฯลฯ) · display priority · initial ของฟอร์มใช้ `display_name` ก่อน
+  - `src/components/dashboard/SectionPlaceholder.tsx` — role จริง + display priority
+  - `src/lib/site-content.ts` — **ลบ `ACCOUNT_ROLE_LABEL`** (ตรวจแล้วเหลือ 0 references)
+- **ผลทดสอบ (รันจริง)**
+  - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc)
+  - REST: ผู้ใช้ใหม่ → `user_roles` 1 แถว top = `user|User|10|false` ✅; หลัง grant `super_admin` → 2 แถว top = `super_admin|SuperAdmin|90|true` ✅ (พิสูจน์ว่า `getUserRole` เลือก level สูงสุดถูกต้อง)
+  - RPC: `current_role_level()` = 90 · `is_staff()` = true สำหรับ super_admin ✅
+  - profiles: `display_name` = **null** สำหรับผู้ใช้ใหม่ (trigger ยังไม่เซ็ต) → UI ตกไป fallback `account_name` ได้ ✅ (ยืนยันดีไซน์ fallback)
+  - หน้าเว็บ (local prod build): `/` 200 · `/auth/login` 200 · `/dashboard` 307 · `/profile` 307 · `/dashboard/wallet` 307 ✅
+  - `ACCOUNT_ROLE_LABEL` references = **0** ✅ · cleanup ผู้ใช้ทดสอบครบ
+- **หมายเหตุ:** `display_name` ของผู้ใช้ใหม่จะเป็น NULL จนกว่าจะแก้โปรไฟล์ (เพราะไม่แก้ trigger ตามข้อกำหนด) — UI แสดง `account_name` แทนอัตโนมัติ
+- **ค้าง:** commit + push (รออนุมัติ) · S3/S4 เลื่อน
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
