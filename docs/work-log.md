@@ -354,6 +354,18 @@
   - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc) — หลังแก้ lint error `react-hooks/set-state-in-effect`
 - **ค้าง:** ยังไม่ commit/push (รออนุมัติ) · production ยังใช้หน้า error เวอร์ชันเดิม
 
+#### ✅ อัปเดต: commit + deploy + ทดสอบบน production ผ่าน
+
+- **Commit:** `76ed585` — `feat(auth): error page detects error_code (otp_expired) with resend flow` (push ขึ้น `main` สำเร็จ · working tree สะอาด)
+- **ผลทดสอบบน production (`https://divaparadises-main.vercel.app`) หลัง deploy**
+  | กรณี | ผล |
+  |---|---|
+  | `/auth/error?error_code=otp_expired` | **200** · มีหัวข้อ "ลิงก์นี้ถูกใช้งานแล้ว หรือหมดอายุแล้ว" |
+  | `…&email=user@example.com` | **200** · คำอธิบาย "หากคุณได้ยืนยันอีเมลสำเร็จไปก่อนหน้านี้…" + "หากยังไม่ได้ยืนยันบัญชี…" ครบ · ปุ่ม `href="/auth/login"` · ลิงก์ `auth/register/success?email=user%40example.com` |
+  | `/auth/error` (fallback) | **200** · หัวข้อ "ยืนยันตัวตนไม่สำเร็จ" · มีลิงก์ forgot-password · ไม่มีข้อความ expired |
+  | `/auth/register/success` (ไม่มีอีเมล) | **200** · มีช่องกรอก `id="resend-email"` |
+- **หมายเหตุ:** deploy ใช้เวลาประมาณ 1 รอบ polling (~20–40 วินาที) แล้วหน้าใหม่ขึ้นจริง
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
