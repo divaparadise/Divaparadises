@@ -7,6 +7,7 @@ export type CreatorProfile = {
   displayName: string | null;
   avatarInitials: string | null;
   avatarUrl: string | null;
+  coverUrl: string | null;
   bio: string | null;
   phone: string | null;
   gender: string | null;
@@ -20,7 +21,7 @@ export type CreatorProfile = {
 };
 
 const PROFILE_FIELDS =
-  "id, username, account_name, display_name, avatar_initials, avatar_url, bio, phone_number, gender, country, country_name, level, exp, points, created_at, updated_at";
+  "id, username, account_name, display_name, avatar_initials, avatar_url, cover_url, bio, phone_number, gender, country, country_name, level, exp, points, created_at, updated_at";
 
 type ProfileRow = Record<string, unknown>;
 
@@ -32,6 +33,7 @@ function toProfile(row: ProfileRow): CreatorProfile {
     displayName: (row.display_name as string | null) ?? null,
     avatarInitials: (row.avatar_initials as string | null) ?? null,
     avatarUrl: (row.avatar_url as string | null) ?? null,
+    coverUrl: (row.cover_url as string | null) ?? null,
     bio: (row.bio as string | null) ?? null,
     phone: (row.phone_number as string | null) ?? null,
     gender: (row.gender as string | null) ?? null,
@@ -63,6 +65,7 @@ export async function getCreatorProfile(userId: string): Promise<CreatorProfile 
 export type CreatorProfilePatch = {
   accountName?: string | null;
   avatarUrl?: string | null;
+  coverUrl?: string | null;
   bio?: string | null;
   country?: string | null;
   countryName?: string | null;
@@ -84,6 +87,7 @@ export async function updateCreatorProfile(userId: string, patch: CreatorProfile
     payload.display_name = patch.accountName;
   }
   if (patch.avatarUrl !== undefined) payload.avatar_url = patch.avatarUrl;
+  if (patch.coverUrl !== undefined) payload.cover_url = patch.coverUrl;
   if (patch.bio !== undefined) payload.bio = patch.bio;
   if (patch.country !== undefined) payload.country = patch.country;
   if (patch.countryName !== undefined) payload.country_name = patch.countryName;

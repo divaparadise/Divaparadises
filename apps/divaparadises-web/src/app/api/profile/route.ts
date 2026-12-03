@@ -8,8 +8,9 @@ function toPayload(profile: Awaited<ReturnType<typeof getCreatorProfile>>) {
   if (!profile) return null;
 
   return {
-    displayName: profile.accountName ?? "",
+    displayName: profile.displayName ?? profile.accountName ?? "",
     avatarUrl: profile.avatarUrl ?? "",
+    coverUrl: profile.coverUrl ?? "",
     bio: profile.bio ?? "",
     country: profile.countryName ?? profile.country ?? "",
   };
@@ -60,12 +61,17 @@ export async function PATCH(request: Request) {
   }
 
   // ใช้เฉพาะฟิลด์ที่อนุญาต — ค่าอื่นที่ client ส่งมาจะถูกเพิกเฉย
-  const result = validateProfileInput({
-    displayName: body.displayName,
-    avatarUrl: body.avatarUrl,
-    bio: body.bio,
-    country: body.country,
-  });
+  // (userId ใช้บังคับว่า avatar/cover ต้องเป็นไฟล์ของผู้ใช้คนนี้ใน Storage ของโปรเจกต์)
+  const result = validateProfileInput(
+    {
+      displayName: body.displayName,
+      avatarUrl: body.avatarUrl,
+      coverUrl: body.coverUrl,
+      bio: body.bio,
+      country: body.country,
+    },
+    { userId: user.id },
+  );
 
   if (!result.ok) {
     return NextResponse.json(
@@ -74,12 +80,13 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const { displayName, avatarUrl, bio, country } = result.value;
+  const { displayName, avatarUrl, coverUrl, bio, country } = result.value;
 
   try {
     const updated = await updateCreatorProfile(user.id, {
       accountName: displayName,
       avatarUrl,
+      coverUrl,
       bio,
       countryName: country || null,
     });

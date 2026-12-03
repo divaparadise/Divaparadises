@@ -3,12 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
+import { ImageUploader } from "@/components/profile/ImageUploader";
 import { PROFILE_LIMITS, validateProfileInput } from "@/lib/profile/validation";
+import { deleteProfileImage } from "@/lib/storage/uploads";
 
 type ProfileFormProps = {
+  userId: string;
   initial: {
     displayName: string;
     avatarUrl: string;
+    coverUrl: string;
     bio: string;
     country: string;
   };
@@ -24,7 +28,7 @@ const INPUT_CLASS =
 
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.3em] text-muted";
 
-export function ProfileForm({ initial }: ProfileFormProps) {
+export function ProfileForm({ userId, initial }: ProfileFormProps) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -38,12 +42,19 @@ export function ProfileForm({ initial }: ProfileFormProps) {
     };
   }
 
+  function setImage(field: "avatarUrl" | "coverUrl") {
+    return (nextUrl: string) => {
+      setValues((current) => ({ ...current, [field]: nextUrl }));
+      setSaved(false);
+    };
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSaved(false);
 
-    const check = validateProfileInput(values);
+    const check = validateProfileInput(values, { userId });
 
     if (!check.ok) {
       setError(check.error);
@@ -66,7 +77,19 @@ export function ProfileForm({ initial }: ProfileFormProps) {
         return;
       }
 
+      // ลบไฟล์เดิมแบบ best-effort (หลังบันทึกสำเร็จเท่านั้น — กันกรณีผู้ใช้กดยกเลิก)
+      const removed: string[] = [];
+
+      if (initial.avatarUrl && initial.avatarUrl !== check.value.avatarUrl) {
+        if (await deleteProfileImage(initial.avatarUrl)) removed.push("avatar");
+      }
+
+      if (initial.coverUrl && initial.coverUrl !== check.value.coverUrl) {
+        if (await deleteProfileImage(initial.coverUrl)) removed.push("cover");
+      }
+
       setSaved(true);
+      setValues((current) => ({ ...current, avatarUrl: check.value.avatarUrl ?? "", coverUrl: check.value.coverUrl ?? "" }));
       router.refresh();
     } catch {
       setError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่อีกครั้ง");
@@ -122,23 +145,25 @@ export function ProfileForm({ initial }: ProfileFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="avatarUrl" className={LABEL_CLASS}>
-          Avatar URL
-        </label>
-        <input
-          id="avatarUrl"
-          name="avatarUrl"
-          type="url"
-          maxLength={PROFILE_LIMITS.avatarUrlMax}
+        <ImageUploader
+          kind="avatar"
+          userId={userId}
           value={values.avatarUrl}
-          onChange={update("avatarUrl")}
-          placeholder="https://example.com/avatar.png"
+          onChange={setImage("avatarUrl")}
           disabled={isSaving}
-          aria-describedby="avatarUrl-hint"
-          className={INPUT_CLASS}
         />
-        <span id="avatarUrl-hint" className="text-[11px] text-muted/70">
-          ไม่บังคับ · URL เต็ม (http/https) ไม่เกิน {PROFILE_LIMITS.avatarUrlMax} ตัวอักษร
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-white/5 pt-5">
+        <ImageUploader
+          kind="cover"
+          userId={userId}
+          value={values.coverUrl}
+          onChange={setImage("coverUrl")}
+          disabled={isSaving}
+        />
+        <span className="text-[11px] text-muted/70">
+          ภาพปกจะแสดงบนหน้าโปรไฟล์ของคุณ (อัตราส่วน 16:9)
         </span>
       </div>
 

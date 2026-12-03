@@ -19,23 +19,34 @@ const PILL_CLASS =
 type ProfileCoverProps = {
   displayName: string;
   avatarUrl: string | null;
+  coverUrl?: string | null;
 };
 
 /**
  * Cover + Avatar
- * - cover ยังไม่มีคอลัมน์ `cover_url` → แสดงพื้นหลังไล่สีพร้อมป้าย "ยังไม่เปิดใช้งาน"
+ * - `coverUrl` = ภาพปกจาก Supabase Storage (แสดงด้วย CSS background)
+ * - ยังไม่มีภาพปก → แสดงพื้นหลังไล่สีพร้อมป้าย "ยังไม่เปิดใช้งาน"
  * - avatar ใช้เฉพาะ URL ที่ผ่าน validation (กัน CSS injection)
  */
-export function ProfileCover({ displayName, avatarUrl }: ProfileCoverProps) {
+export function ProfileCover({ displayName, avatarUrl, coverUrl = null }: ProfileCoverProps) {
   const safeAvatar = avatarUrl && isHttpUrl(avatarUrl) ? avatarUrl : null;
+  const safeCover = coverUrl && isHttpUrl(coverUrl) ? coverUrl : null;
   const initial = displayName.slice(0, 1).toUpperCase();
 
   return (
     <section aria-label="Cover and avatar" className="relative pb-14 sm:pb-16">
       <div className="relative h-40 w-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-brand/50 via-accent/25 to-ink-soft sm:h-52">
-        <span className="absolute right-4 top-4 rounded-full border border-white/15 bg-ink/60 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-muted">
-          Cover · ยังไม่เปิดใช้งาน
-        </span>
+        {safeCover ? (
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: toSafeBackgroundUrl(safeCover) }}
+          />
+        ) : (
+          <span className="absolute right-4 top-4 rounded-full border border-white/15 bg-ink/60 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-muted">
+            Cover · ยังไม่เปิดใช้งาน
+          </span>
+        )}
       </div>
 
       <div

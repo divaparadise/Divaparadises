@@ -77,7 +77,11 @@ async function ProfileContent() {
       header={<DashboardHeader displayName={displayName} role={role.label} />}
     >
       <div className="flex flex-col gap-6">
-        <ProfileCover displayName={displayName} avatarUrl={profile?.avatarUrl ?? null} />
+        <ProfileCover
+          displayName={displayName}
+          avatarUrl={profile?.avatarUrl ?? null}
+          coverUrl={profile?.coverUrl ?? null}
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
           <div className="flex flex-col gap-6">
@@ -100,9 +104,11 @@ async function ProfileContent() {
               </h2>
 
               <ProfileForm
+                userId={user.id}
                 initial={{
                   displayName: profile?.displayName ?? profile?.accountName ?? "",
                   avatarUrl: profile?.avatarUrl ?? "",
+                  coverUrl: profile?.coverUrl ?? "",
                   bio: profile?.bio ?? "",
                   country: country ?? "",
                 }}

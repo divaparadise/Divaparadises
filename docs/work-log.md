@@ -500,6 +500,94 @@
 - **หมายเหตุ:** `display_name` ของผู้ใช้ใหม่จะเป็น NULL จนกว่าจะแก้โปรไฟล์ (เพราะไม่แก้ trigger ตามข้อกำหนด) — UI แสดง `account_name` แทนอัตโนมัติ
 - **ค้าง:** commit + push (รออนุมัติ) · S3/S4 เลื่อน
 
+### 2026-12-03 — Phase 2D.1: Storage buckets + policies (avatars 5MB · covers 10MB) — Apply จริง + Verification ผ่าน
+
+- **ประเภท:** เพิ่ม Storage (buckets + RLS policies) บน Supabase — **ยังไม่ทำ Upload UI**
+- **สถานะ:** 🧪 Apply + Verification ผ่านแล้ว · **ยังไม่ commit / ยังไม่ push**
+- **Backup ก่อน apply:** `backups/pre-storage-2d-20261204-013520.dump` (pg_dump -n storage, 151,924 bytes)
+- **ไฟล์ SQL:** `docs/sql/20261203-storage-2d-up.sql` · `docs/sql/20261203-storage-2d-down.sql` (dry-run: UP + cycle ผ่าน · พบข้อจำกัดของ Supabase — ดูข้อ "ข้อจำกัด")
+- **สิ่งที่สร้าง**
+  - bucket `avatars`: public, `file_size_limit = 5,242,880` (5 MB), MIME `image/jpeg|png|webp`
+  - bucket `covers`: public, `file_size_limit = 10,485,760` (10 MB), MIME เดียวกัน
+  - 8 policies บน `storage.objects`:
+    - `avatars public read` / `covers public read` — `for select` (roles = public)
+    - `avatars|covers owner insert` — `to authenticated`, `with check (bucket_id=… and foldername(name)[1] = auth.uid())`
+    - `avatars|covers owner update` — using + with check เงื่อนไขเดียวกัน
+    - `avatars|covers owner delete` — using เงื่อนไขเดียวกัน
+- **ผล Verification — โครงสร้าง**: buckets 2 (ค่าตรงตามสเปก) · policies 8 · RLS `storage.objects = true` · table grants คงเดิม (anon/authenticated SELECT/INSERT/UPDATE/DELETE — RLS เป็นตัวคุม)
+- **ผล Verification — พฤติกรรม (Storage API จริง · 2 ผู้ใช้ทดสอบ)**
+  | ทดสอบ | ผล |
+  |---|---|
+  | อัปโหลด PNG เข้า `avatars/{uid}/probe.png` | **200** ✅ |
+  | anon อ่าน public URL | **200** ✅ |
+  | อัปโหลดไปโฟลเดอร์ของผู้ใช้อื่น | **400 · new row violates row-level security policy** ✅ |
+  | อัปโหลด `text/plain` | **400 · mime type text/plain is not supported** ✅ |
+  | อัปโหลด 5.5 MB เข้า avatars | **400 · The object exceeded the maximum allowed size** ✅ |
+  | ผู้ใช้อื่นลบไฟล์ของเรา | **400** ✅ |
+  | เจ้าของลบไฟล์ตัวเอง | **200** ✅ |
+  | anon อัปโหลด | **400** ✅ |
+  | cleanup (ไฟล์ + ผู้ใช้ทดสอบ) | ✅ objects = 0 · users กลับมา 2 |
+- **Storage quota / การใช้งาน (ณ วันที่บันทึก)**
+  - วัดจาก DB: **objects = 0 · bytes = 0 (0 bytes)** · ไม่มีไฟล์ค้างหลังทดสอบ
+  - เพดานต่อไฟล์ (บังคับโดย bucket): avatars **5 MB** · covers **10 MB**
+  - เพดานระดับโปรเจกต์ (แผน Supabase) อ่านผ่าน API ไม่ได้ (Management API = 403) → **ต้องยืนยันที่ Dashboard → Settings → Usage/Billing** (อ้างอิงทั่วไป: Free 1 GB storage, Pro 100 GB)
+  - แนวทางควบคุมการเติบโต: จำกัดขนาดต่อไฟล์ + ย่อภาพฝั่ง client + ลบไฟล์เก่าแบบ best-effort เมื่อเปลี่ยนรูป (ขั้น Upload UI)
+- **ข้อจำกัดที่ค้นพบ (สำคัญต่อ rollback)**
+  - Supabase **บล็อก `DELETE FROM storage.objects` และ `DELETE FROM storage.buckets` ผ่าน SQL** (trigger `storage.protect_delete()`)
+  - → rollback ต้องลบไฟล์/bucket ผ่าน **Storage API หรือ Dashboard** · SQL down ทำได้เพียงถอด policy
+- **ค้าง/ถัดไป:** Upload UI (ProfileForm/ProfileCover + helper + URL origin validation) · commit + push (รออนุมัติ)
+
+### 2026-12-03 — Phase 2D.2a/b/c: Upload Experience (avatar + cover) — implement + verify ผ่าน (ยังไม่ commit)
+
+- **ประเภท:** เพิ่ม/แก้ (client upload UX) — **ไม่แตะฐานข้อมูล/Storage policies**
+- **สถานะ:** 🧪 implement + `npm run verify` ผ่าน · **ยังไม่ commit / ยังไม่ push**
+- **สถาปัตยกรรม:** Browser → Supabase Storage ตรง (ไม่ผ่าน API route) ตาม D-01
+- **ไฟล์ใหม่**
+  - `src/lib/storage/image.ts` — `detectImageType()` (magic bytes JPEG/PNG/WebP) · `readMagicBytes()` · `prepareImage()` (ตรวจขนาด/MIME/magic → ย่อด้วย canvas → WebP q0.85; avatar ≤512px, cover ≤1920px) · `formatBytes()` · `IMAGE_LIMITS`
+  - `src/lib/storage/uploads.ts` — `uploadProfileImage(kind, userId, blob)` (path `{uid}/{kind}-{uuid}.webp`, `contentType: image/webp`, `cacheControl: 3600`, `upsert: false`) · `deleteProfileImage(url)` (best-effort, รับเฉพาะ URL ของโปรเจกต์)
+  - `src/components/profile/ImageUploader.tsx` — เลือกไฟล์/preview/upload/ลบ · แสดงสถานะ "กำลังเตรียมภาพ…/กำลังอัปโหลด…" (Supabase upload ไม่มี progress event) · preview ด้วย CSS background
+- **ไฟล์ที่แก้**
+  - `src/lib/profile/validation.ts` — เพิ่ม `getStorageHost()` · `parseStorageUrl()` (https + host ของโปรเจกต์ + path `/storage/v1/object/public/{avatars|covers}/…` + กัน `..`) · `isOwnStorageUrl(url, userId, bucket)` · `coverUrlMax` · `validateProfileInput(raw, { userId })` รับ `coverUrl` และบังคับเจ้าของไฟล์
+  - `src/lib/supabase/profile.ts` — เพิ่ม `coverUrl` ใน type/select/mapping/patch
+  - `src/app/api/profile/route.ts` — รับ `coverUrl` + ส่ง `{ userId }` เข้า validation (ปฏิเสธ URL ภายนอก/ของผู้อื่น) · `toPayload` ใช้ `display_name` ก่อน
+  - `src/components/profile/ProfileForm.tsx` — `userId` prop · เปลี่ยนช่อง Avatar URL → `ImageUploader(kind="avatar")` · เพิ่ม `ImageUploader(kind="cover")` · **ลบไฟล์เดิมหลัง PATCH สำเร็จเท่านั้น** (best-effort, กันกรณีกดยกเลิก)
+  - `src/components/profile/profile-sections.tsx` — `ProfileCover` รับ `coverUrl` แสดงภาพจริง (CSS background) + fallback ป้ายเดิม
+  - `src/app/profile/page.tsx` — ส่ง `userId` + `coverUrl` ให้ฟอร์ม/cover
+- **ผลทดสอบ (รันจริง)**
+  - `npm run verify` → **`VERIFY_EXIT=0`** (db:validate · lint · build · tsc) — รอบแรกพบ `TS2304 readMagicBytes` (เขียนทับตอนเพิ่มโค้ด) แก้แล้วผ่าน
+  - Unit-style test (`tsx`) ของ validation:
+    - `parseStorageUrl`: own avatar/cover → parse ได้ · `http://` → null · external host → null · path ที่มี `..` ถูก normalize แล้วไม่ถือเป็นไฟล์ของผู้ใช้
+    - `isOwnStorageUrl`: own avatar **true** · cover-as-avatar **false** · other user **false** · wrong bucket **false** · http **false** · external **false**
+    - `validateProfileInput({userId})`: own URLs ผ่าน · external avatar **ถูกปฏิเสธ** · ของผู้ใช้อื่น **ถูกปฏิเสธ** · `http://` cover **ถูกปฏิเสธ** · ค่าว่างผ่าน (null)
+  - Runtime (local prod build): `/` 200 · `/auth/login` 200 · `/profile` 307 · `/dashboard` 307
+- **ข้อจำกัด/หมายเหตุ**
+  - ยังไม่ได้ทดสอบอัปโหลดจริงผ่านเบราว์เซอร์ (ไม่มีบัญชี/รหัสผ่านในรอบนี้) — ควรทดสอบ manual: อัปโหลด avatar/cover, เกินขนาด, ไฟล์ผิดชนิด, กดยกเลิกหลังอัปโหลด (ไฟล์ใหม่จะยังอยู่แต่ DB ไม่ชี้ — orphan ชั่วคราว)
+  - magic-byte check เป็นการอ่านเนื้อไฟล์จริงฝั่ง client (ไม่ใช่แค่ MIME) — bucket ยังตรวจ MIME จาก header
+  - ยังไม่มี per-user quota / moderation (ตามที่ระบุในแผน)
+- **ค้าง:** commit + push (รออนุมัติ)
+
+#### Manual Browser-equivalent Test (บัญชีจริง `divaparadises@gmail.com`) — ผ่านทั้ง 10 ข้อ
+
+> วิธีทดสอบ: สร้าง session จริงผ่าน magic-link (`/auth/confirm`) แล้วใช้ **คุกกี้จริง** ยิงหน้าเว็บ + อัปโหลด/PATCH จริง และจับภาพหน้าจอด้วย **Edge headless (CDP)** โดยไม่เพิ่ม dependency
+
+| # | รายการ | ผล | หลักฐาน |
+|---|---|---|---|
+| 1 | Avatar Upload | ✅ **200** | `avatar-e2e-*.webp` ใน bucket `avatars` |
+| 2 | Cover Upload | ✅ **200** | `cover-e2e-*.webp` ใน bucket `covers` |
+| 3 | Preview | ✅ | หน้า `/profile` มี uploader (ปุ่ม "เปลี่ยนรูปโปรไฟล์"/"เปลี่ยนภาพปก" + "ลบรูป") · ไม่มีช่อง `#avatarUrl` เดิม |
+| 4 | Save Changes | ✅ **200** · savedAvatar/savedCover = true | `PATCH /api/profile` |
+| 5 | URL Stored | ✅ | DB เก็บ public URL ของ Storage (avatars/covers + `{uid}/`) |
+| 6 | Replace Existing Image | ✅ **200** · savedNew = true | อัปโหลดไฟล์ใหม่ + PATCH |
+| 7 | Invalid File Type | ✅ **400** | `text/plain` ถูกปฏิเสธ |
+| 8 | Oversized File (5.5 MB) | ✅ **400** | exceeded the maximum allowed size |
+| 9 | Dashboard Rendering | ✅ **200** + พบ avatar URL | screenshot `dashboard-with-avatar.png` (badge OWNER · ROLE: Owner) |
+| 10 | Profile Rendering | ✅ **200** + พบ avatar & cover URL | screenshot `profile-upload-avatar-cover.png` |
+| + | Server ปฏิเสธ URL ภายนอก | ✅ **400** | "รูปโปรไฟล์ต้องอัปโหลดผ่านระบบของ DIVAPARADISES เท่านั้น" |
+| + | Cleanup | ✅ `avatar_url/cover_url` = NULL · `storage.objects = 0` | คืนค่าเดิม + ลบไฟล์ทดสอบ |
+
+- **Screenshots (ใหม่, ยังไม่ commit):** `docs/screenshots/profile-upload-avatar-cover.png` · `docs/screenshots/dashboard-with-avatar.png`
+- **หมายเหตุ:** ระหว่างทดสอบ `display_name` ถูกเติมเป็น "Divaparadise" (เดิม NULL) จาก PATCH — ค่าเดียวกับ `account_name`
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
