@@ -440,6 +440,32 @@
   → แก้ `src/lib/supabase/profile.ts` ไม่ส่ง `updated_at` (ให้ trigger `profiles_touch_updated_at` ตั้งให้) · `npm run verify` → **`VERIFY_EXIT=0`**
 - **คงเหลือ/ถัดไป (2A.2)**: Storage buckets `avatars`/`covers` + policies · อัปโหลด avatar/cover · อัปเดต select/validation/UI ให้ใช้ `display_name`, `cover_url`, `date_of_birth`, `date_of_birth_visibility`, `level/exp/points` · ถอน `account_name`/`avatar_initials` ออกจาก UPDATE grant เมื่อโค้ดย้ายครบ
 
+### 2026-12-03 — Phase 2B: Roles & User Roles (roles + user_roles + RLS + RPC) — Apply จริง + Verification ผ่าน
+
+- **ประเภท:** เพิ่มระบบสิทธิ์ (ตาราง + ฟังก์ชัน + RLS) บน Supabase
+- **สถานะ:** 🧪 Apply + Verification ผ่านแล้ว · **Owner bootstrap ยังไม่ทำ** (รอสร้างบัญชีจริง)
+- **Backup ก่อน apply:** `backups/pre-roles-20261204-005728.dump` (18,119 bytes, pg_dump -n public)
+- **ไฟล์ SQL:** `docs/sql/20261203-roles-2b-up.sql` · `docs/sql/20261203-roles-2b-down.sql` (dry-run 3 รอบ: UP · UP→DOWN cycle · scenario ด้วย `request.jwt.claims` — ผ่านทั้งหมด)
+- **สิ่งที่สร้าง**
+  - `public.roles` (id, code, label, level, is_staff, description, timestamps) + seed: `owner` 100 (staff) · `super_admin` 90 (staff) · `user` 10
+  - `public.user_roles` (id, user_id→auth.users ON DELETE CASCADE, role_id→roles ON DELETE RESTRICT, granted_by, granted_at, UNIQUE(user_id, role_id)) + 2 index
+  - Helper: `current_role_level()` · `has_role_level(int)` · `is_owner()` · `is_staff()` (SECURITY DEFINER + `search_path=public`)
+  - Admin RPC: `admin_set_user_role(uuid,text)` · `admin_revoke_user_role(uuid,text)` — ตรวจ level ≥ 90 · super_admin มอบได้เฉพาะ level ต่ำกว่าตน · owner เท่านั้นมอบ owner · guard `CANNOT_REVOKE_LAST_OWNER`
+  - RLS: `roles` SELECT ให้ authenticated · `user_roles` SELECT เฉพาะตัวเองหรือ staff · **ไม่มี write grant** (เขียนผ่าน RPC เท่านั้น)
+  - Trigger `on_profile_created_grant_user` (AFTER INSERT บน `profiles`) → มอบ role `user` อัตโนมัติ
+  - Backfill ผู้ใช้เดิม → role `user`
+  - (ระหว่างตรวจ) `REVOKE EXECUTE … on_profile_created_grant_user() FROM authenticated`
+- **ผล Verification — โครงสร้าง**: ตารางครบ · roles 3 · functions 7 (SECURITY DEFINER + search_path) · policies 2 · grants: authenticated=SELECT, anon=none · RLS เปิดทั้ง 3 ตาราง · triggers บน profiles 2 ตัว
+- **ผล Verification — พฤติกรรม (REST จริง)**
+  - anon `GET /roles` = **401** · anon `GET /user_roles` = **401**
+  - ผู้ใช้ใหม่ 2 คน → ได้ role `user` อัตโนมัติ (trigger) · เห็น `user_roles` เฉพาะของตัวเอง (1 แถว) · เห็น `roles` 3 แถว
+  - `current_role_level()` ของผู้ใช้ทั่วไป = **10**
+  - INSERT `user_roles` ตรง = **403/42501** · `admin_set_user_role` โดยผู้ใช้ทั่วไป = **403/42501 FORBIDDEN**
+  - user2 ไม่เห็นแถวของ user1 · cleanup ครบ (delete user 200×2 / profile 204×2)
+  - สถานะสุดท้าย: users **1** · profiles **1** · user_roles **1** (ไม่มีข้อมูลทดสอบค้าง)
+- **Owner bootstrap:** ยังไม่ทำ (บัญชี `phase3_test` = บัญชีทดสอบ คง role `user`) — รอสร้างบัญชีจริงแล้วจึงมอบ `owner`
+- **ค้าง/ถัดไป:** Phase 2C — User Dashboard V1 (ดึง role จริงจาก `roles`/`user_roles` แทน `ACCOUNT_ROLE_LABEL`) · Storage Foundation เลื่อนเป็น Phase 2D
+
 ---
 
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
