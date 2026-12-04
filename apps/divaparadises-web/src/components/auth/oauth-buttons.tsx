@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { getSupabase } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/supabase/redirect";
 
 type OAuthProvider = "google" | "facebook" | "twitter";
 
@@ -67,10 +68,13 @@ export function OAuthButtons() {
       setError("");
       setLoading(provider);
 
+      const search = new URLSearchParams(window.location.search);
+      const next = safeNextPath(search.get("next") ?? search.get("from"), "/dashboard");
+
       const { error: oauthError } = await getSupabase().auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
       });
 

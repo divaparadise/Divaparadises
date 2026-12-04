@@ -34,7 +34,7 @@ async function refreshSupabaseSession(request: NextRequest) {
  *
  * 1) `/auth/*`, `/protected` → `updateSession` (Supabase) รีเฟรช session
  * 2) `/dashboard/*`, `/profile/*` → ตรวจ **Supabase session** เป็นตัวหลัก
- *    ถ้าไม่มี → redirect ไปหน้าแรก `/#login` พร้อม `?from=` เพื่อกลับมาต่อหลังล็อกอิน
+ *    ถ้าไม่มี → redirect ไป `/auth/login` พร้อม `?from=` เพื่อกลับมาต่อหลังล็อกอิน
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

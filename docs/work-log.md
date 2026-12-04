@@ -888,6 +888,79 @@
 ---
 
 
+### 2026-12-04 — Phase 3C.1: Cross-Canon Alignment (F1/F2/F3/F6) — เอกสารเท่านั้น
+
+- **ประเภท:** เอกสาร / review (ไม่แตะ code · SQL · DB)
+- **สถานะ:** ⏳ รออนุมัติ D3C-1..D3C-9 + A8
+- **อนุมัติจากผู้ใช้:** F1 · F2 · F3 · F6
+- **ที่มา:** อ่าน 4 เอกสารร่วมกัน — `PHASE_3C_ACTIONS_PLAN.md` (957 บรรทัด) · `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` (1,156) · `inventory-item-canon.md` (194) · `phase3b-inventory-ui-plan.md` (481)
+- **ไฟล์ที่แก้:**
+  - `docs/inventory-item-canon.md` — §3 Rarity **4 → 7 ระดับ** (common/uncommon/rare/epic/legendary/mythic/divine + token สี) · §5 เพิ่ม key `domain` (`furniture`/`farming`/`pet`/`world`) · §7 equip = **badge/title/avatar** (เดิมเขียน gift/badge) · อัปเดตสถานะหัวไฟล์เป็น "ใช้งานจริง commit 1e58c8a"
+  - `docs/PHASE_3C_1_ARCHITECTURE_REVIEW.md` — เพิ่ม §11 แถว 3C.6 (Action History) · **§14 Cross-Canon Gaps**: F4 farming→inventory mapping · F5 world save (localStorage) vs inventory (Supabase) = BLOCKER ของ 3D · F6 Action History (RLS พร้อม) · **§15 D3C-9** · §16 Next Step (D3C-1..9)
+- **Findings สรุป:**
+  - F1 item canon แสดง rarity 4 ระดับ (ตกหล่น 3 ค่า) — แก้แล้ว
+  - F2 item canon ระบุ equip = gift/badge — แก้เป็น badge/title/avatar
+  - F3 `metadata.domain` ไม่ได้อยู่ในรายการ key ที่อนุญาต — เพิ่มแล้ว (item metadata ไม่มี CHECK → ไม่ต้อง migration)
+  - F4 ผลผลิต farming ต้อง map เป็น `consumable`/`collectible` + `domain="farming"` (ตัดสินก่อน 3D)
+  - F5 canon §18–20 ใช้ localStorage สำหรับ world แต่ inventory อยู่ Supabase → เสี่ยง place โดยไม่มีของ/ข้ามอุปกรณ์; แนะนำย้าย world state ไป server ก่อน 3D (ไม่กระทบ 3C)
+  - F6 Action History อยู่ใน scope แผน §3 และ RLS อ่าน events ของตัวเองได้แล้ว → เสนอ 3C.6 (D3C-9a)
+- **ตรวจความสอดคล้องที่ผ่าน:** 9 categories · 20 seed codes · currency→Wallet · world assets แยกโดเมน · item rules · ledger metadata convention · zone names canon (≤40 chars) ใช้กับ ledger `zone` ได้ทุกค่า
+- **ไม่ทำ:** ไม่แก้ code/SQL/DB · ไม่ commit · ไม่ push · ไม่แก้ `docs/PHASE_3C_ACTIONS_PLAN.md` ของผู้ใช้
+- **ค้าง:** รออนุมัติ `D3C-1..D3C-9` + `A8` → เริ่ม 3C.3 (SQL A8 draft → dry run → apply)
+
+---
+
+
+### 2026-12-04 — Phase 3C.3: A8 Draft + Dry Run ผ่าน (ยังไม่ apply / commit / push)
+
+- **ประเภท:** SQL draft + เอกสาร + dry run (transaction + rollback)
+- **สถานะ:** ⏳ รออนุมัติ apply A8
+- **อนุมัติ:** D3C-1..D3C-9 + A8
+- **ไฟล์ที่สร้าง (4):**
+  - `docs/sql/20261204-inventory-a8-equip-ledger-up.sql` (165 บรรทัด) — ผ่อน CHECK `delta`/`reason` + `create or replace inventory_set_equipped` (ledger equip/unequip delta 0, auto-unequip log, idempotent, ไม่รับ p_metadata จาก client)
+  - `docs/sql/20261204-inventory-a8-equip-ledger-down.sql` (97) — คืน CHECK เดิม + RPC เดิม (⚠️ ต้องลบ ledger equip/unequip ก่อน)
+  - `docs/PHASE_3C_3_ARCHITECTURE_DRAFT.md` (175) — Architecture / RPC Draft / API Draft (zod + error mapping) / UI Draft / Migration Draft / ไฟล์ที่จะสร้างใน 3C.4
+  - `docs/PHASE_3C_3_TEST_AND_DRYRUN_PLAN.md` (145) — Dry Run Plan (D1–D7) · Test Plan (T1–T27) · Acceptance Criteria · หลักฐานที่ต้องส่ง
+- **Dry Run (รันจริงบน Supabase · transaction + rollback · ไม่มีการเปลี่ยนแปลงถาวร):**
+  - `DRYRUN_EXIT=0` · backup ก่อนรัน `backups/pre-a8-20261204-064751.dump` (58.5 KB)
+  - D4: `delta_check = (delta <> 0 OR reason in ('equip','unequip'))` · `reason_check` = 8 ค่า
+  - D5: `inventory_set_equipped` มี **1 เวอร์ชัน** (ไม่เกิด overload)
+  - R1 equip → ledger 1 แถว `reason=equip`, `delta=0`, `metadata={source:user, event:equip_item, qty_before:1, qty_after:1}`
+  - R2 equip ซ้ำ → ไม่มี ledger เพิ่ม (idempotent)
+  - R3 equip badge อีกชิ้น → auto-unequip ตัวเดิม (ledger `unequip` source=system event=auto_unequip) + ledger `equip`
+  - R4 unequip → ledger `unequip` · R5 unequip ซ้ำ → ไม่เพิ่ม
+  - R6/R7 → `ITEM_INACTIVE` / `ITEM_NOT_OWNED` ถูกปฏิเสธ
+  - R8 ไม่มี session → `NOT_AUTHENTICATED`
+  - R9 consume ยังทำงาน (3 → 2) · R10 reconcile `ledger_sum = owned_qty = 7`
+  - R11/R12 → `check_violation` ทั้ง 2 เคส (delta=0 + reason=grant · reason แปลก)
+  - POST (หลัง rollback): CHECK กลับเป็นค่าเดิม (6 reason / delta<>0) · `equip` rows = 0 · ข้อมูลจริง 6 owned / 6 events / 20 items (active 20)
+- **บั๊กของ dry-run harness ที่เจอและแก้ (ไม่ใช่บั๊กของ RPC):**
+  - ตั้ง `request.jwt.claims = {"sub":""}` → `auth.uid()` cast `''::uuid` error → เปลี่ยนเป็น claims ที่ไม่มี `sub`
+  - รัน negative CHECK test ขณะ role = authenticated → `permission denied` (ถูกต้องตามดีไซน์) → `reset role` ก่อน
+- **ไม่ทำ:** ไม่ apply A8 · ไม่แก้ DB ถาวร · ไม่แตะ `src/**` · ไม่ commit · ไม่ push
+- **WARNING สำหรับ 3C.6:** ledger มีแถว `delta = 0` → UI Action History ต้องแสดง delta 0 ให้ถูก (ไม่ใช่ "-0")
+- **ค้าง:** รออนุมัติ `apply A8` → 3C.4 implement → 3C.5 QA → 3C.6 Action History
+
+---
+
+
+### 2026-12-04 — แก้ Auth Logout Route, Register Sign-In Link และ OAuth/Magic Link Redirect
+
+- **ประเภท:** แก้ไขบั๊ก (Auth flow & navigation)
+- **สถานะ:** 🧪 รอผู้ใช้ทดลองใช้งานจริง (logout / OAuth / magic link runtime)
+- **ไฟล์ที่เพิ่ม / แก้:**
+  - เพิ่ม `apps/divaparadises-web/src/app/api/auth/logout/route.ts` — `POST /api/auth/logout` เรียก `supabase.auth.signOut()` (พร้อม fallback `scope: "local"`) และ redirect 303 ไป `/auth/login` รองรับฟอร์มใน `DashboardLayout.tsx`
+  - แก้ `apps/divaparadises-web/src/components/auth/register-form.tsx` — เปลี่ยนลิงก์ `Sign In` จาก `/#login` เป็น `/auth/login`
+  - แก้ `apps/divaparadises-web/src/components/auth/oauth-buttons.tsx` — ส่ง `?next=` (อ่านจาก `next`/`from` ผ่าน `safeNextPath`, default `/dashboard`) ไปกับ `/auth/callback`
+  - แก้ `apps/divaparadises-web/src/components/auth/login-form.tsx` — ส่ง `?next=` (default `/dashboard`) ให้ Magic Link `emailRedirectTo`
+  - แก้ `apps/divaparadises-web/src/proxy.ts` — ปรับคอมเมนต์ `/#login` ให้ตรงกับโค้ด `/auth/login`
+- **ไม่แก้:** `README.md` · DB schema · RLS · `.env*` · ไม่ commit / push
+- **ผลทดสอบ (รันจริง):** `npm run verify` (`db:validate` · `lint` · `build` · `tsc --noEmit`) ผ่าน exit code `0` (พบ route `ƒ /api/auth/logout`)
+- **ค้าง / ความเสี่ยง:** ยังไม่ได้รันทดสอบ E2E runtime (กดปุ่ม Logout จาก `/dashboard` จริง และกด OAuth/Magic Link จริงบน browser)
+
+---
+
+
 ## ✅ ทดลองผ่านแล้ว (รอคำสั่งบันทึก README)
 
 > ยังไม่มีรายการ — รายการจะถูกย้ายมาจากหัวข้อ 🧪 เมื่อผู้ใช้ยืนยันว่าทดลองใช้งานผ่านแล้ว

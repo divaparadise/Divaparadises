@@ -512,7 +512,7 @@ export function RegisterForm() {
         <p className="text-center text-[11px] text-iri-mist/70">
           Already have an account?{" "}
           <Link
-            href="/#login"
+            href="/auth/login"
             className="text-iri-blush underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold/60"
           >
             Sign In

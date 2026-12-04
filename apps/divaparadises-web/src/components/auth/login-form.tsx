@@ -105,10 +105,13 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
       setNeedsConfirm(false);
       setMagicSent(false);
 
+      const search = new URLSearchParams(window.location.search);
+      const next = safeNextPath(search.get("next") ?? search.get("from"), "/dashboard");
+
       const { error: otpError } = await getSupabase().auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
           shouldCreateUser: false,
         },
       });
