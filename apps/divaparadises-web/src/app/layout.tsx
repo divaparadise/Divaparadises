@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { PlatformFooter } from "@/components/layout/platform-footer";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
@@ -34,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PlatformFooter />
           </div>
         </MotionProvider>
+        {/* Vercel Analytics — เก็บสถิติการเข้าชมบน production */}
+        <Analytics />
       </body>
     </html>
   );
