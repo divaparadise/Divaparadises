@@ -17,6 +17,18 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9A Migration safety review (NOT READY: 2 blockers)
+
+- **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่รัน dry run/ไม่แก้ SQL/ไม่ commit
+- **สถานะ:** 🧪 draft
+- **Commit N1.9 (รอบนี้):** `3251a6a docs(novels): complete N1.9 migration draft and dry-run planning`
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_9A_SAFETY_REVIEW.md`
+- **🔴 B1:** anon policy เรียก `has_role_level` แต่ anon ไม่มี EXECUTE (revoke ใน roles 2B) → public read อาจ error
+- **🔴 B2:** write policy เปิดให้ authenticated ทุกคน publish novel/chapter → ควร staff-only ใน N1 (ข้าม Creator Program)
+- **🟡 W:** storage path index `[1]`→`[2]` · no updated_at trigger · published/status ไม่ผูกกัน · author_id โผล่ให้ anon · `create table if not exists` drift · unique order reorder · content ไม่ validate ที่ DB
+- **Readiness:** NOT READY — ต้องแก้ B1/B2 + เพิ่ม negative tests ก่อน dry run
+- **ค้าง:** ยังไม่ commit (safety review + work-log) · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9 Migration draft + dry run planning (no apply)
 
 - **ประเภท:** เอกสาร/SQL draft — ไม่ apply/ไม่สร้างตาราง/bucket/ไม่รัน dry run/ไม่ commit
