@@ -64,14 +64,30 @@ async function DashboardContent() {
   const userCode = profile?.username ?? `DIVA-${user.id.slice(0, 6).toUpperCase()}`;
   const joinedAt = formatDate(profile?.createdAt);
 
-  // ยังไม่มี wallet/transaction ใน Supabase → โชว์ค่าเริ่มต้น
+  // ยังไม่มี wallet/transaction ใน Supabase → ไม่แสดงยอดปลอม (ส่ง notAvailable ให้ WalletSummary)
   const transactions: ActivityItem[] = [];
 
   return (
     <DashboardLayout
-      header={<DashboardHeader displayName={displayName} role={role.label} />}
+      header={
+        <DashboardHeader
+          displayName={displayName}
+          role={role.label}
+          level={role.level}
+          isStaff={role.isStaff}
+        />
+      }
     >
       <div className="flex flex-col gap-6">
+        {role.isFallback ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100"
+          >
+            ไม่สามารถโหลดสิทธิ์ผู้ใช้ได้ในขณะนี้ — ระบบแสดงสิทธิ์เป็น “User” ชั่วคราว
+            กรุณารีเฟรชหน้าอีกครั้ง
+          </div>
+        ) : null}
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
           <ProfileCard
             displayName={displayName}
@@ -88,7 +104,7 @@ async function DashboardContent() {
           />
 
           <div className="flex flex-col gap-6">
-            <WalletSummary walletId={null} balance={0} currency="USD" />
+            <WalletSummary walletId={null} balance={0} currency="USD" notAvailable />
 
             <ProfileStatsCard
               level={profile?.level ?? 1}

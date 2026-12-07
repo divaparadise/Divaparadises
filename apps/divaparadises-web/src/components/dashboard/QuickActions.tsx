@@ -19,13 +19,14 @@ type QuickAction = {
   soon?: boolean;
 };
 
-/** placeholder routes — ยังไม่ implement หน้าเหล่านี้ */
+/** Quick actions — `soon: true` = หน้ายังเป็น placeholder, ไม่ระบุ/`false` = ใช้งานได้แล้ว */
 const QUICK_ACTIONS: QuickAction[] = [
   {
     label: "Edit Profile",
     description: "Display name, avatar, bio",
     href: "/profile",
     icon: PencilIcon,
+    soon: false,
   },
   {
     label: "Inventory",
