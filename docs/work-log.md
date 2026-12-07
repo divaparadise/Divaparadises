@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — N1.7 Content Engine planning + Tiptap approval
+
+- **ประเภท:** เอกสาร (planning/decision) — ไม่เขียนโค้ด/ไม่ SQL/ไม่ migration/ไม่ dry run/ไม่ UI (ยกเว้น commit N1.6)
+- **สถานะ:** 🧪 draft
+- **Commit แล้ว (รอบนี้):** `9146451 docs(novels): add N1.6 implementation readiness review`
+- **สิ่งที่ทำ:** สร้าง `docs/CONTENT_ENGINE_ARCHITECTURE_V1.md` (architecture · Tiptap strategy · validator plan · renderer plan · roadmap) + บันทึก decision T1 ใน `CANON_DECISIONS.md`
+- **Decision:** ✅ **Tiptap = official Rich Text Editor** (ProseMirror JSON, client-only, no raw HTML/MDX)
+- **Roadmap:** N1.8 engine library → N1.9 migration draft+dry run+bucket → N1.10 Reader UI → N1.11 Studio → Future (Articles/Tarot/Dev/Community)
+- **ค้าง:** ยังไม่ commit เอกสาร N1.7 + CANON_DECISIONS/work-log · ไม่ push/deploy
+
 ### 2026-12-08 — N1.6 Implementation readiness review (PARTIALLY READY)
 
 - **ประเภท:** เอกสาร (review) — ไม่เขียนโค้ด/ไม่สร้าง migration/ไม่ SQL/ไม่ commit

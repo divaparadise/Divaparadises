@@ -2,7 +2,7 @@
 
 > **สถานะ:** ✅ OFFICIAL OWNER DECISION (มีผลเหนือเอกสารที่ขัดกัน)
 > **เวอร์ชัน:** 1.1 · **วันที่:** 2026-12-08
-> **ขอบเขต:** ตัดสินข้อขัดแย้ง C1 (Phase) · C2 (World save) · C3 (Role) · C4 (Creator criteria) · C5 (Role count) · C6 (Studio)
+> **ขอบเขต:** ตัดสินข้อขัดแย้ง C1 (Phase) · C2 (World save) · C3 (Role) · C4 (Creator criteria) · C5 (Role count) · C6 (Studio) · T1 (Content Engine Editor)
 > **กฎการใช้:** เอกสารนี้ **overrides** ส่วนที่ขัดกันของเอกสารอื่น จนกว่าจะมีการออก Canon ฉบับใหม่ที่แก้ตามรายการใน §4
 > **Documentation Only** — ไม่มีการแก้ code/SQL/migration/commit/deploy ในเอกสารนี้
 
@@ -128,6 +128,18 @@
 
 ---
 
+## 2C) Decision T1 — Content Engine Editor (2026-12-08)
+
+**อนุมัติ:** **Tiptap = official Rich Text Editor** ของ Content Engine (Novels · Articles · Tarot · Dev Logs · Community · Studio)
+
+- Representation: **ProseMirror JSON** (whitelist) · เก็บ `content jsonb` + `content_version`
+- Editor: client-only · extensions จำกัด (ดู `CONTENT_ENGINE_ARCHITECTURE_V1.md`)
+- Renderer: server-side จาก JSON (`ไม่ใช้ Tiptap บน server`) · ห้าม raw HTML/MDX
+- Forbidden: `Html`/`Iframe`/`Youtube`/`Embed` · raw HTML · custom code execution
+- Engine: shared library (validator + renderer + versioning) · per-domain tables
+
+---
+
 ## 4) Canon Amendment Checklist (✅ ดำเนินการแล้ว → Canon **V1.2** · 2026-12-07)
 
 > ดำเนินการโดยสร้าง Canon ฉบับใหม่ `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md` (copy V1.1 + แก้เฉพาะส่วนที่กระทบ) — V1.1 ถูก mark SUPERSEDED
@@ -157,6 +169,7 @@
 | **C4 Creator criteria** | ✅ **RESOLVED** (email + manual approval + 30 วัน/≥1 published; D-C4) |
 | **C5 Role count** | ✅ **RESOLVED** (Supabase roles = SoT; local 11 = dev-only; D-C5) |
 | **C6 Studio subdomain** | ✅ **RESOLVED** (same-origin `/studio` V1; subdomain deferred; D-C6) |
+| **T1 Content Engine editor** | ✅ **RESOLVED** (Tiptap / ProseMirror JSON; D-T1) |
 
 ---
 
