@@ -17,6 +17,49 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — N1.5 Validator + Renderer specification
+
+- **ประเภท:** เอกสาร (specification) — ไม่เขียนโค้ด/ไม่สร้าง migration/ไม่ SQL/ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_5_VALIDATOR_RENDERER_SPEC.md` (Zod validation · paste sanitization · allowed/unknown nodes & marks · version upgrade · renderer RSC · SEO · image · a11y · Studio)
+- **ผล:** validate 2 ชั้น (write reject / render drop) · whitelist immutable · `content_version` + upgrade chain · renderer ไม่ใช้ raw HTML · TOC/JSON-LD/next-image/alt
+- **ค้าง:** ต้องอนุมัติ dependency (Tiptap) + implement validator/renderer ก่อน content E2E · ยังไม่ commit · ไม่ push/deploy
+
+### 2026-12-08 — N1.4 Migration design revision (Rich Text JSON)
+
+- **ประเภท:** เอกสาร (design revision) — ไม่ apply SQL/ไม่สร้างตาราง/ไม่สร้าง migration file/ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **สิ่งที่ทำ:** อัปเดต `N1.1` (chapters.content → `jsonb` doc-only · +`content_version` · +`content_html` optional · +checks) และสร้าง `docs/NOVELS_READER_N1_4_MIGRATION_REVISION.md` (schema final · impact · dry run readiness)
+- **ผล:** `novels`/`bookshelf`/`reading_progress` ไม่เปลี่ยน · RLS/index/storage/SEO ไม่กระทบ · GIN index = อนาคต
+- **Dry run:** DB-level พร้อมเมื่ออนุมัติ migration draft · Content E2E ต้องรอ validator (zod) + renderer (RSC)
+- **ค้าง:** ยังไม่ apply/สร้าง migration file · ยังไม่ commit · ไม่ push/deploy
+
+### 2026-12-08 — N1.3 Rich Text schema design (Tiptap-compatible JSON)
+
+- **ประเภท:** เอกสาร (design) — ไม่แก้โค้ด/ไม่ SQL/ไม่สร้างตาราง/ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_3_RICH_TEXT_SCHEMA_DESIGN.md` (JSON structure · allowed/forbidden nodes · versioning · validation · renderer · SEO · Tiptap · Studio · proposals)
+- **ผล:** wrapper `{v,doc}` · whitelist nodes/marks · zod validate (write+render) · server render semantic HTML · forbidden MDX/raw HTML · TOC จาก heading
+- **Impact:** N1.1 `chapters.content` ควรเปลี่ยน `text`→`jsonb` (+optional `content_version`) — **ยังไม่แก้/ไม่ apply**
+- **ค้าง:** ต้องอนุมัติ dependency (Tiptap) + renderer/sanitizer ก่อน implement · ยังไม่ commit
+
+### 2026-12-08 — N1.2 Novel content format review (decision: Rich Text JSON)
+
+- **ประเภท:** เอกสาร (review/decision) — ไม่แก้โค้ด/ไม่ SQL/ไม่ migration/ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_2_CONTENT_FORMAT_REVIEW.md` เปรียบเทียบ Markdown / MDX / Rich Text / HTML
+- **ผลตัดสิน:** **Rich Text (structured JSON)** เก็บ `jsonb` · render server-side ผ่าน whitelist schema · ห้าม MDX/raw HTML สำหรับ content
+- **Impact:** แนะนำเปลี่ยน `chapters.content` (N1.1) จาก `text` → `jsonb` (+ optional `content_html` cache) — **ยังไม่แก้/ไม่ apply**
+- **ค้าง:** ยังไม่ commit · ต้องอนุมัติ dependency (เช่น Tiptap) + renderer/schema ก่อน implement
+
+### 2026-12-08 — N1.1 Novels Reader migration design (design only, no apply)
+
+- **ประเภท:** เอกสาร (design) — ไม่ apply SQL / ไม่สร้างตาราง/bucket / ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_1_MIGRATION_DESIGN.md` (Schema · RLS · Storage · Migration up/down · Dry Run · MVP · Future · Risks)
+- **ขอบเขตตาราง:** `novels` · `chapters` · `bookshelf` · `reading_progress`
+- **ค้าง:** ยังไม่ apply / ไม่สร้าง tables/bucket · **ยังไม่ commit** (ตามคำสั่ง) · ต้องเลือก sanitizer + อนุมัติ migration ก่อน apply
+
 ### 2026-12-08 — Owner verification documented (docs/OWNER_ACCOUNT_REFERENCE.md)
 
 - **ประเภท:** เอกสาร (reference only) — ไม่แตะ code/SQL/migration/DB
