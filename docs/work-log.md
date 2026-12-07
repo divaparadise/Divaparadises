@@ -17,6 +17,19 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9G Novels migration APPLIED + verified
+
+- **ประเภท:** DB apply (อนุมัติแล้ว) + เอกสาร
+- **สถานะ:** 🧪 applied — รอผู้ใช้ยืนยันผลรวม
+- **Pre-apply backup:** `backups/n1_apply_pre_20261208-042641.sql` (51.1 KB, gitignored)
+- **Down test:** ✅ up → down → rollback (exit 0)
+- **Apply:** ✅ `psql --single-transaction -f up.sql` (exit 0)
+- **Post-verify P1–P7:** 4 tables · 8 policies · grants ถูก · RLS true · rows 0 · roles(3)/user_roles(4)/profiles(2)/auth(2) ไม่เปลี่ยน · anon read 0 แถวไม่ error
+- **Package:** up commit `488bce6` · up sha256 `E663A3DA…` · down sha256 `251A68AE…`
+- **ไฟล์:** สร้าง `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md`
+- **ถัดไป:** สร้าง bucket `novel-covers` (แยกขั้น) → N1.10 Reader UI · พิจารณา W2 (updated_at trigger)
+- **ไม่ deploy เพิ่ม**
+
 ### 2026-12-09 — A0 Admin foundation implemented (guard + /admin overview + staff nav)
 
 - **ประเภท:** code (feat) + verification — ไม่มี DB/migration
