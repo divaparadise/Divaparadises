@@ -1187,7 +1187,7 @@ Phase 3D World Foundation
 
 **Authority:** การตัดสิน C1/C2 อ้างอิง [`docs/CANON_DECISIONS.md`](CANON_DECISIONS.md) (D-C1, D-C2) — เอกสารนี้ **supersedes V1.1** อย่างเป็นทางการ
 
-**ยังไม่ครอบคลุมใน v1.2 (ยังค้าง):** C3 Role hierarchy · C4 Creator criteria · C5 Role count · C6 Studio subdomain — จะตัดสินใน Canon ฉบับถัดไป
+**Role / Creator / Studio (C3–C6):** ✅ ตัดสินแล้ว (2026-12-08) → ดู `CANON_DECISIONS.md` (D-C3…D-C6) และ `ROLE_AND_CREATOR_CANON_V1.md`
 
 ---
 

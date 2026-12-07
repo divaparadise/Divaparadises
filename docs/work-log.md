@@ -17,6 +17,19 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — Canon C3–C6 decisions (Role / Creator / Studio)
+
+- **ประเภท:** เอกสาร/Canon (decisions) — ไม่แตะ code/SQL
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยัน
+- **สิ่งที่ทำ**
+  - **C3 Role Hierarchy** = Tier(`roles`) + Track(`creator_tracks`); Reader=capability; Creator Pro/Partner = reputation label
+  - **C4 Creator criteria v1** = email ยืนยัน + manual approve + Verified Creator (อายุ ≥30 วัน & published ≥1, override ได้ช่วง pilot)
+  - **C5 Role count** = Supabase `roles` เป็น SoT เดียว; local `role_definitions` (11) = dev-only/deprecated สำหรับ authz
+  - **C6 Studio** = V1 same-origin `/studio`; subdomain deferred
+  - สร้าง `docs/ROLE_AND_CREATOR_CANON_V1.md`; อัปเดต `CANON_DECISIONS.md` (§2B + §6), `AI_AGENT_RULES.md`, Canon V1.2 §28
+- **ไฟล์:** เพิ่ม `docs/ROLE_AND_CREATOR_CANON_V1.md`; แก้ `docs/CANON_DECISIONS.md`, `AI_AGENT_RULES.md`, `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md`, `docs/work-log.md`
+- **ค้าง:** ไม่มี DDL ในรอบนี้ (`creator_tracks`/seed tier = proposal รอ migration) · ไม่ push/deploy
+
 ### 2026-12-08 — Analytics commit (a50d7b8) + Planning docs review (docs commit = still pending)
 
 - **ประเภท:** commit (analytics) + review เอกสาร (ยังไม่ commit docs)

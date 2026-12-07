@@ -44,4 +44,8 @@
 - **D-C2 — World Save Model:** Server-Authoritative (Supabase) เป็น Source of Truth; `localStorage` = **UI cache เท่านั้น** (camera/filters/last zone/layout)
   - placement/removal ผ่าน RPC + ตรวจ ownership จาก inventory · removal คืนของเข้า inventory (no duplication) + ledger · ห้าม export/import world assets/currency
   - *Supersedes:* Canon V1.1 §18–§20 (localStorage เป็น primary save)
-- **ยังค้าง (ยังไม่ตัดสิน):** C3 Role hierarchy · C4 Creator criteria · C5 Role count · C6 Studio subdomain
+- **D-C3…D-C6 — Role / Creator / Studio (2026-12-08):**
+  - Tier(`roles`) + Track(`creator_tracks`) · Reader = capability ของ User (ไม่ใช่ role)
+  - Creator criteria: email ยืนยัน + อนุมัติด้วยมือ + (Verified Creator) อายุ ≥ 30 วัน & published ≥ 1
+  - Supabase `roles` = SoT เดียว (local 11 = dev-only) · Studio V1 = same-origin `/studio`
+  - ดู `docs/ROLE_AND_CREATOR_CANON_V1.md`

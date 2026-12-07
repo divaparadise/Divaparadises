@@ -1,8 +1,8 @@
 # DIVAPARADISES.COM — CANON DECISIONS (Authoritative)
 
 > **สถานะ:** ✅ OFFICIAL OWNER DECISION (มีผลเหนือเอกสารที่ขัดกัน)
-> **เวอร์ชัน:** 1.0 · **วันที่:** 2026-12-07
-> **ขอบเขต:** ตัดสินข้อขัดแย้ง C1 (เลข Phase) และ C2 (World save)
+> **เวอร์ชัน:** 1.1 · **วันที่:** 2026-12-08
+> **ขอบเขต:** ตัดสินข้อขัดแย้ง C1 (Phase) · C2 (World save) · C3 (Role) · C4 (Creator criteria) · C5 (Role count) · C6 (Studio)
 > **กฎการใช้:** เอกสารนี้ **overrides** ส่วนที่ขัดกันของเอกสารอื่น จนกว่าจะมีการออก Canon ฉบับใหม่ที่แก้ตามรายการใน §4
 > **Documentation Only** — ไม่มีการแก้ code/SQL/migration/commit/deploy ในเอกสารนี้
 
@@ -67,6 +67,67 @@
 
 ---
 
+## 2B) Decisions C3–C6 (2026-12-08)
+
+### D-C3 — Role Hierarchy (Tier + Track)
+
+**ตัดสิน:** แยก 2 มิติ
+- **Tier** → ตาราง `roles` (ของจริง บังคับลำดับชั้น)
+- **Track** → ตารางใหม่ `creator_tracks` (1 ผู้ใช้มีหลาย track)
+
+**Tier Ladder (authoritative)**
+
+| Tier | Level | หมายเหตุ |
+|---|---|---|
+| Guest | 0 | ไม่มีแถว `user_roles` |
+| User | 10 | default (trigger) |
+| Verified Creator | 40 | มี track `approved` (ดู D-C4) |
+| Moderator | 80 | อนาคต (ยังไม่สร้างในรอบนี้) |
+| Super Admin | 90 | มีแล้ว |
+| Owner | 100 | มีแล้ว |
+
+**Creator Tracks** (`creator_tracks`): `track ∈ (writer, musician, artist, tarot_reader, developer)` · `status ∈ (none, pending, approved, rejected, revoked)`
+
+**การ map คำจาก Community Canon:**
+- `Reader` = **ไม่ใช่ role** แต่เป็น capability ของ `User`
+- `Writer Pending` = track `status = pending` (ไม่ใช่ tier)
+- `Creator / Creator Pro / Verified Creator Pro / Partner Creator` = **reputation label ภายใน Verified Creator** (ไม่ใช่ tier ใน DB) — จะคำนวณจากผลงาน+สถานะภายหลัง
+
+**เหตุผล:** `roles.level` เป็น UNIQUE → ถ้าเอา track ไปเป็น role จะรองรับได้เพียง track เดียวต่อผู้ใช้
+
+---
+
+### D-C4 — Creator Criteria (v1)
+
+| ขั้น | เกณฑ์ v1 |
+|---|---|
+| ยื่นสมัคร track | อีเมลยืนยันแล้ว (`email_confirmed_at`) |
+| Track `approved` | Owner/Super Admin อนุมัติด้วยมือ |
+| Tier `Verified Creator` (40) | track approved + อายุบัญชี ≥ 30 วัน + มีผลงาน published ≥ 1 (staff override ได้ช่วง pilot) |
+| Creator Pro / Partner | reputation label (อนาคต) — ยังไม่กำหนดตัวเลข, จะเก็บใน site_rules |
+| Monetization | แยกต่างหาก — บล็อกจนมี Wallet (Phase 4) |
+
+---
+
+### D-C5 — Role Count / Source of Truth
+
+**ตัดสิน:** **Supabase `roles` (6 tiers ตาม D-C3) = authoritative เพียงระบบเดียว**
+- Local Prisma `role_definitions` (11 ระดับ) = **dev-only** ไม่ถูกใช้ตัดสินสิทธิ์ runtime — ถือว่า deprecated สำหรับ authz
+- README ที่ระบุ "11 ระดับ" หมายถึง local dev DB — จะแก้เมื่อได้รับอนุมัติแก้ README (READ me = read-only ตอนนี้)
+- **ห้ามสร้างระบบ role ใหม่** — ใช้ `roles` + `user_roles` เดิม
+
+---
+
+### D-C6 — Creator Studio Location
+
+**ตัดสิน:** V1 ใช้ **same-origin route `/studio`** (หรือ `/dashboard/studio`) ใช้ session cookie เดียวกับ `divaparadises.com`
+- Subdomain `studio.divaparadises.com` = **deferred (future)** ต้องมี cookie-domain strategy + security review ก่อน
+- เหตุผล: `@supabase/ssr` cookie ข้าม subdomain มีความซับซ้อน/เสี่ยง session bug
+
+> **หมายเหตุ:** การตัดสิน C3–C6 ไม่มี DDL ในรอบนี้ — `creator_tracks`, achievements, site_rules ยังเป็น **proposal** รอ migration ที่อนุมัติ
+
+---
+
 ## 4) Canon Amendment Checklist (✅ ดำเนินการแล้ว → Canon **V1.2** · 2026-12-07)
 
 > ดำเนินการโดยสร้าง Canon ฉบับใหม่ `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md` (copy V1.1 + แก้เฉพาะส่วนที่กระทบ) — V1.1 ถูก mark SUPERSEDED
@@ -82,7 +143,7 @@
 
 - ไม่แก้ Canon เดิม (ทำเฉพาะเมื่อมีคำสั่ง re-issue)
 - ไม่แตะ code/SQL/migration
-- ไม่ตัดสิน C3/C4/C5/C6 (คงค้างใน Master Plan Conflict Register)
+- C3–C6 ถูกตัดสินแล้วใน §2B (D-C3…D-C6) — ไม่มี DDL ในรอบนี้
 
 ---
 
@@ -92,10 +153,10 @@
 |---|---|
 | **C1 Phase numbering** | ✅ **RESOLVED** (3C = Inventory Actions, 3D = World Foundation) |
 | **C2 World save** | ✅ **RESOLVED** (Server-Authoritative; localStorage = cache) |
-| C3 Role hierarchy | ⏳ คงค้าง |
-| C4 Creator criteria | ⏳ คงค้าง |
-| C5 Role count | ⏳ คงค้าง |
-| C6 Studio subdomain | ⏳ คงค้าง |
+| **C3 Role hierarchy** | ✅ **RESOLVED** (Tier + Track; D-C3) |
+| **C4 Creator criteria** | ✅ **RESOLVED** (email + manual approval + 30 วัน/≥1 published; D-C4) |
+| **C5 Role count** | ✅ **RESOLVED** (Supabase roles = SoT; local 11 = dev-only; D-C5) |
+| **C6 Studio subdomain** | ✅ **RESOLVED** (same-origin `/studio` V1; subdomain deferred; D-C6) |
 
 ---
 
