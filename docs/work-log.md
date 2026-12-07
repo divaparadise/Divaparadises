@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — Backup essential docs to GitHub (025f3ed)
+
+- **ประเภท:** เอกสาร/backup — ไม่ apply/ไม่ DB change
+- **สถานะ:** ✅ commit + (push) 
+- **Commit:** `025f3ed chore(backup): add essential canon/roadmap docs and SQL drafts` (13 ไฟล์)
+- **รวม:** WORLD FOUNDATION V1/MAP, WORLD FOUNDATION DESIGN, COMMUNITY CANON/CREATOR CANON, Database Schema (Canon), MASTER RULE, PHASE_3C_ACTIONS/3C_1/3C_3(draft/test), A8 equip-ledger up/down
+- **ยกเว้น:** assets 8 ไฟล์ (ไม่ถูกอ้างในโค้ด ~2.3MB) · `.mcp.json` (โครงสร้างผิด/ซ้ำ `.vscode/mcp.json`) · optional docs (MASTER STYLE, Phase 2D.2)
+- **หมายเหตุ:** `Database Schema (Canon).md` ยังมี header "PHASE 3C.0" ต้องแก้เป็น 3D ภายหลัง
+- **ค้าง:** ยังไม่ apply migration · ไม่ deploy
+
 ### 2026-12-09 — N1.9F Pre-apply verification (NOT READY: backup unverified)
 
 - **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่ SQL/ไม่ DB change
