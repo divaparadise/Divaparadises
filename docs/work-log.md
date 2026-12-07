@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9 Migration draft + dry run planning (no apply)
+
+- **ประเภท:** เอกสาร/SQL draft — ไม่ apply/ไม่สร้างตาราง/bucket/ไม่รัน dry run/ไม่ commit
+- **สถานะ:** 🧪 draft รออนุมัติ
+- **Artifacts:** `docs/sql/20261209-novels-n1-up.sql` · `docs/sql/20261209-novels-n1-down.sql` · `docs/NOVELS_READER_N1_9_MIGRATION_DRAFT_REVIEW.md`
+- **เนื้อหา:** 4 ตาราง (novels/chapters/bookshelf/reading_progress) + constraints/indexes/RLS/grants · storage bucket แยกขั้น
+- **Dry run/rollback:** transaction + rollback plan + negative RLS tests + failure recovery
+- **Readiness:** READY FOR DRY RUN (pending approval) — ยังไม่ execute
+- **ค้าง:** ห้าม apply จนอนุมัติ + backup + direct URL · bucket ยังไม่สร้าง · ยังไม่ commit
+
 ### 2026-12-08 — N1.8 Content Engine Foundation implemented (validator + renderer + tests)
 
 - **ประเภท:** code (content engine เท่านั้น) — ไม่มี DB/SQL/migration/UI
