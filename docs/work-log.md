@@ -17,6 +17,19 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9F Pre-apply verification (NOT READY: backup unverified)
+
+- **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่ SQL/ไม่ DB change
+- **สถานะ:** 🧪 draft
+- **Commit N1.9E (รอบนี้):** `d89dd31 docs(novels): add N1.9E apply readiness review`
+- **สร้าง:** `docs/NOVELS_READER_N1_9F_PRE_APPLY_VERIFICATION.md`
+- **Freeze:** HEAD `d89dd31` · up/down commit `488bce6` · up sha256 `E663A3DA…` · down sha256 `251A68AE…`
+- **Direct connection:** TCP IPv6 True · psql transaction พิสูจน์แล้ว (N1.9D)
+- **down.sql:** static PASS (policy→tables, FK order, idempotent) · ยังไม่ execute
+- **Backup/PITR:** Management API ตอบ **403** → ยืนยันไม่ได้ ต้องตรวจ Dashboard
+- **Readiness:** NOT READY TO APPLY (blocker: backup/PITR) — เมื่อยืนยันแล้วจึง READY
+- **ค้าง:** ยังไม่ apply · bucket ยังไม่สร้าง · ยังไม่ commit (doc+work-log) · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9E Apply readiness review (READY conditional)
 
 - **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่ SQL/ไม่ DB change
