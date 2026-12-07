@@ -38,6 +38,7 @@ async function refreshSupabaseSession(request: NextRequest) {
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (pathname === "/protected" || pathname.startsWith("/auth/")) {
     // หน้าตั้งรหัสผ่านใหม่ต้องมี session จากลิงก์ recovery เท่านั้น
@@ -61,6 +62,21 @@ export async function proxy(request: NextRequest) {
 
   const { claims, response } = await refreshSupabaseSession(request);
 
+  if (isAdminRoute) {
+    if (!claims) {
+      const loginUrl = new URL("/auth/login", request.url);
+      loginUrl.searchParams.set("from", pathname);
+
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
+
+    // หน้า admin ห้าม cache สาธารณะ
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return response;
+  }
+
   if (claims) return response;
 
   const loginUrl = new URL("/auth/login", request.url);
@@ -78,6 +94,7 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/profile/:path*",
+    "/admin/:path*",
     // Supabase password auth
     "/auth/:path*",
     "/protected",
