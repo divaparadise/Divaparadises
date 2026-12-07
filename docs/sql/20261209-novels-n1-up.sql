@@ -1,7 +1,8 @@
 -- ============================================================================
 -- DIVAPARADISES — N1.9 Novels Reader Foundation (UP)
 -- ----------------------------------------------------------------------------
--- สถานะ: DRAFT — ยังไม่ apply · ยังไม่ commit
+-- สถานะ: DRAFT (revised N1.9B) — ยังไม่ apply · ยังไม่ commit
+--   N1.9B: แยก policy anon/authenticated (B1) · write = staff only (B2)
 -- เป้าหมาย: novels · chapters · bookshelf · reading_progress + RLS + grants
 -- ไฟล์นี้ "ไม่มี begin/commit" — ผู้เรียกต้องครอบ transaction เอง
 --   dry run : begin; \i <ไฟล์นี้>; <verify>; rollback;
@@ -92,38 +93,64 @@ alter table public.chapters         enable row level security;
 alter table public.bookshelf        enable row level security;
 alter table public.reading_progress enable row level security;
 
-drop policy if exists novels_read_published on public.novels;
-create policy novels_read_published on public.novels
-  for select to anon, authenticated
+-- 5b) RLS policies — REVISED N1.9B ------------------------------------------
+-- B1: anon ไม่มี EXECUTE บน has_role_level → policy ที่ anon ต้องไม่เรียกฟังก์ชันนี้
+-- B2: N1 write = staff (owner/super_admin) เท่านั้น จนกว่า Creator Program พร้อม
+
+-- novels: read (anon = published only)
+drop policy if exists novels_read_public on public.novels;
+drop policy if exists novels_read_published on public.novels; -- legacy name
+create policy novels_read_public on public.novels
+  for select to anon
+  using (is_published = true);
+
+-- novels: read (authenticated = published | author | staff)
+drop policy if exists novels_read_authed on public.novels;
+create policy novels_read_authed on public.novels
+  for select to authenticated
   using (is_published = true or author_id = auth.uid() or public.has_role_level(90));
 
-drop policy if exists novels_write_author on public.novels;
-create policy novels_write_author on public.novels
+-- novels: write (staff only — N1)
+drop policy if exists novels_write_staff on public.novels;
+drop policy if exists novels_write_author on public.novels;   -- legacy name
+create policy novels_write_staff on public.novels
   for all to authenticated
-  using (author_id = auth.uid() or public.has_role_level(90))
-  with check (author_id = auth.uid() or public.has_role_level(90));
+  using (public.has_role_level(90))
+  with check (public.has_role_level(90));
 
-drop policy if exists chapters_read on public.chapters;
-create policy chapters_read on public.chapters
-  for select to anon, authenticated
+-- chapters: read (anon = published chapter in published novel)
+drop policy if exists chapters_read_public on public.chapters;
+drop policy if exists chapters_read on public.chapters;       -- legacy name
+create policy chapters_read_public on public.chapters
+  for select to anon
   using (
-    ( status = 'published'
-      and exists (select 1 from public.novels n where n.id = novel_id and n.is_published = true) )
-    or exists (select 1 from public.novels n
-               where n.id = novel_id
-                 and (n.author_id = auth.uid() or public.has_role_level(90)))
+    status = 'published'
+    and exists (select 1 from public.novels n
+                where n.id = chapters.novel_id and n.is_published = true)
   );
 
-drop policy if exists chapters_write on public.chapters;
-create policy chapters_write on public.chapters
-  for all to authenticated
-  using (exists (select 1 from public.novels n
-                 where n.id = novel_id
-                   and (n.author_id = auth.uid() or public.has_role_level(90))))
-  with check (exists (select 1 from public.novels n
-                 where n.id = novel_id
-                   and (n.author_id = auth.uid() or public.has_role_level(90))));
+-- chapters: read (authenticated = published | novel author | staff)
+drop policy if exists chapters_read_authed on public.chapters;
+create policy chapters_read_authed on public.chapters
+  for select to authenticated
+  using (
+    ( status = 'published'
+      and exists (select 1 from public.novels n
+                  where n.id = chapters.novel_id and n.is_published = true) )
+    or exists (select 1 from public.novels n
+               where n.id = chapters.novel_id and n.author_id = auth.uid())
+    or public.has_role_level(90)
+  );
 
+-- chapters: write (staff only — N1)
+drop policy if exists chapters_write_staff on public.chapters;
+drop policy if exists chapters_write on public.chapters;      -- legacy name
+create policy chapters_write_staff on public.chapters
+  for all to authenticated
+  using (public.has_role_level(90))
+  with check (public.has_role_level(90));
+
+-- bookshelf / reading_progress (read-own — unchanged)
 drop policy if exists bookshelf_own on public.bookshelf;
 create policy bookshelf_own on public.bookshelf
   for all to authenticated

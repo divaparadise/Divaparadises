@@ -17,6 +17,20 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9B Policy revision (B1/B2/W1) — draft revised, not executed
+
+- **ประเภท:** เอกสาร/SQL draft revision — ไม่ execute/ไม่ dry run/ไม่ apply/ไม่ commit
+- **สถานะ:** 🧪 draft
+- **Commit N1.9A (รอบนี้):** `faaf357 docs(novels): add N1.9A migration safety review`
+- **แก้ draft:** `docs/sql/20261209-novels-n1-up.sql`
+  - B1: แยก policy anon/authenticated (anon ไม่เรียก `has_role_level`)
+  - B2: write = staff only (`novels_write_staff`, `chapters_write_staff`)
+  - down.sql: drop ชื่อใหม่ + legacy
+- **W1:** ยืนยัน `storage.foldername(name)[2]` (path `covers/{uid}/...`) + แก้ snippet ใน N1.9 review
+- **สร้าง:** `docs/NOVELS_READER_N1_9B_POLICY_REVISION_REVIEW.md` (old/new/risk reduction)
+- **Readiness:** READY FOR DRY RUN (pending approval) — เพิ่ม negative tests anon-no-error + non-staff-cannot-write
+- **ค้าง:** ยังไม่ commit N1.9B/draft/SQL/work-log · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9A Migration safety review (NOT READY: 2 blockers)
 
 - **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่รัน dry run/ไม่แก้ SQL/ไม่ commit

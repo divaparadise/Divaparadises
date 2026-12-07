@@ -70,11 +70,11 @@ create policy "novel-covers public read" on storage.objects
   for select to public
   using (bucket_id = 'novel-covers');
 
--- owner/staff write
+-- owner/staff write (W1 FIX: path = covers/{author_id}/{novel_id} → foldername[2] = author_id)
 create policy "novel-covers write" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'novel-covers'
-              and (foldername(name)[1] = auth.uid()::text or public.has_role_level(90)));
+              and (foldername(name)[2] = auth.uid()::text or public.has_role_level(90)));
 -- (update/delete policies ทำนองเดียวกัน)
 ```
 
