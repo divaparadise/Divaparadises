@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9C Dry run approval preparation (final checklist)
+
+- **ประเภท:** เอกสาร (checklist) — ไม่ execute dry run/ไม่ apply/ไม่มี DB change
+- **สถานะ:** 🧪 draft
+- **Commit N1.9B (รอบนี้):** `488bce6 docs(novels): revise migration policies and dry-run readiness`
+- **สร้าง:** `docs/NOVELS_READER_N1_9C_DRY_RUN_CHECKLIST.md`
+- **เนื้อหา:** preconditions · V1–V6 verification · **NT1 anon-no-error** · **NT2 non-staff-cannot-write** · **NT3 draft-hidden-from-anon** · **NT4 bookshelf-cross-user-denied** · rollback · failure handling
+- **Readiness:** READY FOR DRY RUN (pending approval) — ยังไม่ execute
+- **ค้าง:** ยังไม่ commit (checklist + work-log) · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9B Policy revision (B1/B2/W1) — draft revised, not executed
 
 - **ประเภท:** เอกสาร/SQL draft revision — ไม่ execute/ไม่ dry run/ไม่ apply/ไม่ commit
