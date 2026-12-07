@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
+    "test:content": "node --import tsx --test src/lib/content/__tests__/validate.test.ts src/lib/content/__tests__/security.test.ts src/lib/content/__tests__/upgrade.test.ts src/lib/content/__tests__/render.test.tsx",
     "verify": "npm run db:validate && npm run lint && npm run build && tsc --noEmit",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",

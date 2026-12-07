@@ -17,6 +17,34 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — N1.8 Content Engine Foundation implemented (validator + renderer + tests)
+
+- **ประเภท:** code (content engine เท่านั้น) — ไม่มี DB/SQL/migration/UI
+- **สถานะ:** 🧪 tsc/lint/build/tests ผ่าน
+- **สิ่งที่ทำ:** สร้าง `src/lib/content/**`
+  - `types.ts` · `limits.ts` · `url.ts` · `version.ts`
+  - `validate/{errors,normalize,schema,validate,safe}.ts` (zod whitelist + limits + assertSafe)
+  - `render/{toc.ts, rich-text.tsx}` (RSC, semantic HTML, TOC, img policy, no dangerouslySetInnerHTML)
+  - `fixtures/{valid,invalid,upgrade,edge}.ts`
+  - `__tests__/{validate,security,upgrade,render}.test.(ts|tsx)`
+  - `package.json` เพิ่ม `test:content` (node --import tsx --test)
+- **ผลทดสอบ (รันจริง):**
+  - `npx tsc --noEmit` → 0
+  - `npm run lint` → 0
+  - `npm run build` → 0
+  - `npm run test:content` → **21/21 pass**
+- **ค้าง:** DB/table/bucket/route/UI ยังไม่ทำ (N1.9+) · ยังไม่ push/deploy
+
+### 2026-12-08 — N1.8 Content Engine Foundation implementation plan (planning)
+
+- **ประเภท:** เอกสาร (planning) — ไม่เขียนโค้ด/ไม่ติดตั้ง dependency/ไม่ SQL/ไม่ migration
+- **สถานะ:** 🧪 draft
+- **Commit แล้ว (รอบนี้):** `d3a11d0 docs(content-engine): approve Tiptap and content engine architecture v1`
+- **สิ่งที่ทำ:** สร้าง `docs/CONTENT_ENGINE_FOUNDATION_IMPLEMENTATION_PLAN.md` (folder structure · shared package · validator/renderer plan · fixtures · tests · acceptance)
+- **แผน:** app-internal `src/lib/content` (pure core + react render subpath) · zod validator · RSC renderer (no dangerouslySetInnerHTML) · fixtures valid/invalid/upgrade/edge · tests `node --test`+tsx (ไม่เพิ่ม dependency)
+- **BLOCKER:** ยังไม่มี test runner · ต้อง freeze schema v1 · ต้องอนุมัติแนวทาง test ก่อน implement
+- **ค้าง:** ยังไม่ commit (เอกสาร N1.8 + work-log) · ไม่ push/deploy
+
 ### 2026-12-08 — N1.7 Content Engine planning + Tiptap approval
 
 - **ประเภท:** เอกสาร (planning/decision) — ไม่เขียนโค้ด/ไม่ SQL/ไม่ migration/ไม่ dry run/ไม่ UI (ยกเว้น commit N1.6)
