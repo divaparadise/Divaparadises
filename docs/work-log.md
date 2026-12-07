@@ -17,6 +17,27 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — Owner verification documented (docs/OWNER_ACCOUNT_REFERENCE.md)
+
+- **ประเภท:** เอกสาร (reference only) — ไม่แตะ code/SQL/migration/DB
+- **สถานะ:** 🧪 ทำเสร็จ
+- **สิ่งที่ทำ:** สร้าง `docs/OWNER_ACCOUNT_REFERENCE.md` — UID `9b7ccf7d…` · username `Sonyaz_Grace` · account `Divaparadise` · roles owner(100)+super_admin(90)+user(10) · verification notes · historical note (uuid เก่า defunct)
+- **ผลตรวจ:** Top label = Owner (level 100) · production project = otexdelnzlfzaqvjnbkt (ตรง .env) · ไม่พบบัญชีซ้ำ
+- **ตามคำสั่ง:** ไม่สร้าง/ไม่ apply owner bootstrap SQL ใหม่
+- **ค้าง:** ยังไม่ commit · ไม่ push/deploy
+
+### 2026-12-08 — Grant Owner + Super Admin to re-created account (divaparadises@gmail.com)
+
+- **ประเภท:** ข้อมูล (Supabase `public.user_roles`) — data-only ไม่แตะ schema/RLS
+- **สถานะ:** 🧪 ทำแล้ว (ยืนยันจาก DB)
+- **สาเหตุ:** บัญชีถูกสร้างใหม่ด้วย user_id ใหม่ — owner bootstrap เดิมผูกกับ uuid เก่า `2ba3f244-301a-468e-b09a-e47181cd2d68` ที่ไม่มีแล้ว → role แสดงเป็น `User`
+- **สิ่งที่ทำ:** เพิ่ม role `owner` (100) + `super_admin` (90) ให้ `divaparadises@gmail.com`
+  - user_id ใหม่: `9b7ccf7d-d8ef-4230-8164-1bf2b1fbb172`
+  - วิธี: service-role insert ลง `public.user_roles` (on-conflict ignore) — เทียบเท่า owner-bootstrap
+- **ผลตรวจ (อ่านจาก DB):** HAS user(10) · owner(100) · super_admin(90) · TOP_LEVEL=100 → is_owner=true
+- **ไฟล์:** ไม่แก้ไฟล์โค้ด/SQL — บันทึกใน work-log เท่านั้น
+- **ค้าง:** ยังไม่ commit (ตามกฎ Git) · ไม่ push/deploy · `docs/sql/20261203-owner-bootstrap.sql` ยังอ้าง uuid เก่า (historical)
+
 ### 2026-12-08 — Canon C3–C6 decisions (Role / Creator / Studio)
 
 - **ประเภท:** เอกสาร/Canon (decisions) — ไม่แตะ code/SQL
