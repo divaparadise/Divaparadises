@@ -17,6 +17,18 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9D Dry run executed (transaction + rollback) — PASS
+
+- **ประเภท:** DB dry run (ไม่มี apply) — รันบน Supabase direct (IPv6 5432) ด้วย psql, transaction เดียว + ROLLBACK
+- **สถานะ:** ✅ dry run PASS · rollback สมบูรณ์
+- **Commit N1.9C (รอบนี้):** `7d77965 docs(novels): finalize dry-run readiness checklist`
+- **ผล:** V1 tables 4 · V2 11 indexes · V3 23 constraints · V4 **8 policies** · V5 grants ok · V6 RLS true
+- **Negative tests:** NT1 PASS (anon no error) · NT2 PASS (non-staff blocked) · NT3 PASS (draft hidden) · NT4 PASS (cross-user denied)
+- **Rollback:** to_regclass null ทั้ง 4 (ตรวจซ้ำ connection ใหม่) · leftover policies = 0
+- **หมายเหตุ:** V4 checklist คาด 6 → จริง 8 (จาก policy split)
+- **ไฟล์:** สร้าง `docs/NOVELS_READER_N1_9D_DRY_RUN_RESULTS.md`
+- **ค้าง:** ยังไม่ apply · ไม่สร้าง bucket · ยังไม่ commit ผล dry run/work-log · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9C Dry run approval preparation (final checklist)
 
 - **ประเภท:** เอกสาร (checklist) — ไม่ execute dry run/ไม่ apply/ไม่มี DB change
