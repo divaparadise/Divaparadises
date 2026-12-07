@@ -74,6 +74,7 @@ async function ProfileContent() {
   return (
     <DashboardLayout
       activePath="/profile"
+      isStaff={role.isStaff}
       header={<DashboardHeader displayName={displayName} role={role.label} />}
     >
       <div className="flex flex-col gap-6">

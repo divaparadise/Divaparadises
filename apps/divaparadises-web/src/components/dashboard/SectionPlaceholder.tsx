@@ -101,6 +101,7 @@ export async function SectionPlaceholder({ section }: SectionPlaceholderProps) {
   return (
     <DashboardLayout
       activePath={`/dashboard/${section}`}
+      isStaff={role.isStaff}
       header={
         <DashboardHeader displayName={displayName} role={role.label} />
       }

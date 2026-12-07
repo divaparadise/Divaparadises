@@ -37,11 +37,16 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Settings", href: "/dashboard/settings", icon: SettingsIcon },
 ];
 
+/** เมนู Admin — แสดงเฉพาะ staff (การบังคับสิทธิ์จริงอยู่ที่ server /admin) */
+const ADMIN_ITEM: NavItem = { label: "Admin", href: "/admin", icon: UsersIcon };
+
 type DashboardLayoutProps = {
   header: ReactNode;
   children: ReactNode;
   /** path ที่ถือว่า active (default: /dashboard) */
   activePath?: string;
+  /** true = แสดงเมนู Admin (เฉพาะ staff) */
+  isStaff?: boolean;
 };
 
 /**
@@ -54,7 +59,11 @@ export function DashboardLayout({
   header,
   children,
   activePath = "/dashboard",
+  isStaff = false,
 }: DashboardLayoutProps) {
+  const navItems = isStaff
+    ? [...NAV_ITEMS.slice(0, -1), ADMIN_ITEM, NAV_ITEMS[NAV_ITEMS.length - 1]]
+    : NAV_ITEMS;
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [isRailExpanded, setRailExpanded] = useState(false);
 
@@ -112,7 +121,7 @@ export function DashboardLayout({
         </div>
 
         <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.href === activePath;
 

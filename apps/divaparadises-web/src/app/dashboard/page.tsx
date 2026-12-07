@@ -69,6 +69,7 @@ async function DashboardContent() {
 
   return (
     <DashboardLayout
+      isStaff={role.isStaff}
       header={
         <DashboardHeader
           displayName={displayName}
