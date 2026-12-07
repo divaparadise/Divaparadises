@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — N1.6 Implementation readiness review (PARTIALLY READY)
+
+- **ประเภท:** เอกสาร (review) — ไม่เขียนโค้ด/ไม่สร้าง migration/ไม่ SQL/ไม่ commit
+- **สถานะ:** 🧪 draft
+- **สิ่งที่ทำ:** สร้าง `docs/NOVELS_READER_N1_6_IMPLEMENTATION_READINESS.md` (Database/RLS/Storage/SEO/Reader/Future)
+- **ผล:** **PARTIALLY READY** — design/architecture ✅ · DB/RLS ยัง draft · Storage/bucket ❌ · Validator/Renderer ❌ · Routes/UI ❌ · Future ✅
+- **BLOCKER:** ไม่มี tables/bucket/validator/renderer/routes
+- **ขั้นถัดไป:** อนุมัติ Tiptap → implement validator+renderer → migration draft+dry run → apply → bucket → UI
+- **ค้าง:** ยังไม่ commit · ไม่ push/deploy
+
 ### 2026-12-08 — N1.5 Validator + Renderer specification
 
 - **ประเภท:** เอกสาร (specification) — ไม่เขียนโค้ด/ไม่สร้าง migration/ไม่ SQL/ไม่ commit
