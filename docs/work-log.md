@@ -17,6 +17,16 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — N1.9E Apply readiness review (READY conditional)
+
+- **ประเภท:** เอกสาร (analysis) — ไม่ apply/ไม่ SQL/ไม่ DB change
+- **สถานะ:** 🧪 draft
+- **Commit N1.9D (รอบนี้):** `db1c477 docs(novels): record N1.9D dry run verification results`
+- **สร้าง:** `docs/NOVELS_READER_N1_9E_APPLY_READINESS_REVIEW.md`
+- **ตรวจ:** backup/PITR · rollback readiness · direct URL (IPv6) · execution sequence · failure recovery · storage dependency · post-apply verification (P1–P7)
+- **Readiness:** READY TO APPLY (conditional) — ต้องอนุมัติชัดเจน + ยืนยัน backup/PITR + แนะนำทดสอบ down.sql ก่อน
+- **ค้าง:** ยังไม่ apply · bucket ยังไม่สร้าง · ยังไม่ commit (review+work-log) · ไม่ push/deploy
+
 ### 2026-12-09 — N1.9D Dry run executed (transaction + rollback) — PASS
 
 - **ประเภท:** DB dry run (ไม่มี apply) — รันบน Supabase direct (IPv6 5432) ด้วย psql, transaction เดียว + ROLLBACK
