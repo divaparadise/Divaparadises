@@ -28,3 +28,20 @@
 - ห้าม commit / merge / push / สร้าง release เว้นแต่ผู้ใช้สั่ง
 - ทุกครั้งที่ทำงานจบ → **เพิ่มบันทึกใหม่ต่อท้าย** `docs/work-log.md` ทันที ไม่ต้องรอคำสั่ง (สถานะเริ่มต้น 🧪) และต้องอ่านไฟล์นี้ก่อนเริ่มงานทุกครั้ง
 - เมื่อผู้ใช้ยืนยัน/อนุมัติ → **เพิ่มบันทึกใหม่** ว่า "✅ ยืนยันแล้ว" (ไม่แก้รายการเดิม)
+
+## CANON AUTHORITY — ฉบับใหม่ (Decisions v1.2)
+
+> ฉบับนี้อัปเดตจาก Canon เดิมเพื่อแก้ข้อขัดแย้ง **C1/C2** (อนุมัติ 2026-12-07)
+> **Canon อย่างเป็นทางการ (re-issued):** `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md` (supersedes V1.1)
+> **มีผลเหนือ** ส่วนที่ขัดกันของ `WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` และ `Database Schema (Canon).md`
+> แหล่งอ้างอิงหลัก: [`docs/CANON_DECISIONS.md`](docs/CANON_DECISIONS.md)
+
+- **ลำดับการอ่าน (เพิ่ม):** อ่าน `docs/CANON_DECISIONS.md` ต่อจาก `PROJECT_CANON.md` ทุกครั้ง
+- **D-C1 — Phase Numbering (เป็นทางการ):**
+  - 3A Inventory Foundation · 3B Inventory UI · **3C Inventory Actions (Use/Equip/Unequip)** · **3D World Foundation** · Phase 4 Wallet · Phase 5 Marketplace
+  - *Supersedes:* Canon V1.1 §24 (ที่ระบุ 3C=World, 3D=Housing) และ "PHASE 3C.0 — WORLD FOUNDATION" ให้อ่านเป็น **3D**
+  - Housing & Decoration รวมเป็นส่วนหนึ่งของ 3D World Foundation
+- **D-C2 — World Save Model:** Server-Authoritative (Supabase) เป็น Source of Truth; `localStorage` = **UI cache เท่านั้น** (camera/filters/last zone/layout)
+  - placement/removal ผ่าน RPC + ตรวจ ownership จาก inventory · removal คืนของเข้า inventory (no duplication) + ledger · ห้าม export/import world assets/currency
+  - *Supersedes:* Canon V1.1 §18–§20 (localStorage เป็น primary save)
+- **ยังค้าง (ยังไม่ตัดสิน):** C3 Role hierarchy · C4 Creator criteria · C5 Role count · C6 Studio subdomain

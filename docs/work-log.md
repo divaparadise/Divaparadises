@@ -17,6 +17,54 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-08 — Analytics commit (a50d7b8) + Planning docs review (docs commit = still pending)
+
+- **ประเภท:** commit (analytics) + review เอกสาร (ยังไม่ commit docs)
+- **สถานะ:** 🧪 analytics commit แล้ว · docs รอ review/อนุมัติ
+- **สิ่งที่ทำ**
+  - Phase 1: commit `feat(analytics): integrate vercel analytics` → **a50d7b8** (3 ไฟล์: `layout.tsx`, `package.json`, `package-lock.json`)
+  - แก้ tracked lockfile (`apps/divaparadises-web/package-lock.json`) ให้มี `@vercel/analytics@2.0.1` (เดิม CI `npm ci` จะไม่ sync)
+  - ตรวจ sync ด้วย Node: package.json 23 deps = lock root 23 deps, ไม่มี missing/extra/mismatch, analytics entry = true
+  - Phase 2–6: review เอกสาร canon/planning (ไม่แก้ไฟล์ ไม่ commit) — ดูรายงานในแชท
+- **ไฟล์ที่ commit:** `apps/divaparadises-web/src/app/layout.tsx`, `package.json`, `package-lock.json`
+- **ผลทดสอบ:** `npm ls @vercel/analytics` = 2.0.1 · Node sync check ผ่าน · `npm ci --dry-run` ใช้ flag ไม่ได้ (usage error, ไม่มีการเปลี่ยนแปลง)
+- **ค้าง:** docs commit (CANON_DECISIONS, V1_2, Master/Novels/Profile, V1_1 banner, AI_AGENT_RULES, inventory-item-canon, work-log) **ยังไม่ commit** · C3–C6 · A8 · ไม่ push/deploy
+
+### 2026-12-07 — Canon V1.2 (re-issue) — รวม C1/C2 เป็น Canon ทางการ + deprecate V1.1
+
+- **ประเภท:** เอกสาร/Canon (re-issue) — ไม่แตะโค้ด/SQL
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยัน
+- **สิ่งที่ทำ**
+  - สร้าง `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md` (copy จาก V1.1 แล้วแก้เฉพาะที่กระทบ):
+    - Header → V1.2 · Supersedes V1.1 · Last Updated 2026-12-07
+    - §18 Save System → Server-Authoritative (Supabase SoT; localStorage = UI cache)
+    - §19 Save Protection + §20 Import/Export → จำกัด UI prefs; ห้าม export/import world assets/currency
+    - §24 Roadmap → 3C Inventory Actions / 3D World Foundation (Housing รวมเข้า 3D)
+    - §27 Official Status → V1.2 · Ready For 3C Inventory Actions, 3D World Foundation
+    - §28 Amendments & Version History (ใหม่)
+  - เพิ่มแบนเนอร์ SUPERSEDED ที่หัว V1.1 (ชี้ไป V1.2)
+  - อัปเดต `docs/CANON_DECISIONS.md` §4 (checklist → ดำเนินการแล้ว) และ `AI_AGENT_RULES.md` (ระบุ V1.2 เป็น Canon ทางการ)
+- **ไฟล์ที่เพิ่ม/แก้:** เพิ่ม `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md`; แก้ `docs/WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_1.md` (banner), `docs/CANON_DECISIONS.md`, `AI_AGENT_RULES.md`
+- **ผลทดสอบ:** ตรวจ canonical sections (§18–§20, §24, §27, §28) + ไม่มี marker ค้าง (Documentation Only)
+- **ค้าง:** ยังไม่ commit/push/deploy · C3–C6 ค้าง · `Database Schema (Canon).md` §0 ยังไม่เปลี่ยนหัวข้อ (รออนุมัติ)
+
+### 2026-12-07 — Canon Decisions v1.2 (C1 Phase · C2 World Save) + Master Plan/Novels/Profile docs + Dashboard update
+
+- **ประเภท:** เอกสาร/กติกา (Canon) + แก้ UI Dashboard — ไม่แตะ SQL/schema/auth
+- **สถานะ:** 🧪 ทำเสร็จ รอผู้ใช้ยืนยัน
+- **สิ่งที่ทำ**
+  - ตัดสิน **C1 (Phase numbering):** 3A Inventory Foundation · 3B Inventory UI · **3C Inventory Actions** · **3D World Foundation** · Phase 4 Wallet · Phase 5 Marketplace (Supersedes Canon V1.1 §24 และ "PHASE 3C.0")
+  - ตัดสิน **C2 (World save):** Server-Authoritative (Supabase) เป็น SoT · `localStorage` = UI cache เท่านั้น (Supersedes Canon V1.1 §18–§20)
+  - สร้างเอกสาร: `docs/CANON_DECISIONS.md`, `docs/CREATOR_PLATFORM_MASTER_PLAN.md` (324 บรรทัด), `docs/NOVELS_READER_V1_PLAN.md` (177), `docs/PROFILE_V2_PLAN.md` (170)
+  - อัปเดต `AI_AGENT_RULES.md` — เพิ่มหัวข้อ "CANON AUTHORITY — ฉบับใหม่ (Decisions v1.2)"
+  - Dashboard `/dashboard`: ป้าย role จัดสี Owner(gold)/Super Admin · แบนเนอร์เตือน role fallback · Wallet แสดง "ยังไม่เปิดใช้งาน" แทน $0.00 · QuickActions "Edit Profile" เป็น New
+- **ไฟล์ที่เพิ่ม/แก้**
+  - เพิ่ม: `docs/CANON_DECISIONS.md`, `docs/CREATOR_PLATFORM_MASTER_PLAN.md`, `docs/NOVELS_READER_V1_PLAN.md`, `docs/PROFILE_V2_PLAN.md`
+  - แก้: `AI_AGENT_RULES.md`, `src/lib/supabase/roles.ts`, `src/app/dashboard/page.tsx`, `src/components/dashboard/{DashboardHeader,WalletSummary,QuickActions}.tsx`
+  - ไม่แก้: schema/RLS/RPC/SQL/migration/auth
+- **ผลทดสอบ (รันจริง):** `tsc --noEmit` PASS (exit 0) · `eslint` PASS · `npm run lint` PASS · `npm run build` PASS (BUILD_EXIT=0)
+- **ค้าง / ความเสี่ยง:** งานทั้งหมดยัง **ไม่ commit/push/deploy** · C3 Role hierarchy · C4 Creator criteria · C5 Role count · C6 Studio subdomain ยังไม่ตัดสิน · A8 (equip ledger) ยังเป็น DRAFT
+
 ### 2026-12-03 — ปรับกติกา: work-log เป็น append-only · README รอคำสั่ง "อนุมัติ"
 
 - **ประเภท:** แก้ (เอกสาร/กติกา) — ไม่แตะโค้ด

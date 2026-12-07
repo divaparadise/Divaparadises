@@ -1,6 +1,8 @@
 # 📜 DIVAPARADISES
 # WORLD AND INVENTORY FOUNDATION CANON V1.1
 
+> ⚠️ **SUPERSEDED (2026-12-07):** Canon ฉบับนี้ถูกแทนที่ด้วย **V1.2** (`WORLD_AND_INVENTORY_FOUNDATION_CANON_V1_2.md`) ซึ่งแก้ C1 (Phase numbering) และ C2 (World save) — เก็บไว้เพื่อประวัติเท่านั้น ให้อ้างอิง V1.2
+
 **Status:** Official Canon  
 **Version:** 1.1  
 **Project:** DIVAPARADISES.COM  

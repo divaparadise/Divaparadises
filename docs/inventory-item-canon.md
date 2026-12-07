@@ -1,6 +1,6 @@
 # Inventory Item Canon — DIVAPARADISES
 
-> **สถานะ:** ⏳ ร่างเพื่อ review (2026-12-04) — ยังไม่ apply · ยังไม่ commit
+> **สถานะ:** ✅ ใช้งานจริง (commit `1e58c8a`) · แก้ไขล่าสุด 2026-12-04 — Rarity **7 ระดับ**, equip = `badge`/`title`/`avatar`, เพิ่ม `metadata.domain`
 > **ใช้กับ:** `public.item_definitions` (Phase 3A) และทุกไอเทมที่จะเพิ่มในอนาคต
 > **หลัก:** canon นี้ต้อง **บังคับได้จริง** — ทุกข้อโยงกับ CHECK constraint / RPC / UI ที่มีอยู่ ไม่ใช่แค่ข้อตกลงลม ๆ
 
@@ -51,16 +51,22 @@
 
 ---
 
-## 3) Rarity (4 ระดับ — บังคับโดย CHECK)
+## 3) Rarity (7 ระดับ — บังคับโดย CHECK · A7)
 
 | `rarity` | ความหมาย | token สีที่ใช้แสดง (มีอยู่แล้วใน `tailwind.css`) |
 |---|---|---|
-| `common` | ของทั่วไป ได้บ่อย | `text-muted` · `border-white/10` |
-| `rare` | หายากพอสมควร | `text-iri-rose` · `border-iri-rose/40` |
-| `epic` | หายาก ต้องมีเงื่อนไข | `text-iri-orchid` · `border-iri-orchid/50` |
-| `legendary` | สูงสุด จำนวนจำกัด/เหตุการณ์พิเศษ | `text-gold` · `border-gold/60` (+ glow ได้) |
+| `common` | ของทั่วไป ได้บ่อย | `text-muted` · `border-white/15` |
+| `uncommon` | ดีกว่าปกติ เล็กน้อย | `text-iri-mist` · `border-iri-mist/45` |
+| `rare` | หายากพอสมควร | `text-iri-rose` · `border-iri-rose/45` |
+| `epic` | หายาก ต้องมีเงื่อนไข | `text-iri-orchid` · `border-iri-orchid/55` |
+| `legendary` | สูงสุดในกลุ่มปกติ | `text-gold` · `border-gold/60` (+ glow ได้) |
+| `mythic` | เหนือระดับตำนาน (event/limited) | `text-iri-violet` · `border-iri-violet/60` |
+| `divine` | สูงสุดของระบบ (divine content) | `text-iri-champagne` · `border-iri-champagne/70` |
 
-**กติกา:** ห้ามสร้าง token สีใหม่เพื่อ rarity — ใช้ token ที่มีอยู่ (canon ข้อ 4 ของ `PROJECT_CANON.md`: design tokens เป็นแหล่งเดียว)
+**กติกา**
+- ค่าที่อนุญาตตรงกับ DB: `CHECK (rarity in ('common','uncommon','rare','epic','legendary','mythic','divine'))`
+- ลำดับความหายาก (`rank`) ใช้เรียงใน UI: common 1 → divine 7 (ดู `src/types/inventory.ts`)
+- **ห้ามสร้าง token สีใหม่เพื่อ rarity** — ใช้ token ที่มีอยู่ (canon ข้อ 4 ของ `PROJECT_CANON.md`: design tokens เป็นแหล่งเดียว)
 
 ---
 
@@ -92,6 +98,7 @@
 | `accent` | string | token สีเน้น (ต้องมีใน `tailwind.css`) | `"iri-gold"` |
 | `source` | string | ที่มา (`gift-showcase`, `achievement`, `event`, `onboarding`, `system`) | `"gift-showcase"` |
 | `effect` | string | ผลของไอเทม consumable (`energy`, `exp`, `blessing`) | `"energy"` |
+| `domain` | string | โดเมนต้นทางของไอเทมที่ไม่ใช่ inventory แท้ (ใช้กับ world-adjacent assets) — ค่าที่อนุญาต: `furniture` · `farming` · `pet` · `world` | `"furniture"` |
 | `name_th` | string | ชื่อไทยสำหรับแสดงผล (ถ้าต้องการแยกจาก `name`) | `"มงกุฎแห่งรุ่งอรุณ"` |
 
 **กติกา**
@@ -140,7 +147,7 @@ draft (is_active = false)  →  active (is_active = true)  →  retired (is_acti
 | เรียงลำดับ | `category` (ตามช่วง sort_order) → `sort_order` → `name` |
 | ไอเทมที่ `is_active = false` | ไม่แสดงในคลังผู้ใช้ (RLS กรองแล้ว) แต่ยังอยู่ใน ledger |
 | ไอเทมที่ `usable = false` | ไม่มีปุ่ม "ใช้" |
-| ไอเทมที่ `equip` ได้ | เฉพาะที่มี UI รองรับ (V1: `gift`, `badge`) · 1 ชิ้น/หมวด |
+| ไอเทมที่ `equip` ได้ | เฉพาะหมวด `badge` · `title` · `avatar` (1 ชิ้น/หมวด · auto-unequip ตัวเดิม) · `gift`/`collectible`/`novel`/`music` **ไม่มี equip** |
 | ภาษา | UI ไทยเป็นหลัก · `name` เป็นภาษาอังกฤษ (canon) + `metadata.name_th` เสริม |
 
 ---
