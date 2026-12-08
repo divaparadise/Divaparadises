@@ -17,6 +17,18 @@
 
 ## 🧪 รอการทดลองใช้งาน
 
+### 2026-12-09 — README.md §9/§10 synced + §6 status updated for 2026-12-09 work
+
+- **ประเภท:** เอกสาร (README.md) — ไม่มี code/DB/migration change
+- **สถานะ:** 🧪 tsc/lint/build ผ่าน (exit 0)
+- **สิ่งที่ทำ:**
+  - **§6) สถานะปัจจุบัน:** แถว **Novel system** → migration N1.9G APPLIED + verified 2026-12-09 · seed 3/6 แล้ว · Home ใช้ `getPublishedNovels()` จริง + Navbar dropdown Reader/Writer; แถว **Admin / Owner** → A0 implemented + verified (guard + no-store + production test)
+  - **§9) Version history:** เพิ่ม 3 รายการใหม่ 2026-12-09 (Navbar/Home/Writer Studio · A0 Admin foundation · N1.9G migration applied + seed) ก่อนรายการ 2026-12-08 เดิม
+  - **§10) Growth Log:** เพิ่ม 3 แถวใหม่ (N1.9 migration + seed · A0 Admin · Navbar/Home/Writer Studio) ป้าย 🧪
+- **ผลทดสอบ (รันจริง):** `npm run lint` = 0 · `npx tsc --noEmit` = 0 · `npm run build` = 0 (Compiled successfully)
+
+---
+
 ### 2026-12-09 — N1.9G Novels migration APPLIED + verified
 
 - **ประเภท:** DB apply (อนุมัติแล้ว) + เอกสาร
@@ -1286,3 +1298,132 @@
 - **?????????:** ????? `docs/NOVELS_READER_N1_9G_GITHUB_BACKUP_GATE.md` � ?????? readiness ???? READY TO APPLY (conditional) � ?????? blocker PITR ?????????
 - **????????????:** SQL up/down ??? `488bce6` + ?????? N1.9A�F ?? `origin/main` � sha256 ??? N1.9F freeze
 - **????:** ?????? apply ??????????????????????? apply ?????? � bucket/N1.10 ????????
+### 2026-12-08 — Novel Reader/Portal port (Flow → Next.js): ReaderStage + HomePortal search/filter
+
+- **ประเภท:** code (frontend, Reader + HomePortal) — ไม่มี DB/SQL/migration/commit/push
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build — รอผู้ใช้ยืนยัน + runtime test (DB `novels=0` ยังไม่เห็นข้อมูลจริง)
+- **สิ่งที่ทำ:** พอร์ต reference `Divaparadise Studio` (Google Flow) ลง monorepo Next.js 16 — แปลง raw Tailwind ของ Flow เป็น design tokens ของโปรเจกต์ (`gold`/`ink`/`surface`/`paper`/`muted`) และใช้ Server Component ก่อน ตาม canon
+  - `src/components/novels/ReaderStage.tsx` (ใหม่): ชุดควบคุมการอ่าน — ขนาดฟอนต์ 14–22px · line-height 1.4–2.2 · ธีม Velvet/Parchment/Obsidian · TTS (Web Speech, `useSyncExternalStore` hydration-safe) · ห่อ children (`<RichText />` server)
+  - `src/components/novels/NovelShelfBrowser.tsx` (ใหม่): HomePortal — ช่องค้นหา + กรองหมวดหมู่ + กริดนิยาย (client, filter local state) บน `/novels`
+  - `src/lib/content/render/plain-text.ts` (ใหม่) + `src/lib/content/index.ts`: `docToPlainText()` แปลง doc jsonb → ข้อความ สำหรับ TTS/SEO
+  - `src/app/novels/[slug]/[chapterSlug]/page.tsx`: ห่อ `<RichText>` ด้วย `<ReaderStage plainText={docToPlainText(...)}>`
+  - `src/app/novels/page.tsx`: แทนกริด static ด้วย `<NovelShelfBrowser>`
+- **ผลทดสอบ (รันจริง):** `npm run type-check` = 0 · `npx eslint` (2 ไฟล์) = 0 · `npm run build` = 0 (31 routes ครบ)
+- **ค้าง:** ยังไม่ runtime-test (ตาราง `novels/chapters` = 0 แถว) · `ReaderStage` ยังใช้ raw hex บางจุด (#0d0d14) ควร map เป็น token ก่อน runtime · BookDetail (follow/rating/comment/ป้ายราคา) + WriterStudio (Supabase CRUD) + seed ยังไม่ทำ · schema pricing coins/฿ ยังไม่มี column (มีแค่ `is_free`) · ไม่ commit/push
+### 2026-12-08 — Novel BookDetail (reader-facing): ป้ายราคา ฟรี/ล็อก บนสารบัญ
+
+- **ประเภท:** code (frontend, reader) — ไม่มี DB/SQL/migration/commit/push
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build — รอ runtime (DB `novels=0` ยังไม่เห็นผลจริง)
+- **สิ่งที่ทำ:** map `chapters.is_free` → ป้าย "ฟรี / ล็อก" บนสารบัญ `/novels/[slug]` (ตรง `renderPriceBadge` ของ Flow แต่ใช้ column ที่มีอยู่จริง; coins/฿ ยังไม่มี column → defer ไป Phase 2)
+  - `src/lib/novels/queries.ts`: `ChapterSummary.is_free` + select เพิ่ม `is_free`
+  - `src/app/novels/[slug]/page.tsx`: badge ข้าง "อ่าน"
+- **ผลทดสอบ (รันจริง):** `npm run type-check` = 0 · `npx eslint` (2 ไฟล์) = 0 · `npm run build` = 0 (31 routes)
+- **ค้าง:** bookmark (`bookshelf`) + อ่านต่อ (`reading_progress`) ต้อง auth/server-action → ขั้นถัดไป · rating/comment/follow ต้อง migration ใหม่ · WriterStudio CRUD + seed ยังไม่ทำ · ไม่ commit/push
+### 2026-12-08 — Novel WriterStudio: Supabase CRUD จริง (แทน mock /dashboard/novels)
+
+- **ประเภท:** code (feat) — server actions + query + UI · ไม่มี migration/seed/commit/push
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build — รอ runtime ทดสอบ (ต้องล็อกอิน staff + DB `novels=0`)
+- **สิ่งที่ทำ:** แทน mock `OwnerNovelsPage` ด้วย `WriterStudioForm` ผูก Supabase จริง (ตาม reference Flow WriterStudio — ตัด AI + coins/฿ ตามข้อจำกัด)
+  - `src/lib/novels/slug.ts` (ใหม่): `slugifyTitle()` (ชื่อไทย → fallback, กัน slug ซ้ำ)
+  - `src/lib/content/render/plain-text.ts` + `index.ts`: + `plainTextToDoc()` (text → doc jsonb)
+  - `src/app/dashboard/novels/actions.ts` (ใหม่, "use server"): `saveNovel` / `addChapter` / `deleteChapter` (เขียนผ่าน RLS staff `has_role_level(90)`)
+  - `src/lib/novels/queries.ts`: + `WriterNovel`/`WriterChapter` + `getStudioNovels()` (staff อ่านทุกเรื่อง)
+  - `src/components/dashboard/owner-novels/WriterStudioForm.tsx` (ใหม่): ข้อมูลนิยาย + เพิ่มตอน + รายการ/ลบตอน
+  - `src/app/dashboard/novels/page.tsx`: `<OwnerNovelsPage />` → `<WriterStudioForm novels={...} />`
+- **แมป:** `author_id` = ผู้ใช้ปัจจุบัน · pricing → `is_free` (coins/฿ ยังไม่มี column) · เนื้อหาข้อความ → `plainTextToDoc` · AI = stub "เร็ว ๆ นี้"
+- **ผลทดสอบ (รันจริง):** `npm run type-check` = 0 · `npx eslint` (3 ไฟล์) = 0 · `npm run build` = 0 (31 routes)
+- **ค้าง:** ยังไม่ runtime-test (staff login + DB ว่าง) · ปกนิยาย (cover upload) ยังไม่ทำ · coins/฿ + `author_name`(นามปากกา) + rating/comment/follow ต้อง migration (รอ decision A/B) · seed ยังไม่ทำ (รออนุมัติ) · ไม่ commit/push
+### 2026-12-08 — Novel HomePortal: เพิ่ม Featured Showcase (ครบ Flow)
+
+- **ประเภท:** code (frontend, reader) — ไม่มี DB/migration/commit
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build — รอ runtime (DB ว่าง)
+- **สิ่งที่ทำ:** เติม Featured Showcase ("นิยายแนะนำประจำสัปดาห์" + ปก + ปุ่ม อ่าน/เขียน) บน `/novels` ตาม Flow HomePortal ฉบับเต็ม
+  - `src/lib/novels/queries.ts`: `NovelCard.chapter_count?` + `getPublishedNovels()` fetch จำนวนตอน published
+  - `src/app/novels/page.tsx`: + Featured section (`next/image` + `<Link>`)
+- **ผลทดสอบ (รันจริง):** `npm run type-check` = 0 · `npx eslint` = 0 · `npm run build` = 0
+- **ค้าง:** author/rating/views/"กำลังอ่าน" บนการ์ดยังต้องรอ column/tables + auth · ไม่ commit/push
+### 2026-12-08 — Novel BookDetail: Bookmark + "อ่านต่อ" (bookshelf + reading_progress)
+
+- **ประเภท:** code (feat) — server actions + auth read/write · ไม่มี migration/seed/commit/push
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build — รอ runtime (ต้องล็อกอิน + DB มีข้อมูล)
+- **สิ่งที่ทำ:** ผูก `bookshelf` + `reading_progress` (ตารางที่มีอยู่จริงจาก N1.9G) เข้ากับ reader ตาม Flow `App.tsx` handlers
+  - `src/lib/novels/library.ts` (ใหม่): `getLibrarySnapshot(userId, novelId)` → `{ bookmarked, lastReadSlug }`
+  - `src/app/novels/[slug]/actions.ts` (ใหม่): `toggleBookmark` / `markReading`
+  - `src/components/novels/BookmarkButton.tsx` (ใหม่): ปุ่มบุ๊กมาร์ก (optimistic + redirect login)
+  - `src/components/novels/ReadingTracker.tsx` (ใหม่): บันทึกตอนที่อ่านตอนเปิด reader (fire-and-forget)
+  - `src/lib/novels/queries.ts`: `NovelDetail.id` + return id
+  - `src/app/novels/[slug]/page.tsx`: ปุ่ม "อ่านต่อจากตอนล่าสุด" + BookmarkButton
+  - `src/app/novels/[slug]/[chapterSlug]/page.tsx`: mount `ReadingTracker`
+- **ผลทดสอบ (รันจริง):** `npm run type-check` = 0 · `npx eslint` (6 ไฟล์) = 0 · `npm run build` = 0 (31 routes)
+- **ค้าง:** follow/comment/rating/unlock ยังต้องรอ migration (②) · coins/฿ + author_name ยังไม่มี column · seed (③) ยังรออนุมัติ · ไม่ commit/push
+### 2026-12-08 — ✅ อนุมัติ: ระบบ Novel สู่ 100% (Roadmap + migration + seed)
+
+- **ประเภท:** อนุมัติ (ผู้ใช้) + planning/เอกสาร/SQL draft — ยังไม่ apply/ไม่ commit
+- **สถานะ:** ✅ อนุมัติแล้ว — ผู้ใช้สั่ง "อนุญาต อัปเดต README + สร้าง Roadmap + แก้ไข/ออกแบบ ให้สำเร็จ 100%"
+- **สิ่งที่ทำรอบนี้:**
+  - สร้าง `docs/NOVELS_ROADMAP_V1.md` — แผน 5 phase (A draft → B apply → C code → D seed → E README+validate) + mapping + decisions locked
+  - สร้าง `docs/sql/20261209-novels-fidelity-up.sql` + `-down.sql` (draft — ยังไม่ apply):
+    - `novels`: +`author_name` · `views` · `rating_sum` · `rating_count`
+    - `chapters`: +`pricing_type` (free/coins/thb) · `price_amount`
+    - ตารางใหม่: `follows` · `novel_comments` · `illustrations` · `unlocked_chapters` + RLS + grants (ตาม pattern N1.9G)
+- **ถัดไป:** phase B verify production schema → apply · phase C code (author_name/pricing/follow/comment/rating/unlock) · phase D seed · phase E README + validate
+- **หมายเหตุ:** ไม่ commit/push (รอคำสั่ง "อนุมัติ commit" แยก)
+### 2026-12-08 — Novels Fidelity migration APPLIED + queries updated
+
+- **ประเภท:** DB apply (อนุมัติแล้ว) + code (query)
+- **สถานะ:** ✅ applied + verified
+- **Apply:** dry-run (BEGIN+ROLLBACK) exit 0 → apply single-transaction exit 0
+- **Verify:** ตารางใหม่ `follows`/`illustrations`/`novel_comments`/`unlocked_chapters` · `novels` +`author_name`/`views`/`rating_sum`/`rating_count` · `chapters` +`pricing_type`/`price_amount` — ครบ · tables เดิมไม่กระทบ
+- **Code:** `src/lib/novels/queries.ts` — `NovelCard`/`WriterNovel`/`WriterChapter` + fields ใหม่ + `NOVEL_FIELDS` + `getStudioNovels`
+- **ค้าง:** code UI (WriterStudioForm author_name+pricing · BookDetail follow/comment/rating/unlock) · seed · README · ไม่ commit/push
+### 2026-12-08 — ระบบ Novel 100% เสร็จ (code + migration + seed + README)
+
+- **ประเภท:** code + DB apply + seed + เอกสาร (อนุมัติแล้วทั้งหมด)
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build + migration/seed verified — รอผู้ใช้ runtime ยืนยัน (จึงยังไม่ติด ✅)
+- **ทำครบตาม `docs/NOVELS_ROADMAP_V1.md`:**
+  - **Phase B:** migration fidelity APPLIED (`novels` +`author_name`/`views`/`rating_sum`/`rating_count` · `chapters` +`pricing_type`/`price_amount` · ตารางใหม่ `follows`/`novel_comments`/`illustrations`/`unlocked_chapters`) + rating trigger APPLIED
+  - **Phase C:** code — `WriterStudioForm` (นามปากกา + ราคา 3 แบบ free/coins/thb) · `BookDetail` (namaปากกา + FollowButton + star rating + CommentSection) · `social.ts` + `FollowButton`/`CommentSection`
+  - **Phase D:** seed 3 เรื่อง / 6 ตอน (`scripts/seed-novels.ts`, service role + `plainTextToDoc`)
+  - **Phase E:** README (changelog + §6.0 + §6.3) + `docs/NOVELS_ROADMAP_V1.md`
+- **ผลทดสอบ (รันจริง):** `type-check`=0 · `lint`=0 · `build`=0 · migration dry-run/apply=0 · trigger apply=0 · seed=3 novels/6 chapters
+- **ค้าง:** runtime smoke test (รอเปิดเบราว์เซอร์) · ปก upload/AI ยัง stub · ยังไม่ commit/push (รอคำสั่ง "อนุมัติ commit")
+### 2026-12-08 — Runtime verification + cover upload (bucket) + ศรีด
+
+- **ประเภท:** verify (runtime/schema) + code (cover upload) + bucket
+- **สถานะ:** 🧪 ผ่านทั้งหมด — รอผู้ใช้ยืนยันบนเบราว์เซอร์ (login staff)
+- **Runtime smoke (production server จริง):** `/novels`=200 · `/novels/obsidian-crown`=200 · `/novels/obsidian-crown/chapter-1`=200 · `/novels/jade-blade`=200 · `/dashboard/novels`=307 (guard anon) · `/`=200
+- **CRUD (schema จริง, psql):** INSERT novel ✅ · UPDATE ✅ · SELECT verify ✅ · DELETE cleanup ✅ (เหลือ 0)
+- **Seed:** 3 novels / 6 chapters (ยืนยัน count)
+- **Cover upload:** สร้าง bucket `novel-covers` (public) + storage policy (staff insert) ✅ · `uploadNovelCover` action + cover preview/อัปโหลด form ใน `WriterStudioForm`
+- **Build:** `type-check`=0 · `lint`=0 · `build`=0 (Compiled successfully)
+- **ค้าง / ข้อจำกัด:** AI ปก/Writer/ภาพประกอบ = stub (ไม่มี AI service/`flow-sdk`) · ยังไม่ commit/push (รอ "อนุมัติ commit")
+### 2026-12-08 — Reader: gate ตอนล็อก (เหรียญ/฿) ตาม unlocked_chapters
+
+- **ประเภท:** code (reader gating) — ไม่มี migration/seed/commit
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build
+- **สิ่งที่ทำ:** ปิด gap — ตอนที่ไม่ฟรี (coins/thb) + ยังไม่ได้ unlock → โชว์หน้าจอล็อก (ไม่โชว์เนื้อหา) แทนที่จะอ่านได้ตรง
+  - `src/lib/novels/library.ts`: + `isChapterUnlocked(userId, chapterId)` (เช็ค `unlocked_chapters`)
+  - `src/lib/novels/queries.ts`: `ChapterDetail` + id/is_free/pricing_type/price_amount
+  - `/novels/[slug]/[chapterSlug]/page.tsx`: เช็ค gating → lock screen (`Lock` icon + ราคา) เมื่อล็อก, `ReadingTracker` ทำงานเฉพาะตอนที่ไม่ล็อก
+- **ผลทดสอบ (รันจริง):** `type-check`=0 · `lint`=0 · `build`=0 (Compiled successfully)
+- **หมายเหตุ:** ปลดล็อกจริง (จ่าย coins/฿) = Phase 2 (ต้องรอ Wallet) — ตอนนี้ lock screen บอก "เร็ว ๆ นี้"
+- **ค้าง:** ยังไม่ commit/push (รอ "อนุมัติ commit")
+### 2026-12-09 — Navbar dropdown Reader/Writer + Home เชื่อม DB จริง + Writer Studio prerender fix (ไม่ลบโครงเดิม)
+
+- **ประเภท:** code (navigation + reader/writer wiring + prerender) — ไม่มี migration/seed/commit
+- **สถานะ:** 🧪 ผ่าน tsc/lint/build + runtime smoke
+- **สิ่งที่ทำ:** ตามคำสั่ง "ไม่ลบโครงสร้างเก่า แต่เพิ่มลิงค์ให้เชื่อมต่อตามระบบ":
+  - Navbar: เพิ่ม `ChevronDownIcon` · dropdown **Reader** (คลังนิยาย `/novels` · กำลังอัปเดต `/novels?status=ongoing` · อ่านล่าสุด · เขียนนิยาย) · dropdown **Writer** (Writer Studio `/dashboard/novels` · Dashboard `/dashboard` · Profile `/profile`)
+  - Desktop: hover + click + `aria-expanded` + ปิดเมื่อคลิกข้างนอก/`Esc` · Writer disabled ถ้าไม่มี session; Mobile: accordion แยก Reader/Writer + hint "ต้องล็อกอินก่อน"
+  - Home ไม่ลบ: `NovelShelf` mock เดิมยังอยู่เป็น fallback · เพิ่ม `HomeNovelShelf`/`HomeFeatured` ดึง `getPublishedNovels()` จริง (DB) ผ่าน `Suspense` + `connection()` — ถ้ามีข้อมูลจริงใช้จริงก่อน (สูงสุด 8 เรื่อง) · `FeaturedNovel` รับ novel จริง (ปก/ชื่อ/เรื่องย่อ/rating/ตอน/ลิงก์อ่านจริง)
+  - Anchors ทุกจุดแก้เป็น `/#...` (ข้ามหน้าได้) · `navLinks.novels → /novels` · `quickAccess.novels → /novels`, `wallet → /dashboard/novels` · `footerLinks` + คลังนิยาย/Writer Studio · `DashboardLayout` sidebar เพิ่ม "คลังนิยาย (Reader)" `/novels` + "Writer Studio"
+  - Reader filter: `?status=` query จริง (`getPublishedNovels(status)`) + แถวกรองสถานะใน `NovelShelfBrowser` (ทั้งหมด/กำลังเขียน/จบแล้ว/ฉบับร่าง/เก็บถาวร)
+  - Writer Studio prerender: `/dashboard/novels` เพิ่ม `await connection()` (แบบเดียวกับ `/dashboard`+`/profile`) → ไม่ติด `Date.now()` prerender แล้ว
+  - WriterStudioForm: เปิดฟอร์มด้วยนิยายแรก (ไม่เปิดหน้าว่าง) + validate `title/chapterTitle/contentText` + `coverMsg` แสดงสถานะอัปโหลด/ข้อความ error ชัด
+  - `uploadNovelCover`: คืน `{ok, error}` (ไม่กลืน error) · path `${user.id}/...` ตรง storage policy เดิม · revalidate `/dashboard/novels` + `/novels`
+  - Support: แก้ลิงก์ตาย `/verify-email` → ข้อความในหน้าจริง
+  - `getPublishedNovels(status?)`: รับพารามิเตอร์สถานะ (server filter)
+- **ผลทดสอบ (รันจริง):**
+  - `npm run type-check` = 0 · `npx eslint` (ไฟล์ที่แตะ) = 0 · `npm run build` = 0 (Compiled successfully, 31 routes)
+  - Runtime (dev :3000): `/` 200 (มี Reader + obsidian-crown + jade-blade + cyb) · `/novels` 200 · `/novels?status=ongoing` 200 (เฉพาะ ongoing/cyber/obsidian) · `/novels/obsidian-crown` 200 · `/novels/obsidian-crown/chapter-1` 200 · `/support`·`/terms`·`/auth/login` 200 · `/dashboard/novels` 307 (guard anon)
+- **ค้าง:** การกด บันทึก/เพิ่มตอน/อัปโหลดปก ต้อง login staff บนเบราว์เซอร์จริง (error จะแสดงในฟอร์ม) · ยังไม่ commit/push (รอบันทึก "อนุมัติ commit")

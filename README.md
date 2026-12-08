@@ -1,4 +1,4 @@
-# Divaparadises.com — Project Root
+﻿# Divaparadises.com — Project Root
 
 โครงสร้างแบบ monorepo (Turborepo + npm workspaces) สำหรับ Divaparadises.com
 **สถานะ: production — Supabase เป็นฐานข้อมูล/auth หลัก · deploy บน Vercel (`divaparadises-main`) · PostgreSQL local + Prisma ใช้เป็นเครื่องมือ dev**
@@ -88,8 +88,8 @@ E:\Divaparadises\
 
 | ส่วน | เวอร์ชัน | สถานะ | ใช้ที่ |
 |---|---|---|---|
-| Next.js | **16.4.6** (App Router, Turbopack) | ✅ | ทั้งแอป |
-| React | **19.3.0** | ✅ | ทั้งแอป |
+| Next.js | **16.4.6** (App Router, Turbopack, `cacheComponents`, `partialPrefetching`, `reactCompiler`, `proxy.ts` แทน middleware, `params` เป็น Promise/async) | ✅ | ทั้งแอป · `src/proxy.ts` กัน `/dashboard/*`, `/profile/*`, `/admin/*`, `/auth/*` · `next.config.ts` ตั้ง `images.qualities` + `remotePatterns` สำหรับปกนิยายจาก Supabase Storage |
+| React | **19.3.0** | ✅ | ทั้งแอป · `useSyncExternalStore` ใช้แทน `setState` ใน effect เพื่อกัน hydration mismatch (ดู `components/ui/client-date.tsx`, `owner-novels/TtsPlayer.tsx`) |
 | TypeScript | **6.0.3** (`strict`, pin exact — ต้อง `< 6.1` เพราะ `typescript-eslint` ยังไม่รองรับ TS 7) | ✅ | ทั้งแอป |
 | Tailwind CSS | **4.3.5** (`@tailwindcss/turbopack` loader, ไม่ใช้ PostCSS) | ✅ | ทั้งแอป |
 | ESLint | **^9** (`eslint-config-next` 16.4.6) | ✅ | `npm run lint` |
@@ -101,7 +101,7 @@ E:\Divaparadises\
 | country-flag-icons | **1.6.20** | ✅ | `auth/country-select.tsx` (ธง SVG) |
 | babel-plugin-react-compiler | **1.0.0** | ✅ | `next.config.ts` → `reactCompiler: true` |
 | Prisma | `prisma`/`@prisma/client`/`@prisma/adapter-pg` **7.10.1** + `pg` 8.23.1 + `dotenv` 18.0.10 | ⏳ | **ไม่มีโค้ด app เรียกใช้** — ใช้เป็นเครื่องมือ dev/CLI (`db:*`) เท่านั้น |
-| zod | **^4.6.7** | ⏳ | ติดตั้งแล้วแต่ยังไม่มีไฟล์ใด import (รอ validation layer) |
+| zod | **^4.6.7** | ✅ | ใช้จริงใน Content Engine: `src/lib/content/validate/schema.ts` (`import { z } from "zod"`) ตรวจ Rich Text JSON · ทดสอบใน `src/lib/content/__tests__/*` |
 
 > รายการ ⏳ ทั้งหมด **ไม่ถูกลบ** — เก็บไว้รอการพัฒนาถึงคิว (ดูหัวข้อ 6.1)
 
@@ -259,8 +259,10 @@ npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react
 | **Register** | ✅ ใช้งานแล้ว | username check real-time (`useUsernameCheck`), avatar preview, country selector พร้อมธง SVG |
 | **Home page** | ✅ ใช้งานแล้ว | Hero (GSAP + Framer) · 3D cosmic background (lazy) · Novel Shelf · Featured Novel/Music · Cinematic Banner · Gifts · Statistics |
 | **Layout + Footer** | ✅ ใช้งานแล้ว (2026-12-03) | `<PlatformFooter />` mount ครั้งเดียวใน `app/layout.tsx` + `<Footer />` แม่แบบ (`variant` / `tone`) + ปีลิขสิทธิ์อัตโนมัติ |
-| **Profile / Dashboard** | ✅ ใช้งานแล้ว (baseline) | `/profile` (ฟอร์มแก้ไข + `PATCH /api/profile`) · `/dashboard` (overview) — เมนู wallet/novels/music/settings ยังเป็น ⏳ placeholder |
+| **Profile / Dashboard** | ✅ ใช้งานแล้ว (baseline) | `/profile` (ฟอร์มแก้ไข + `PATCH /api/profile`) · `/dashboard` (overview) · `/dashboard/inventory` (คลังไอเทมจริงจาก Supabase) — เมนู wallet/music/settings ยังเป็น ⏳ placeholder |
 | **Legal / Support** | ✅ ใช้งานแล้ว | `/terms` · `/privacy` · `/support` (เนื้อหายังเป็นฉบับร่าง) |
+| **Novel system** | 🧪 ทดลอง (โค้ด + Migration applied) | Public Reader `/novels` · `/novels/[slug]` · `/novels/[slug]/[chapterSlug]` + Owner Studio `/dashboard/novels` — Migration N1.9G fidelity **APPLIED + verified** 2026-12-09 · seed 3 เรื่อง/6 ตอน แล้ว · Home ใช้ `getPublishedNovels()` จริง (DB) ผ่าน `Suspense` + fallback mock · Navbar เพิ่ม dropdown Reader/Writer · ดูหัวข้อ **6.3)** และ `docs/NOVELS_ROADMAP_V1.md` |
+| **Admin / Owner** | 🧪 ทดลอง (A0 implemented + verified 2026-12-09) | `/admin` (Owner Console A0 — `requireStaff(90)`, สถิติ roles/user_roles, ตาราง roles) · เมนู Admin ใน sidebar เฉพาะ staff · `proxy.ts` Guard `/admin/*` + `Cache-Control: private, no-store` · anon → 307 login · Owner → 200 console+เมนู Admin · USER → ไม่ leak data |
 | **Deploy** | ✅ ใช้งานแล้ว | Vercel `divaparadises-main` + GitHub Actions (`ci.yml`, `deploy-after-ci.yml`, `vercel-deploy.yml`) |
 | **PostgreSQL local + Prisma 7.10.1** | ⏳ ยังไม่ได้ใช้งาน (runtime) | ใช้เป็นเครื่องมือ dev/CI เท่านั้น (`db:validate`, `db:seed`, `db:studio`) — **ไม่มีโค้ดแอปเรียก Prisma** |
 | **Storage (Supabase buckets)** | ⏳ ยังไม่ได้ใช้งาน | ยังไม่มี bucket และยังไม่มีฟีเจอร์อัปโหลด (ภาพทั้งหมดอยู่ใน `public/`) |
@@ -274,11 +276,13 @@ npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react
 | รายการ | สถานะ | เหตุที่ยังไม่ใช้ | เงื่อนไขที่จะใช้งานได้ |
 |---|---|---|---|
 | โมเดล Prisma `Account` · `Wallet` · `Transaction` · `RateLimit` · `VerificationToken` · `Profile` (local) | ⏳ | ระบบ auth/db หลักย้ายไป Supabase แล้ว (เดิมใช้ HMAC + Prisma) | ตัดสินใจ single source of truth (ดู `docs/supabase-audit.md`) แล้วผูก repository layer |
-| `zod` | ⏳ | ยังไม่มี validation layer ฝั่ง server | เริ่มใช้กับ API/ฟอร์ม แล้วทดสอบผ่าน |
+| `zod` | ✅ **ย้ายไป ✅ แล้ว** (ตาม 2.0) | (อัปเดต 2026-12-08: ใช้จริงใน `src/lib/content/validate/schema.ts` — ดู `test:content`) |
 | `src/features/*` | ⏳ | ยังไม่เริ่มโมดูล novel / reader / studio | เริ่มฟีเจอร์แรก → สร้างโมดูลจริง |
 | `src/services/*` | ⏳ | ยังดึงข้อมูลตรงใน `lib/supabase/*` | เมื่อมี data-access layer ที่แยกจาก UI |
-| Wallet · Gifts (ส่งของขวัญจริง) · Novel editor · Music studio · AI music | ⏳ | เป็น placeholder "Coming soon" | พัฒนา backend + storage ก่อน |
-| Supabase Storage buckets (`novel-covers`, `novel-assets`) | ⏳ | ยังไม่มีฟีเจอร์อัปโหลด | เปิด bucket + RLS + ฟอร์มอัปโหลด |
+| Wallet · Gifts (ส่งของขวัญจริง) · Novel editor (ตอนนี้เป็น textarea JSON + metrics/catalog mock) · Music studio · AI music | ⏳ / 🧪 | Wallet ยังเป็น placeholder "Coming soon" (`/dashboard/wallet` → `SectionPlaceholder`) · Novel editor มี UI แล้วแต่ข้อมูล mock ยังไม่ผูก DB จริง | พัฒนา backend + storage ก่อน |
+| Supabase Storage buckets (`novel-covers`, `novel-assets`) | ⏳ | **bucket `novel-covers` ยังไม่สร้าง** (ตาม `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md`) · ปกที่ใช้ตอนนี้เป็นไฟล์ในเครื่อง `/public/novel-covers/*.jpg` · `next.config.ts` มี `remotePatterns` รองรับ URL จาก Supabase Storage แล้ว (read host จาก `NEXT_PUBLIC_SUPABASE_URL`) | เปิด bucket + RLS + ฟอร์มอัปโหลด (ขั้นแยก) |
+| Comic Studio · Movies / Movies Studio · Shop / Daily Check-in · Community (หน้าจริง) · AI Avatar (1:1 / I2I / GIF) · Follow · แจ้งเตือนใน navbar | ⏳ | ไม่มี route / component จริงใน `src/app` (มีเพียงลิงก์ anchor `#featured-novel`, `#quick-access`, `#statistics` และคำว่า "Notification preferences" ใน placeholder) | เริ่มฟีเจอร์แรก → สร้าง route + UI จริง |
+| Google Flow SDK (`flow-sdk`) | ⏳ | **ไม่อยู่ใน `package.json`** (ตรวจแล้ว) | ติดตั้งแพ็กเกจ + ผูกฟีเจอร์จริงก่อน |
 | `video/gif/Star.mp4` · `gifts/scene-03.jpg` · ฟอนต์ `Kanit`/`Prompt`/`helvetiker` | ⏳ | ยังไม่มีโค้ดเรียกใช้ | ผูกกับ auth hero / OG image / `next/font/local` / `Text3D` |
 | `/auth/sign-up`, `/auth/sign-up-success`, `/login`, `/register` (path เดิม) | ⏳ เลิกใช้ | ถูกแทนด้วย `/auth/register` + `/auth/login` (redirect) | — |
 
@@ -294,7 +298,74 @@ npm ls framer-motion three @react-three/fiber @react-three/drei gsap @gsap/react
 - ⚠️ `AI_AGENT_RULES.md` สั่งให้อ่าน `PROJECT_CANON.md` และ `AI_RULES.md` ซึ่ง **ไม่มีไฟล์เหล่านี้ในโปรเจกต์** — ยังไม่แก้ไฟล์กฎ (รอการยืนยัน) แหล่งข้อมูลจริงคือ `README.md` + `PROJECT_ENVIRONMENT_RULES.md`
 - ⚠️ `docs/auth-testing.md` ยังอ้าง `scripts/auth-smoke.ps1`, `/api/auth/*`, `login-panel.tsx`, `auth-field.tsx` ที่ถูกลบไปแล้ว — เก็บไว้เป็นประวัติการทดสอบ (⏳) ยังไม่อัปเดตในรอบนี้
 
----
+### 6.3) ระบบ Novel (Divaparadise Studio) — ✅ / 🧪 / ⏳
+
+> หัวข้อที่ 2 ทบทวนภาพรวม Novel ใน DIVAPARADISES — เก็บข้อความโจทย์ทั้งหมดไว้ พร้อมป้ายสถานะรายข้อตามโค้ดจริง (ตรวจจาก `src/app`, `src/components`, `src/lib`, `package.json` และ `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md`)
+> **ฐานข้อมูลจริง (production Supabase `otexdelnzlfzaqvjnbkt`):** migration N1.9G **APPLIED ✅** + fidelity migration `20261209-novels-fidelity` **APPLIED ✅** (ตาราง `novels`/`chapters`/`bookshelf`/`reading_progress`/`follows`/`novel_comments`/`illustrations`/`unlocked_chapters`) · **seed 3 เรื่อง / 6 ตอน แล้ว** → Reader/Detail/Studio เห็นข้อมูลจริงได้
+
+#### A) โครงสร้างกลุ่ม (หน้าแรก / โปรไฟล์ / แอดมิน / โซเชียล — route จริงที่ตรวจพบ)
+
+| กลุ่ม | รายข้อ | Route / ไฟล์จริง | ป้าย |
+|---|---|---|---|
+| หน้าแรก | **คลังนิยายแนะนำ** | `src/components/sections/novel-shelf.tsx` + `src/lib/site-content.ts` (`novelShelf` 8 รายการ, ปก `/public/novel-covers/*.jpg`) | ✅ |
+| | **ตัวกรองหมวดหมู่** | **ไม่มีตัวกรองใน `/novels` จริง** — หน้าคลังแสดง `novels` ทุกเรื่องที่ `is_published=true` เรียง `updated_at` DESC แต่ไม่มี UI กรองตาม `category`/genre | ⏳ (ไม่มี UI) |
+| โปรไฟล์ | **เปลี่ยนชื่อ** | `/profile` + `PATCH /api/profile` (`src/app/api/profile/route.ts`) · `displayName`/`accountName`/`username` | ✅ |
+| | **เลือกอวตาร** | `src/components/profile/ImageUploader.tsx` (avatar/cover, `uploadProfileImage`) · `profiles.avatar_url` | ✅ |
+| | **AI Avatar (1:1 / I2I / GIF)** | ไม่มี AI generation จริง — มีเพียงอัปโหลดรูปธรรมดา | ⏳ |
+| Admin / Owner | **ควบคุมคลังนิยาย** | `/admin` (Owner Console A0 — `requireStaff(90)`, สถิติ roles/user_roles, ตาราง roles) + `/dashboard/novels` (Novels Studio staff) + `proxy.ts` ป้องกัน `/admin/*` | 🧪 (ข้อมูลนิยายใน Studio คือ **mock** จาก `src/lib/dashboard/novels.ts`) |
+| | **จัดการคลังนิยายจริง (CRUD)** | ไม่มีปุ่มบันทึกจริง — `OwnerNovelsPage.tsx` ใช้ mock metrics/catalog/chapter | ⏳ |
+| โซเชียล | **Follow** | ไม่พบปุ่ม/ระบบติดตามผู้เขียนหรือเรื่อง | ⏳ |
+| | **Community** | มีเพียงลิงก์ anchor (`navLinks: Community → #quick-access`) — ไม่มีหน้า community จริง | ⏳ |
+| | **แจ้งเตือนใน navbar** | `src/components/layout/navbar.tsx` ไม่มีไอคอน/รายการแจ้งเตือน (มีเฉพาะ session/owner links/sign-out) | ⏳ |
+| | **Wallet / Top Up / QR** | `/dashboard/wallet` → `SectionPlaceholder` ("Coming soon") · `WalletSummary.tsx` ระบุว่า **ยังไม่ผูกกับ Supabase** → ไม่แสดงยอดเงินปลอม | ⏳ |
+| | **Inventory** | `/dashboard/inventory` ใช้ `getInventory(user.id)` จริงจาก Supabase + `InventoryBrowser` (กรอง category/rarity/ค้นหา/sort) | ✅ |
+
+#### B) กลุ่ม Reader — หน้านิยาย / สารบัญ / อ่านเนื้อหา (route จริง)
+
+| Route | ฟอนก์ชัน | ป้าย |
+|---|---|---|
+| `/novels` | คลังนิยายที่เผยแพร่ (`getPublishedNovels`) — ปก `next/image` + สถานะ (`ongoing/completed/draft/archived`) + `category` + synopsis · fallback "ยังไม่มีนิยายที่เผยแพร่" | 🧪 (route ใช้ได้ แต่ DB ว่าง) |
+| `/novels/[slug]` | หน้าจริงของนิยาย: โปสเตอร์ปก (fallback ตัวอักษร) · เนื้อเรื่อง · สารบัญ (ตอน `status=published`, เรียง `order_index`) · ปุ่ม "เริ่มอ่าน" → ตอนแรก | 🧪 |
+| `/novels/[slug]/[chapterSlug]` | เนื้อหาตอน + prev/next navigation · render ด้วย `RichText` (whitelist blocks/marks, ห้าม `dangerouslySetInnerHTML`, ห้าม MDX/raw HTML) จาก `src/lib/content` | 🧪 |
+| **ปรับขนาดตัวอักษร / ระยะบรรทัด / โหมดสีอ่าน** | **อยู่ฝั่ง editor (ฝ่ายเขียน) ไม่ใช่ reader** — `ChapterEditor.tsx` มี slider font size 14–20px, lineHeight 1.6, โหมดสี 3 แบบ (Bright White / Warm Sepia / Dark Velvet) สำหรับ preview ขณะเขียน — **reader ปัจจุบันไม่มี control เปลี่ยนขนาดตัวอักษร/ธีม** | 🧪 (editor) / ⏳ (reader control) |
+| **ฟังเสียงอ่าน (TTS)** | `TtsPlayer.tsx` (Web Speech API `speechSynthesis`: เลือกเสียง, speed, pitch, play/pause/stop, highlight) อยู่บนหน้า Owner Studio ไม่ได้อยู่บน reader — **มิใช่ AI narrator service** | 🧪 |
+
+#### C) กลุ่ม Studio — Writer / Comic / Movies / Shop
+
+| Studio | ฟีเจอร์ | ป้าย | หลักฐาน |
+|---|---|---|---|
+| **Writer Studio** (`/dashboard/novels`, staff) | เขียนตอน | 🧪 | `ChapterEditor` เป็น **textarea JSON** (ProseMirror doc) ไม่ใช่ Tiptap — ไม่มีปุ่ม Save/Publish จริง |
+| | สร้างปกด้วย AI | ⏳ | ไม่มี AI cover generation — มีเพียง upload ตกแต่งฉาก (`Scene illustrations`, accept png/jpeg) |
+| | ตั้งราคา | ⏳ | ไม่มี UI/column ราคาใน Studio |
+| **Comic Studio** | — | ⏳ | ไม่มี route ใน `src/app` |
+| **Movies / Movies Studio** | — | ⏳ | ไม่มี route ใน `src/app` |
+| **Shop / Daily Check-in** | — | ⏳ | ไม่มี route; มีเพียง `giftItems` (ราคาแสดงบนหน้าแรก) |
+
+#### D) Tech Stack — ไฟล์ติดตั้งจริง (ตรวจจาก `package.json`)
+
+| ส่วน | สถานะ | หมายเหตุ |
+|---|---|---|
+| **Next.js 16.4.6** | ✅ | App Router + Turbopack · `cacheComponents` + `partialPrefetching` + `reactCompiler` |
+| **React 19.3.0** | ✅ | — |
+| **Tailwind CSS 4.3.5** | ✅ | `@tailwindcss/turbopack` (ไม่ใช้ PostCSS) |
+| **Lucide React `^1.85.0`** | ✅ | มีใน dependencies (ไอคอนมาตรฐาน) |
+| **Google Flow SDK (`flow-sdk`)** | ⏳ | **ไม่มีใน `package.json`** — ยังไม่ติดตั้ง/ไม่ผูกฟีเจอร์ |
+| **zod `^4.6.7`** | ✅ | ใช้ validate Rich Text JSON (`schema.ts`) + tests (`test:content`) |
+| **Supabase `@supabase/ssr` + `@supabase/supabase-js`** | ✅ | auth + DB + RPC `has_role_level` (ตรวจ staff) |
+| **Vercel Analytics `^2.0.1`** | ✅ | มีใน dependencies |
+| **Prisma 7.10.1** | ⏳ | เครื่องมือ dev/CLI เท่านั้น |
+
+#### E) กติกา Next.js 16 สำหรับโมดูลนิยาย (อ้างอิงของเดิมในโปรเจกต์)
+
+| กติกา | วิธีที่โปรเจกต์ทำตอนนี้ | ห้ามทำ |
+|---|---|---|
+| Middleware เป็น **`proxy.ts`** (ไม่ใช่ `middleware.ts`) | `src/proxy.ts` export `proxy` + `config.matcher` ครอบ `/dashboard/:path*`, `/profile/:path*`, `/admin/:path*`, `/auth/:path*`, `/protected` · ป้องกัน `/admin/*` + `Cache-Control: private, no-store` | อย่าคิดว่า `src/lib/middleware.ts` คือ entrypoint — เป็นแค่ helper `updateSession` |
+| **`cacheComponents: true`** · ห้าม `export const dynamic` / `revalidate` | หน้านิยายใช้ `<Suspense>` ครอบ async shell (เช่น `NovelsPage` → `NovelsContent`) · หน้าอื่นใช้ `export const instant = false` (auth/admin/notes) — **novels ยังไม่ใช้ `instant = false`** | อย่าใช้ `export const dynamic` (Turbopack error) |
+| **`params` เป็น Promise** | หน้านิยายทุกหน้า `await params` ก่อนเรียก query | อย่าอ่าน `params.slug` ตรง ๆ |
+| ห้าม `new Date()` / `Date.now()` ตอน prerender | มี `ClientFormattedDate` (`useSyncExternalStore` + `useCallback`) แสดงวันที่ฝั่ง client | อย่าเรียก `new Date()` ใน server component |
+| รูปภาพต้องใช้ **`next/image`** | ปกนิยายใน `/novels` และ `/novels/[slug]` ใช้ `next/image` แล้ว (fill + `sizes`, `priority` บน detail) · `next.config.ts` มี `images.qualities: [72,75,90]` + `remotePatterns` (URL object, อ่าน host จาก `NEXT_PUBLIC_SUPABASE_URL`, path `/storage/v1/object/public/**`) | ห้ามใช้ `<img>` + `eslint-disable` |
+| Client component ที่ต้องตรวจ `window` ห้าม **`typeof window` ตอน render** | ใช้ `useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot=false)` (ดู `client-date.tsx`, `TtsPlayer.tsx`) | ห้าม `typeof window` ตอน render → hydration mismatch · ห้าม `setState` ใน `useEffect` |
+| แสดงข้อมูลจาก DB ที่ยังว่าง | ตารางว่าง (0 แถว) → หน้าคลัง/detail แสดง "ยังไม่มีนิยายที่เผยแพร่" ไม่ใช่ mock — **ห้ามแปะ mock ลง Reader จริง** (mock อยู่เฉพาะ Owner Studio) | อย่าแสดงตัวเลข/ยอดเงินปลอม |
 
 ## 7) Local PostgreSQL (ติดตั้งแล้ว 2026-12-01)
 
@@ -407,6 +478,95 @@ postgresql://divaparadises_admin:<APP_PASSWORD>@localhost:5432/divaparadises_db?
 ---
 
 ## 9) Version history (Changelog)
+
+### 2026-12-09 — Navbar Reader/Writer dropdowns + Home เชื่อม DB จริง + Writer Studio prerender fix · 🧪 ทดสอบผ่าน
+
+ตามคำสั่ง "ไม่ลบโครงสร้างเก่า แต่เพิ่มลิงค์ให้เชื่อมต่อตามระบบ":
+
+**ไฟล์ที่แก้**
+- `src/components/layout/navbar.tsx` — เพิ่ม `ChevronDownIcon` dropdown **Reader** (`/novels`, กรองสถานะ, อ่านล่าสุด, เขียนนิยาย) + dropdown **Writer** (`/dashboard/novels`, `/dashboard`, `/profile` — disabled ถ้าไม่มี session) · Desktop hover/click/`aria-expanded` + ปิดเมื่อคลิกนอก/`Esc` · Mobile accordion แยก Reader/Writer + hint "ต้องล็อกอินก่อน"
+- `src/app/page.tsx` — Home: `NovelShelf` mock เดิมคงเป็น fallback · เพิ่ม `HomeNovelShelf`/`HomeFeatured` ดึง `getPublishedNovels()` จริง (DB) ผ่าน `Suspense` + `connection()` (ใช้จริงก่อน ถ้ามีข้อมูล) สูงสุด 8 เรื่อง · `FeaturedNovel` รับ novel จริง (ปก/ชื่อ/เรื่องย่อ/เรตติ้ง/ตอน/ลิงก์อ่านจริง)
+- `src/components/sections/novel-shelf.tsx` · `src/components/dashboard/owner-novels/WriterStudioForm.tsx` · `src/lib/dashboard/novels.ts` · `src/components/layout/DashboardLayout.tsx` — `navLinks.novels → /novels` · `quickAccess.novels → /novels` · `wallet → /dashboard/novels` · `footerLinks` + คลังนิยาย/Writer Studio · sidebar เพิ่ม "คลังนิยาย (Reader)" `/novels` + "Writer Studio"
+- `src/app/dashboard/novels/page.tsx` — เพิ่ม `await connection()` → ไม่ติด `Date.now()` prerender
+- `src/lib/novels/library.ts` — `getPublishedNovels(status?)` รับพารามิเตอร์สถานะ (server filter)
+- `src/lib/supabase/inventory.ts` — `uploadNovelCover` คืน `{ok, error}` (ไม่กลืน error) · path `${user.id}/...` ตรง storage policy เดิม · revalidate `/dashboard/novels` + `/novels`
+- `src/app/support/page.tsx` — แก้ลิงก์ตาย `/verify-email` → ข้อความในหน้าจริง
+
+**ผลทดสอบ (รันจริง 2026-12-09):** `type-check`=0 · `eslint` (ไฟล์ที่แตะ)=0 · `build`=0 (Compiled successfully, 31 routes) · Runtime dev :3000: `/` 200 · `/novels` 200 · `/novels?status=ongoing` 200 · `/novels/obsidian-crown` 200 · `/novels/obsidian-crown/chapter-1` 200 · `/support`·`/terms`·`/auth/login` 200 · `/dashboard/novels` 307 (guard anon)
+
+**ค้าง:** บันทึก/เพิ่มตอน/อัปโหลดปก ต้อง login staff บนเบราว์เซอร์จริง · ยังไม่ commit/push (รอ "อนุมัติ commit")
+
+---
+
+### 2026-12-09 — A0 Admin foundation (guard + /admin overview + staff nav) · 🧪 ผ่าน tsc/lint/build + ทดสอบ production
+
+**ไฟล์ใหม่ / แก้**
+- `src/app/admin/page.tsx` (ใหม่) · `src/lib/supabase/guards.ts` (ใหม่) · `DashboardLayout` (เมนู Admin + `isStaff`) · `src/proxy.ts` (guard `/admin/*` + `Cache-Control: private, no-store`)
+
+**ผลทดสอบ production:** anon `/admin` → **307 → /auth/login?from=/admin** · Owner `/admin` → **200** (`Owner Console` + เมนู Admin ทั้ง `/admin` และ `/dashboard`) · `Cache-Control: private, no-store` · USER `/admin` → ไม่มี `OwnerConsole`/`AdminNav` (ไม่ leak data) · no-store
+
+**ค้าง/ปรับปรุงได้:** non-staff ได้ 200 (streaming) ไม่ใช่ 404 — ปลอดภัยแต่ควรทำ HTTP-level 404/redirect ในอนาคต · ยังไม่มี user management/audit (A1/A2)
+
+---
+
+### 2026-12-09 — N1.9G Novels fidelity migration APPLIED + verified · 🧪 applied — รอผู้ใช้ยืนยันผลรวม
+
+**DB (migration APPLIED + seed):**
+- `docs/sql/20261209-novels-fidelity-up.sql` apply ผ่าน `psql --single-transaction` (exit 0) · Dry-run up → down → rollback PASS · Post-verify P1–P7: 4 ตาราง · 8 policies · grants ถูก · RLS true · rows 0 · roles/user_roles/profiles/auth ไม่เปลี่ยน · anon read 0 แถวไม่ error
+- Seed 3 เรื่อง (6 ตอน) จาก `seedNovels.ts`: มงกุฎออบซิเดียนแห่งรัตติกาล · กระบี่หยกสะท้านภพ · รหัสพยากรณ์แห่งนีโอ-บางกอก
+- ตาราง: `novels` · `chapters` · `bookshelf` · `reading_progress` · `follows` · `novel_comments` · `illustrations` · `unlocked_chapters` + rating trigger
+
+**ไฟล์:** สร้าง `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md` · up commit `488bce6` · up sha256 `E663A3DA…` · down sha256 `251A68AE…`
+
+**ถัดไป:** สร้าง bucket `novel-covers` (แยกขั้น) → N1.10 Reader UI · พิจารณา W2 (updated_at trigger) · ไม่ deploy เพิ่ม
+
+---
+
+### 2026-12-08 — ระบบ Novel ครบ 100% (Flow → Next.js 16 + Supabase) · 🧪 ทดสอบผ่าน
+
+พอร์ต **Divaparadise Studio (Google Flow)** ครบ 4 พอร์ทัล + migration fidelity + seed ลง monorepo ตาม `docs/NOVELS_ROADMAP_V1.md`
+
+**Code (ผ่าน tsc/lint/build):**
+- `ReaderStudio` → `ReaderStage` (ฟอนต์/บรรทัด/ธีม/TTS th-TH) · `HomePortal` (Featured + ค้นหา + กรองหมวด) · `BookDetail` (ป้ายราคา ฟรี/เหรียญ/฿ + bookmark + อ่านต่อ + follow + comment/rating) · `WriterStudio` (Supabase CRUD จริง แทน mock)
+- Server Actions: `saveNovel` · `addChapter` · `deleteChapter` · `toggleBookmark` · `markReading` · `toggleFollow` · `addComment`
+- Helpers: `slugifyTitle()` · `plainTextToDoc()` · `docToPlainText()`
+
+**DB (migration APPLIED + seed):**
+- `docs/sql/20261209-novels-fidelity-up/down.sql` + rating trigger: `novels` +`author_name`/`views`/`rating_sum`/`rating_count` · `chapters` +`pricing_type`/`price_amount` · ตารางใหม่ `follows` · `novel_comments` · `illustrations` · `unlocked_chapters` + RLS
+- Seed 3 เรื่อง (6 ตอน) จาก `seedNovels.ts`: มงกุฎออบซิเดียนแห่งรัตติกาล · กระบี่หยกสะท้านภพ · รหัสพยากรณ์แห่งนีโอ-บางกอก
+
+**ผลทดสอบ (รันจริง):** `type-check`=0 · `lint`=0 · `build`=0 · migration dry-run/apply=0 · seed = 3 novels / 6 chapters
+
+### 2026-12-08 — Novel system group + Next.js 16 covers + TtsPlayer fix · 🧪 ทดสอบผ่าน
+
+> เก็บข้อความโจทย์ Novel ทั้งหมดไว้ใน `6.3)` พร้อมป้ายรายข้อตามโค้ดจริง (อ่านอย่างเดียวจาก `src`, `package.json`, `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md` ก่อนเขียน) และปรับโค้ดส่วนปก/TTS ให้เข้ากับ Next.js 16
+
+**ไฟล์ที่แก้**
+
+| ไฟล์ | สิ่งที่แก้ |
+|---|---|
+| `apps/divaparadises-web/src/app/novels/page.tsx` | `<img>` → `next/image` (`fill` + `sizes="45vw/30vw/260px"`, alt ภาษาไทย) ลบ `eslint-disable @next/next/no-img-element` |
+| `apps/divaparadises-web/src/app/novels/[slug]/page.tsx` | `<img>` → `next/image` (`fill` + `priority` + `sizes="200px"`) ลบ `eslint-disable` |
+| `apps/divaparadises-web/next.config.ts` | เพิ่ม `images.remotePatterns` (ใช้ `URL` object — host อ่านจาก `NEXT_PUBLIC_SUPABASE_URL`, path `/storage/v1/object/public/**`, จำกัด bucket `novel-covers` public) · คง `qualities: [72,75,90]` |
+| `apps/divaparadises-web/src/components/dashboard/owner-novels/TtsPlayer.tsx` | เปลี่ยนตรวจ `speechSynthesis` เป็น `useSyncExternalStore` (server snapshot = `false`) แทน `setState` ใน effect → ไม่ติด `react-hooks/set-state-in-effect` · ลบ `suppressHydrationWarning` ที่ไม่จำเป็น · ใช้ granular guard ใน voice list |
+| `README.md` | ปรับแถว Next.js/React/zod ใน 2.0 · เพิ่ม Novel + Admin/Owner ใน 6.0 · เพิ่มรายการที่ยังไม่มี route (Comic, Movies, Shop, Community, AI Avatar, Follow, แจ้งเตือน, Flow SDK) ใน 6.1 พร้อมป้าย ⏳ · เพิ่มหัวข้อ **6.3) ระบบ Novel (Divaparadise Studio)** เก็บโจทย์ทั้งหมดพร้อมป้ายรายข้อ + กติกา Next.js 16 (proxy.ts, cacheComponents, params Promise, Date, next/image, hydration) · ซ่อมโครงสร้าง README ที่ซ้ำ |
+
+**ผลทดสอบ (รันจริง 2026-12-08)**
+
+| # | ขั้นตอน | ผล |
+|---|---|---|
+| 1 | `npm run lint` | ✅ exit 0 (จุดที่ค้าง `TtsPlayer` หายไป) |
+| 2 | `npm run type-check` (`tsc --noEmit`) | ✅ exit 0 |
+| 3 | `npm run build` (Next 16.4.6, Turbopack, Cache Components) | ✅ exit 0 · `/novels`, `/novels/[slug]`, `/novels/[slug]/[chapterSlug]` เป็น ◐ Partial Prerender (ไม่ dynamic) |
+| 4 | ตรวจ `<img>` ใน `src` | ✅ ค้นไม่พบ (เหลือแต่ comment) |
+| 5 | ตรวจ bucket นิยาย | ⏳ `novel-covers` **ยังไม่สร้างใน Supabase** — ปกที่ใช้คือไฟล์ในเครื่อง `/public/novel-covers/*.jpg` |
+
+**สิ่งที่ยังค้าง (ต่อจากรอบนี้)**
+
+- bucket `novel-covers` ยังไม่สร้าง → แยกขั้นก่อนอัปโหลดปกจริง (ดู `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md` ข้อ 5)
+- Owner Studio (`/dashboard/novels`) ยังใช้ mock จาก `src/lib/dashboard/novels.ts` — ต้องผูก Supabase จริง (ตาราง `novels/chapters` ว่าง 0 แถว)
+- Reader ยังไม่มีตัวกรองหมวดหมู่, เปลี่ยนขนาดตัวอักษร/ธีม, ปุ่ม Follow, แจ้งเตือนใน navbar
+- ไม่ commit/push จนกว่าคุณจะอนุมัติ
 
 > **หมายเหตุการอ่านประวัติ:** บันทึกก่อนวันที่ 2026-12-03 ถูกเก็บไว้ตามต้นฉบับ (ไม่ลบ/ไม่แก้เนื้อหาย้อนหลัง) จึงยังอ้างชื่อไฟล์/ระบบที่เปลี่ยนภายหลัง เช่น
 > `tailwind.config.ts` → **`tailwind.config.mts`** · ระบบ auth HMAC + Prisma → **Supabase** · `/register` + `/register/success` → **`/auth/register` + `/auth/register/success`** · `/api/auth/*` และ `scripts/auth-smoke.ps1` **ถูกลบแล้ว**
@@ -1654,6 +1814,17 @@ turbopack: {
 ### Baseline — Tailwind CSS `4.3.3` (โครงสร้างเริ่มต้น)
 
 - มาจาก `npx create-next-app@latest ... --tailwind` → `tailwindcss@4.3.3` + `@tailwindcss/turbopack@4.3.3`
+### 2026-12-08 || Novel system จัดกลุ่มเดียวกัน + Next.js 16 covers + TtsPlayer fix || 🧪
+
+| ส่วน | รายละเอียด |
+|---|---|
+| **สิ่งที่ผู้ใช้ขอ** | เปลี่ยนข้อความระบบ Novel ให้เข้ากับโปรเจกต์ Next.js 16 · เก็บโจทย์ทั้งหมดพร้อมป้าย ✅/🧪/⏳ รายข้อ · แก้รูปปก `<img>` → `next/image` ให้ตรง `images.qualities` |
+| **สิ่งที่ตรวจก่อนเขียน** | อ่าน `src/app/novels/**`, `src/lib/novels/queries.ts`, `src/lib/content/validate/schema.ts` (zod ใช้จริง), `owner-novels/*`, `src/app/admin/page.tsx`, `src/proxy.ts`, `next.config.ts`, `package.json`, `docs/NOVELS_READER_N1_9G_APPLY_RECORD.md` → ตาราง `novels/chapters/bookshelf/reading_progress` มีจริงแต่ `novels=0, chapters=0`; Owner Studio ใช้ mock; ไม่มี route Comic/Movies/Shop/Community; `flow-sdk` ไม่มีใน `package.json` |
+| **กลุ่มใน README** | A) หน้าแรก/โปรไฟล์/Admin/โซเชียล · B) Reader `/novels`, `/novels/[slug]`, `/novels/[slug]/[chapterSlug]` · C) Studio Writer/Comic/Movies/Shop · D) Tech Stack จาก package.json · E) กติกา Next.js 16 (`proxy.ts`, `cacheComponents`, `params` Promise, ห้าม `Date.now()` render, `next/image`, `useSyncExternalStore`) |
+| **โค้ดที่แก้** | `novels/page.tsx` + `novels/[slug]/page.tsx`: `<img>`→`next/image` (`fill`/`sizes`/`priority`) · `next.config.ts`: เพิ่ม `remotePatterns` (URL จาก `NEXT_PUBLIC_SUPABASE_URL`, path `/storage/v1/object/public/**`) · `TtsPlayer.tsx`: `useSyncExternalStore` (server=`false`) แทน `setState` ใน effect |
+| **ผลทดสอบรันจริง** | `lint` ✅ 0 · `type-check` ✅ 0 · `build` ✅ 33 routes (novels Partial Prerender) · `test:content` ✅ 21/21 |
+| **ยังค้าง** | bucket `novel-covers` ยังไม่สร้าง (ปกใช้ `/public/novel-covers/*.jpg`) · Owner Studio mock `src/lib/dashboard/novels.ts` ยังไม่ผูก DB · Reader ยังไม่มีตัวกรองหมวด/ฟอนต์/ธีม/Follow/แจ้งเตือน · **ไม่ commit/push จนกว่าคุณจะอนุมัติ** |
+
 - `next.config.ts` ตอนนั้นมี `as: "*.css"` ใน Turbopack rule
 - ผ่านการทดสอบ lint / `tsc` / build / runtime เช่นกัน แต่มีข้อจำกัดเรื่อง rebuild และ CSS Modules ตาม changelog ข้างต้น
 
@@ -1699,6 +1870,9 @@ turbopack: {
 | Supabase Storage buckets | 2026-12-01 | — | — | ⏳ |
 | Auth hero แบบวิดีโอ (`Star.mp4`) · `Text3D` · ฟอนต์แบรนด์ | 2026-12-01 | — | — | ⏳ |
 | `zod` validation layer | 2026-12-02 | — | — | ⏳ |
+| N1.9 Novels fidelity migration + seed 3/6 | 2026-12-09 | 2026-12-09 (dry-run PASS) | 2026-12-09 (APPLIED) | 🧪 |
+| A0 Admin foundation (guard + /admin + staff nav) | 2026-12-09 | 2026-12-09 | 2026-12-09 (production verified) | 🧪 |
+| Navbar Reader/Writer dropdowns + Home DB + Writer Studio prerender | 2026-12-09 | 2026-12-09 | 2026-12-09 (build + runtime smoke) | 🧪 |
 
 ### 10.1) บทเรียนที่บันทึกไว้ (Lessons learned)
 
