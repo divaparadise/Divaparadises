@@ -98,7 +98,7 @@ export function OAuthButtons() {
           onClick={() => handleOAuth(id)}
           disabled={loading !== "" || !enabled[id]}
           aria-busy={loading === id}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-iri-line bg-iri-void/50 px-4 py-3 text-sm font-medium text-iri-ivory transition hover:border-iri-gold/60 hover:bg-iri-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/70 focus-visible:ring-offset-2 focus-visible:ring-offset-iri-panel disabled:cursor-not-allowed disabled:opacity-60"
+          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border border-iri-line bg-iri-void/50 px-4 py-3 text-sm font-medium text-iri-ivory transition hover:border-iri-gold/60 hover:bg-iri-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iri-gold-light/70 focus-visible:ring-offset-2 focus-visible:ring-offset-iri-panel disabled:cursor-not-allowed disabled:opacity-50 ${!enabled[id] ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           {loading === id
             ? connecting

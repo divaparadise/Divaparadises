@@ -8,22 +8,15 @@ export const metadata: Metadata = {
   description: "เข้าสู่ระบบ Divaparadises Creative Universe Platform",
 };
 
-// อ่าน searchParams (?email=) → blocking route (Next 16 cacheComponents)
 export const instant = false;
 
-type LoginPageProps = {
-  searchParams: Promise<{ email?: string }>;
-};
-
-export default async function Page({ searchParams }: LoginPageProps) {
-  const { email } = await searchParams;
-
+export default async function Page() {
   return (
     <AuthShell
       title="เข้าสู่ระบบ"
       subtitle="เข้าสู่จักรวาลของนักสร้างสรรค์ — เลือกช่องทางที่คุณสะดวก"
     >
-      <LoginForm defaultEmail={email ?? ""} />
+      <LoginForm />
     </AuthShell>
   );
 }

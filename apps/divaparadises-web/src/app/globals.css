@@ -24,4 +24,11 @@ body {
   color: var(--color-paper);
 }
 
+/* ซ่อนปุ่ม reveal / clear รหัสผ่านของเบราว์เซอร์ (Edge / IE) */
+/* กันไอคอนตาเห็นรหัสผ่านซ้อนทับกับปุ่มของเรา */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
 
